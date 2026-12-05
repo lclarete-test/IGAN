@@ -27,7 +27,7 @@
 .hit-hotspot[data-hit="2"]{left:19.8%;top:30.7%;width:15.1%;height:26.8%}
 .hit-hotspot[data-hit="3"]{left:35.4%;top:30.7%;width:15.1%;height:26.8%}
 .hit-hotspot[data-hit="4"]{left:51.2%;top:30.7%;width:19.8%;height:30.5%}
-.hit-hotspot span{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/1 var(--sans);box-shadow:0 1px 8px #0005}
+.hit-hotspot span{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--accent);color:#fff;font:700 12px/1 var(--sans);box-shadow:0 1px 8px #0005}
 .hit-hotspot:hover,.hit-hotspot:focus-visible,.hit-hotspot[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-4px;background:#ffffff22}
 .hit-hotspot:focus-visible{z-index:2}
 .visual-caption{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0 12px;color:var(--muted);font-size:12px}
@@ -176,5 +176,5 @@ document.addEventListener('keydown',event=>{
   const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
   event.preventDefault();tabs[next].focus();tabs[next].click();
 });
-nav();render();const saved=localStorage.getItem('igan-theme');if(saved==='dark')document.documentElement.dataset.theme='dark';document.getElementById('theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=dark?'':'dark';localStorage.setItem('igan-theme',dark?'light':'dark');document.getElementById('theme').textContent=dark?'◐ Dark mode':'☀ Light mode'});document.getElementById('theme').textContent=saved==='dark'?'☀ Light mode':'◐ Dark mode';window.addEventListener('hashchange',()=>render());
+nav();render();document.querySelector('.top span').textContent='IgA nephropathy · in perspective';const saved=localStorage.getItem('igan-theme');if(saved==='dark')document.documentElement.dataset.theme='dark';document.getElementById('theme').addEventListener('click',()=>{const dark=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=dark?'':'dark';localStorage.setItem('igan-theme',dark?'light':'dark');document.getElementById('theme').textContent=dark?'◐ Dark mode':'☀ Light mode'});document.getElementById('theme').textContent=saved==='dark'?'☀ Light mode':'◐ Dark mode';window.addEventListener('hashchange',()=>render());
 </script></body></html>
