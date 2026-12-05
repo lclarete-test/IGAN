@@ -462,6 +462,54 @@
     return '<article class="panel ethnicity-panel"><h3>'+escape(title)+'</h3><figure aria-label="'+escape(title)+'"><div class="ethnicity-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Other / miss. / unk.</strong></div><div class="ethnicity-rows">'+content+'</div><div class="ethnicity-legend">'+legend+'</div><figcaption>'+note+'</figcaption></figure></article>';
   }
 
+  function ageDistributionSection(cohorts) {
+    const ageColor=lower=>lower<20?'#d8e8ef':lower<30?'#bdd8e5':lower<40?'#98c4d8':lower<50?'#6fa8c2':lower<60?'#4b8ca9':lower<70?'#326f8e':'#1e526f';
+    const ageText=lower=>lower<50?'#183239':'#ffffff';
+    const ageLower=label=>{
+      const value=String(label).toLowerCase();
+      if(/unknown|missing|not reported|n\/?a/.test(value))return null;
+      if(/under|below|less than/.test(value))return 0;
+      const number=value.match(/\d+/)?.[0];
+      return number===undefined?null:Number(number);
+    };
+    const years=period=>[...new Set((period?.match(/\b(?:19|20)\d{2}\b/g)??[]))];
+    const periodLabel=c=>{
+      const found=years(c.period);
+      return found.length>1?found[0]+'–'+found[found.length-1]:(found[0]??'');
+    };
+    const rows=cohorts.filter(c=>c.age?.length).map(c=>{
+      const entries=c.age.map(([label,count])=>({label,count,lower:ageLower(label)}));
+      const bands=entries.filter(item=>item.lower!==null).sort((a,b)=>a.lower-b.lower);
+      const known=bands.reduce((sum,item)=>sum+item.count,0);
+      const unidentified=Math.max(0,c.n-known);
+      let cursor=0;
+      const segments=bands.map(item=>{
+        if(!known||item.count<=0)return '';
+        const share=100*item.count/known;
+        const start=cursor;cursor+=share;
+        const color=ageColor(item.lower);
+        const text=share>=13?escape(item.label)+' · '+share.toFixed(0)+'%':share>=8.5?escape(item.label):'';
+        return '<span class="age-segment" style="left:'+start.toFixed(4)+'%;width:'+share.toFixed(4)+'%;background:'+color+';color:'+ageText(item.lower)+'" title="'+escape(item.label)+' · '+share.toFixed(1)+'% of patients with age reported"><b>'+text+'</b></span>';
+      }).join('');
+      const unknownPct=100*unidentified/c.n;
+      const unknownLabel=unknownPct<0.1?unknownPct.toFixed(2)+'%':unknownPct.toFixed(1)+'%';
+      const meta=escape(shortStudyName(c.name));
+      return '<div class="age-study-row"><div class="age-meta"><strong>'+meta+'</strong><small>n='+fmt(c.n)+(periodLabel(c)?' · '+escape(periodLabel(c)):'')+'</small></div><div class="age-track" role="img" aria-label="'+meta+' · age bands as reported; identified age categories total 100 percent">'+segments+'</div><strong class="age-outside" title="'+fmt(unidentified)+' of '+fmt(c.n)+' patients have unknown or unreported age">'+unknownLabel+'</strong></div>';
+    }).join('');
+    const summaryRows=cohorts.filter(c=>!c.age?.length&&c.ageStats?.length).flatMap(c=>{
+      const stats=c.ageStats.filter(([label,value])=>/mean|median/i.test(label)).map(([label,value])=>{
+        const numeric=Number(String(value).match(/[0-9]+(?:\.[0-9]+)?/)?.[0]);
+        return Number.isFinite(numeric)?{study:shortStudyName(c.name),n:c.n,period:periodLabel(c),label,value,numeric,detail:c.ageStats.filter(([name])=>/interquartile|standard deviation/i.test(name)).map(([name,val])=>name+': '+val).join(' · ')}:null;
+      }).filter(Boolean);
+      return stats;
+    });
+    const summary=summaryRows.length?'<div class="age-summary"><h3>Studies reporting mean or median only</h3><div class="age-summary-axis"><span>Study · statistic</span><div><span>0</span><span>50</span><span>100 years</span></div><span></span></div>'+summaryRows.map(row=>{
+      const width=Math.max(0,Math.min(100,row.numeric));
+      return '<div class="age-summary-row"><div class="age-meta"><strong>'+escape(row.study)+'</strong><small>n='+fmt(row.n)+(row.period?' · '+escape(row.period):'')+' · '+escape(row.label)+(row.detail?' · '+escape(row.detail):'')+'</small></div><div class="age-summary-track" role="img" aria-label="'+escape(row.study)+' · '+escape(row.label)+' '+row.numeric+' years"><i style="left:'+width+'%"></i></div><strong>'+row.numeric.toFixed(1)+' years</strong></div>';
+    }).join('')+'<p class="muted">These studies did not publish age-band counts, so the reported summary is shown without inferring a distribution.</p></div>':'';
+    return '<section class="age-comparison-section"><div class="age-distribution"><h3>Age distribution by study</h3><figure aria-label="Age distribution by study"><div class="age-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Unknown / unreported</strong></div>'+rows+'<div class="age-color-key"><span>Younger</span><i></i><span>Older</span></div><figcaption>Each bar shows the published age bands in their original boundaries, ordered youngest to oldest and re-scaled to 100% among patients with age reported. Unknown or unreported age is outside the bar as a share of the full cohort.</figcaption></figure></div>'+summary+'</section>';
+  }
+
   function mountCohortComparison(frame) {
     const groups=[['demographic','Demographics'],['coverage','Coverage and social factors'],['clinical','Clinical profile'],['treatment','Treatment, outcomes and costs']];
     const panel=document.createElement('section');
@@ -475,17 +523,7 @@
     const sectionMarkup=key=>{
       const graphs=[];
       if(key==='demographic'){
-        const age=data.cohorts.filter(c=>c.age).flatMap(c=>{
-          const known=c.age.filter(([label])=>!/unknown|not reported/i.test(label));
-          const denom=known.reduce((total,[,count])=>total+count,0);
-          return percentageRows(c,known,denom);
-        });
-        graphs.push(comparisonBarGraph('Age distribution',age,'Published age bands, sorted youngest to oldest; cut points differ.'));
-        const ageStats=data.cohorts.flatMap(c=>(c.ageStats??[]).filter(([label,value])=>/mean|median/i.test(label)&&!/interquartile|standard deviation/i.test(label)).map(([label,value])=>{
-          const numeric=Number(String(value).match(/[0-9]+(?:\.[0-9]+)?/)?.[0]);
-          return Number.isFinite(numeric)?{study:c.name,studyIndex:getStudyIndex(c),category:label,value:numeric,detail:value,citation:citationFor(c)}:null;
-        }).filter(Boolean));
-        graphs.push(comparisonBarGraph('Mean or median age',ageStats,'Mean and median remain labeled as reported.',90,value=>Number(value).toFixed(1)+' years'));
+        graphs.push(ageDistributionSection(data.cohorts));
         graphs.push(sexDistributionByStudy(data.cohorts));
         const raceEthnicitySection=ethnicityDistributionChart(data.cohorts,'race','Race distribution by study')+
           ethnicityDistributionChart(data.cohorts,'ethnicity','Ethnicity reported separately');
