@@ -55,13 +55,14 @@ window.iganTreatments = (() => {
     <div class="rx-price" title="${d.basis}">${link(d.pricing,d.price)}<small>${d.priced}</small></div>
   </li>`).join('');
   return `<section class="rx-guide"><h1>IgAN treatments</h1>
-    <p class="rx-intro">Doctors were treating IgAN by ${link('https://pubmed.ncbi.nlm.nih.gov/3628707/','1986')}. In December 2021, ${link('https://content.govdelivery.com/accounts/USFDA/bulletins/301351c','Tarpeyo became the first drug with a U.S. IgAN indication')}.</p>
+    <p class="rx-intro"><strong>Tarpeyo</strong> (targeted-release budesonide) became the first FDA-approved medicine for adults with primary IgA nephropathy on December 15, 2021. Its initial approval was for reducing protein in the urine in adults at risk of rapid disease progression. ${link('https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/215935Orig1s000Approv.pdf','FDA approval')}</p>
     <h2 class="rx-sub">FDA approvals for adult primary IgAN</h2>
     <ol class="rx-list">${rows}</ol>
     <p class="rx-note">U.S. acquisition prices before rebates, per 28 or 30 days. Patient costs vary by coverage.</p>
-    <h2 class="rx-sub">Before the first approval</h2>
-    <p class="rx-history"><b>1994</b> A Canadian registry documented use of ACE inhibitors to protect kidney function. ${link('https://pubmed.ncbi.nlm.nih.gov/8311083/','Study')}</p>
-    <p class="rx-history"><b>1986</b> A clinical study evaluated corticosteroids in patients with IgAN and protein in the urine. ${link('https://pubmed.ncbi.nlm.nih.gov/3628707/','Study')}</p>
+    <h2 class="rx-sub">How was IgAN treated before 2021?</h2>
+    <p class="rx-history"><strong>Protein in the urine.</strong> Doctors used an ACE inhibitor or an angiotensin receptor blocker (ARB) to reduce protein loss and control blood pressure. A ${link('https://pubmed.ncbi.nlm.nih.gov/8311083/','1994 registry study')} documented ACE inhibitor use in patients with substantial protein loss.</p>
+    <p class="rx-history"><strong>Persistent protein loss.</strong> When protein levels stayed high after several months of supportive care, doctors considered a course of corticosteroids for selected patients. Researchers had already studied steroids in patients with moderate protein loss in ${link('https://pubmed.ncbi.nlm.nih.gov/3628707/','1986')}.</p>
+    <p class="rx-history"><strong>Rapid loss of kidney function.</strong> When a biopsy showed extensive crescent-shaped damage in the kidney filters and function was deteriorating rapidly, treatment could include corticosteroids plus cyclophosphamide. ${link('https://kdigo.org/wp-content/uploads/2017/02/KDIGO-2012-GN-Guideline-English.pdf#page=80','2012 KDIGO guideline')}</p>
     <h2 class="rx-sub">Other care used today</h2>
     <p class="rx-history"><strong>Kidney protection</strong> ACE inhibitors or ARBs, SGLT2 inhibitors, blood pressure control and sodium reduction.</p>
     <p class="rx-history"><strong>Selected cases</strong> Systemic corticosteroids, mycophenolate in selected Chinese patients, or cyclophosphamide with corticosteroids for rapidly progressive IgAN.</p>
