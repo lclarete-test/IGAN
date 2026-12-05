@@ -518,12 +518,16 @@
         if (!count) return [];
         const share = 100 * count / known;
         const detail = label + ' · ' + pct(share) + ' (' + fmt(count) + ' of ' + fmt(known) + ')';
-        return [{color, share, detail}];
+        return [{color, share, detail, labelTenths: Math.floor(share * 10)}];
       });
+      // Keep the rounded labels consistent with the 100% width.
+      const tenthsLeft = 1000 - segments.reduce((total, segment) => total + segment.labelTenths, 0);
+      [...segments].sort((a, b) => (b.share * 10 - b.labelTenths) - (a.share * 10 - a.labelTenths))
+        .slice(0, tenthsLeft).forEach(segment => { segment.labelTenths++; });
       return `<div class="ethnicity-row">
         <div class="ethnicity-meta"><strong>${escape(name)}</strong><small>n=${fmt(cohort.n)} · ${escape(years.join('–'))}</small></div>
         <div class="ethnicity-track insurance-track" role="img" aria-label="${escape(name + ': ' + segments.map(segment => segment.detail).join(', '))}">
-          ${segments.map(({color, share, detail}) => `<span class="insurance-segment" style="width:${share}%;background:${color}" title="${escape(detail)}">${share >= 5 ? `<b>${pct(share)}</b>` : ''}</span>`).join('')}
+          ${segments.map(({color, share, detail, labelTenths}) => `<span class="insurance-segment" style="width:${share}%;background:${color}" title="${escape(detail)}">${share >= 5 ? `<b>${pct(labelTenths / 10)}</b>` : ''}</span>`).join('')}
         </div>
         <strong class="ethnicity-excluded" title="${fmt(unknown)} of ${fmt(cohort.n)} with coverage unknown or unreported">${pct(100 * unknown / cohort.n)}</strong>
       </div>`;
