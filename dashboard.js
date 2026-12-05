@@ -398,8 +398,8 @@
     return `<article class="panel comparison-chart comparison-chart-wide sex-study-panel"><h3>Sex distribution</h3><figure aria-label="Sex distribution by study"><div class="sex-study-chart">${axis}${rows.map(row=>`<div class="sex-study-row" aria-label="${escape(row.name)} · n=${fmt(row.n)} · ${escape(row.period)} · Male ${row.male.toFixed(1)}% · Female ${row.female.toFixed(1)}%"><div class="sex-study-meta"><strong>${escape(row.name)}</strong><small>n=${fmt(row.n)} · ${escape(row.period)}</small></div><div class="sex-study-bar" role="img" aria-label="Male ${row.male.toFixed(1)}%, Female ${row.female.toFixed(1)}%"><span class="sex-study-male" style="width:${row.male.toFixed(3)}%">Male ${row.male.toFixed(1)}%</span><span class="sex-study-female" style="width:${row.female.toFixed(3)}%">Female ${row.female.toFixed(1)}%</span></div></div>`).join('')}</div></figure></article>`;
   }
 
-  function ethnicityDistributionChart(cohorts) {
-    const categories = [
+  function ethnicityDistributionChart(cohorts, field='race', title='Race / ethnicity by study') {
+    const raceCategories = [
       ['White','#315f91'], ['Black','#a83f70'],
       ['Asian (incl. combined Asian/PI)','#0e8b7d'],
       ['Hispanic / Latino','#cf6b31'],
@@ -407,8 +407,18 @@
       ['Native Hawaiian / Pacific Islander','#3686ad'],
       ['AI/AN or NH/PI (combined)','#a27758'], ['Multiple races','#739044']
     ];
+    const ethnicityCategories = [
+      ['Hispanic / Latino','#cf6b31'], ['Not Hispanic','#315f91']
+    ];
+    const categories=field==='ethnicity'?ethnicityCategories:raceCategories;
     const classify = label => {
       const value=String(label).toLowerCase();
+      if(field==='ethnicity'){
+        if(/unknown|missing|other|unreported|not reported/.test(value))return null;
+        if(/not\s+hispanic|non[- ]?hispanic/.test(value))return 'Not Hispanic';
+        if(/hispanic|latino/.test(value))return 'Hispanic / Latino';
+        return null;
+      }
       if (/ai\/an or nh\/pi/.test(value)) return 'AI/AN or NH/PI (combined)';
       if (/native hawaiian/.test(value)) return 'Native Hawaiian / Pacific Islander';
       if (/american indian|alaska native/.test(value)) return 'American Indian / Alaska Native';
@@ -419,10 +429,10 @@
       if (/white/.test(value)) return 'White';
       return null;
     };
-    const rows=cohorts.filter(c=>c.race?.length).map(c=>{
+    const rows=cohorts.filter(c=>c[field]?.length).map(c=>{
       const counts=Object.fromEntries(categories.map(([name])=>[name,0]));
       let excluded=0, reported=0;
-      for (const [label,count] of c.race) {
+      for (const [label,count] of c[field]) {
         reported+=count;
         const category=classify(label);
         if (category) counts[category]+=count;
@@ -448,7 +458,10 @@
       const label=row.name+' · n='+fmt(row.n)+(row.period?' · '+row.period:'');
       return '<div class="ethnicity-row"><div class="ethnicity-meta"><strong>'+escape(row.name)+'</strong><small>n='+fmt(row.n)+(row.period?' · '+escape(row.period):'')+'</small></div><div class="ethnicity-track" role="img" aria-label="'+escape(label)+'; known category mix totals 100 percent">'+segments+'</div><strong class="ethnicity-excluded" title="Other, missing, unknown, or unreported share of the full sample">'+outside.toFixed(1)+'%</strong></div>';
     }).join('');
-    return '<article class="panel ethnicity-panel"><h3>Race / ethnicity by study</h3><figure aria-label="Race and ethnicity distribution by study"><div class="ethnicity-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Other / miss. / unk.</strong></div><div class="ethnicity-rows">'+content+'</div><div class="ethnicity-legend">'+legend+'</div><figcaption>Each bar shows the mix of identified categories, re-scaled to 100%. The separate right column combines other, missing, unknown, and unreported values as a share of the full study sample. *The pathologist survey allowed multiple selections; its bar shows the mix of known-category selections.</figcaption></figure></article>';
+    const note=field==='race'
+      ? 'Each bar shows the mix of identified race / ethnicity categories, re-scaled to 100%. Other, missing, unknown, and unreported values are combined at right as a share of the full sample. *The pathologist survey allowed multiple selections.'
+      : 'Each bar shows the mix of reported ethnicity values, re-scaled to 100%. Unknown and unreported values are combined at right as a share of the full study sample. Ethnicity was not reported separately in every cohort.';
+    return '<article class="panel ethnicity-panel"><h3>'+escape(title)+'</h3><figure aria-label="'+escape(title)+'"><div class="ethnicity-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Other / miss. / unk.</strong></div><div class="ethnicity-rows">'+content+'</div><div class="ethnicity-legend">'+legend+'</div><figcaption>'+note+'</figcaption></figure></article>';
   }
 
   function mountCohortComparison(frame) {
@@ -476,9 +489,9 @@
         }).filter(Boolean));
         graphs.push(comparisonBarGraph('Mean or median age',ageStats,'Mean and median remain labeled as reported.',90,value=>Number(value).toFixed(1)+' years'));
         graphs.push(sexDistributionByStudy(data.cohorts));
-        graphs.push(ethnicityDistributionChart(data.cohorts));
-        const ethnicity=data.cohorts.filter(c=>c.ethnicity).flatMap(c=>percentageRows(c,c.ethnicity));
-        graphs.push(comparisonBarGraph('Ethnicity',ethnicity,'Only studies reporting a separate ethnicity field appear.'));
+        const raceEthnicitySection=ethnicityDistributionChart(data.cohorts,'race','Race distribution by study')+
+          ethnicityDistributionChart(data.cohorts,'ethnicity','Ethnicity reported separately');
+        graphs.push('<section class="ethnicity-comparison-section">'+raceEthnicitySection+'</section>');
       }
       if(key==='coverage'){
         const payer=[];
