@@ -1,12 +1,14 @@
 window.iganDashboardData = {
   sources: {
     usrds: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10818081/',
+    usrdsProfile: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10818081/pdf/#page=6',
     optum: 'https://ars.els-cdn.com/content/image/1-s2.0-S2590059523001115-mmc1.pdf',
     optumArticle: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10457441/',
     ali: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11659967/#T2',
     prevalence: 'https://pubmed.ncbi.nlm.nih.gov/39559835/',
     curegn: 'https://repository.niddk.nih.gov/study/171',
     cmsResearch: 'https://www.cms.gov/data-research/cms-data/data-available-researchers',
+    taf: 'https://www.medicaid.gov/medicaid/data-systems/macbis/medicaid-chip-research-files/transformed-medicaid-statistical-information-system-t-msis-analytic-files-taf',
     komodo: 'https://knowledge.komodohealth.com/hubfs/2025/PDFs/Komodo_HEOR_RWE_Consulting_Services.pdf',
     biopsy: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10496075/',
     arkanaSupplement: 'https://ars.els-cdn.com/content/image/1-s2.0-S2468024923013621-mmc1.pdf',
@@ -117,7 +119,40 @@ window.iganDashboardData = {
     {name:'USRDS treated kidney failure', period:'2008–2018 · IgAN-attributed', n:10101, source:'usrds',
       sex:[['Male',6650],['Female, by difference',3451]],
       race:[['White',7661],['Asian',1446],['Black',644],['Native Hawaiian / Pacific Islander',168],['Other',182]],
-      note:'Registry of patients with kidney failure treated by dialysis or transplant. Median age at registration was 47. Residence and age-band counts for these patients were unavailable in the main table.'}
+      note:'Registry of patients with kidney failure treated by dialysis or transplant. Median age at registration was 47. Residence and age-band counts for these patients were unavailable in the main table.'},
+    {
+      id: 'medicare',
+      name: 'Medicare · USRDS kidney failure · 1,696',
+      period: '2008–2018 · U.S. treated kidney failure attributed to IgAN',
+      n: 1696,
+      source: 'usrdsProfile',
+      note: 'Patients had continuous Medicare Parts A and B for one year from the first dialysis or transplant, or until death if earlier. This is the same subgroup used in Costs and care use.',
+      ageStats: [['Median age','65 years'],['Mean age','59.7 years'],['Standard deviation','17.1 years']],
+      sex: [['Male',1130],['Female, by difference',566]],
+      race: [['White',1372],['Asian',155],['Black',108],['Native Hawaiian / Other Pacific Islander',22],['Other',39]],
+      egfr: 8.8,
+      comorbidities: [['History of hypertension',1506],['Diabetes',395],['Congestive heart failure',276]]
+    },
+    {
+      id: 'medicaid',
+      name: 'Medicaid · coverage in published cohorts',
+      coverageStudies: [
+        {
+          title: 'Optum Market Clarity',
+          note: 'U.S. health records, January 2007–March 2021. Adults in the linked-claims subset were identified between July 2007 and September 2020. Insurance was recorded at baseline.',
+          source: 'optumArticle',
+          citation: 'Lerma et al., Table 1',
+          rows: [['All identified IgAN patients',1372,9984],['Adults with linked claims',92,813]]
+        },
+        {
+          title: 'USRDS kidney failure registry',
+          note: 'U.S. registrations, 2008–2018. Medicaid was recorded at registration. The Medicare subgroup sits within the overall registry cohort, and coverage types could overlap.',
+          source: 'usrdsProfile',
+          citation: 'Bensink et al., Table 1',
+          rows: [['All treated kidney failure attributed to IgAN',1682,10101],['Within the Medicare Parts A and B subgroup',406,1696]]
+        }
+      ]
+    }
   ],
   regions: [
     ['Northeast','CT ME MA NH RI VT NJ NY PA'],

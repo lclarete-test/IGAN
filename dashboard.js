@@ -52,7 +52,8 @@
       <p class="muted">The transplant column counts all recorded care for patients who received a transplant. It includes inpatient care and excludes organ acquisition. Surgery, individual prescriptions and dialysis sessions lack separate dollar lines in this table. “Other medical” includes some kidney-failure facilities. Part D coverage was optional, so pharmacy spending may be understated. Rounded components may differ slightly from published totals.</p></article>
       <article class="panel"><h2>Patients who used each service</h2>
       <figure aria-label="Percentage with at least one visit">${metrics(use.map(([l,n,p]) => [l,p,n === null ? '' : '('+fmt(n)+')']),100,pct)}
-      <figcaption>At least one encounter in the first year. Denominator ${fmt(overall[1])}. ${source('usrds','Bensink et al., Table 3')}.</figcaption></figure></article>`;
+      <figcaption>At least one encounter in the first year. Denominator ${fmt(overall[1])}. ${source('usrds','Bensink et al., Table 3')}.</figcaption></figure>
+      <p><a href="?cohort=medicare#epidemiology">View the Medicare patient profile</a></p></article>`;
   }
 
   function optumView(group) {
@@ -131,6 +132,44 @@
     return `<article class="panel"><h2>${title}</h2>${items ? `<figure aria-label="${title}">${metrics(items.map(([label,count])=>[label,100*count/n,'('+fmt(count)+')']),100,pct)}<figcaption>${caption}</figcaption></figure>` : '<p class="muted">Age bands unavailable for this cohort.</p>'}</article>`;
   }
 
+  const payerDownload = '<a href="./data/igan-payer-profile.csv" download>Download Medicare and Medicaid aggregates (CSV)</a>';
+
+  function medicaidCoverage(studies) {
+    return `<article class="panel"><h2>Medicaid coverage among people with IgAN</h2>
+      ${studies.map(({title,note,source:sourceKey,citation,rows})=>`<figure aria-label="Share with Medicaid in ${title}">
+        <h3>${title}</h3>
+        ${metrics(rows.map(([label,count,n])=>[label,100*count/n,'('+fmt(count)+' / '+fmt(n)+')']),100,pct)}
+        <figcaption>${note} ${source(sourceKey,citation)}.</figcaption></figure>`).join('')}
+      <p class="muted">Each bar uses its own cohort denominator. These are study counts, and cohorts and subgroups may overlap.</p>
+      <p>${payerDownload}</p></article>
+      <article class="panel"><h2>Medicaid patient characteristics</h2>
+      <p>Age, sex, race, education and state of residence are unavailable for the Medicaid patients in these published IgAN tables. Patient-level Medicaid claims and demographics require approved access to ${source('taf','CMS T-MSIS Analytic Files')}.</p>
+      <p><a href="?cost=drugs#healthcare">Explore Medicaid drug reimbursements by state</a></p>
+      <p class="muted">The CMS pharmacy map measures payments and fills across recorded indications.</p></article>`;
+  }
+
+  function medicareProfile(c) {
+    return `<article class="panel"><h2>Age at kidney failure registration</h2>${summary(c.ageStats)}
+      <p class="muted">The Medicare subgroup table reports age summary statistics. Age-band counts, patient residence and schooling by payer are unavailable in the publication.</p>
+      <p>${payerDownload} · <a href="?cost=medicare#healthcare">See medical and pharmacy costs for this subgroup</a></p></article>
+      <div class="grid g2">${profileChart('Sex, as recorded',c.sex,c.n)}${profileChart('Race, as recorded',c.race,c.n)}</div>
+      ${profileChart('Comorbidities at registration',c.comorbidities,c.n,'Most frequently recorded comorbidities. Median eGFR was '+c.egfr+' mL/min/1.73 m². '+source(c.source,'Bensink et al., Table 1')+'.')}`;
+  }
+
+  function cohortProfile(c, isArkana) {
+    const heading = `<p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,'Cohort source')}${c.n===9984 ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>`;
+    if (c.ageStats) return heading + medicareProfile(c);
+
+    return heading + `
+      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions ? mapMarkup('Where patients were recorded','Census region share of the selected cohort. State outlines show regional boundaries. These samples do not provide state counts or population prevalence.') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort. Use the cohort selector to see the map.</p></article>'}
+      <div class="grid g2">${profileChart('Age bands',c.age,c.n,isArkana ? 'Share of all '+fmt(c.n)+' patients. '+source('arkanaSupplement','Supplementary Table S3')+'.' : undefined)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
+      <div class="grid g2">${profileChart(c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded',c.race,c.n,isArkana ? 'Share of all '+fmt(c.n)+' patients. The unknown category includes 1,377 patients.' : undefined)}
+      ${c.ethnicity ? profileChart('Hispanic ethnicity, as recorded',c.ethnicity,c.n) : ''}
+      ${c.insurance ? profileChart('Insurance at baseline',c.insurance,c.n) : ''}
+      <article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article></div>
+      ${isArkana ? biopsyProfile(c) : '<article class="panel"><h2>Clinical profile at biopsy</h2><p>Explore kidney function, proteinuria and biopsy findings for 4,375 adults.</p><button type="button" data-arkana>View the Arkana cohort</button></article>'}`;
+  }
+
   function biopsyProfile(cohort) {
     const {egfr,ckd,proteinuria,findings} = cohort.clinical;
     const stage3Up = ckd.slice(2).reduce((total,[,count])=>total+count,0);
@@ -184,14 +223,7 @@
         ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
         <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>
         <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)}</div>
-        <p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,'Cohort source')}${c.n===9984 ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>
-        ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : opts.length ? mapMarkup('Where patients were recorded','Census region share of the selected cohort. State outlines show regional boundaries. These samples do not provide state counts or population prevalence.') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort. Use the cohort selector to see the map.</p></article>'}
-        <div class="grid g2">${profileChart('Age bands',c.age,c.n,c===arkana ? 'Share of all '+fmt(c.n)+' patients. '+source('arkanaSupplement','Supplementary Table S3')+'.' : undefined)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
-        <div class="grid g2">${profileChart(c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded',c.race,c.n,c===arkana ? 'Share of all '+fmt(c.n)+' patients. The unknown category includes 1,377 patients.' : undefined)}
-        ${c.ethnicity ? profileChart('Hispanic ethnicity, as recorded',c.ethnicity,c.n) : ''}
-        ${c.insurance ? profileChart('Insurance at baseline',c.insurance,c.n) : ''}
-        <article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article></div>
-        ${c===arkana ? biopsyProfile(c) : '<article class="panel"><h2>Clinical profile at biopsy</h2><p>Explore kidney function, proteinuria and biopsy findings for 4,375 adults.</p><button type="button" data-arkana>View the Arkana cohort</button></article>'}
+        ${c.coverageStudies ? medicaidCoverage(c.coverageStudies) : cohortProfile(c, c===arkana)}
         <article class="panel"><h2>Where to obtain more detailed data</h2>
         <p><strong>All-payer claims:</strong> Request a de-identified extract or aggregate state counts from a commercial data provider, such as Komodo. The published national estimate gives aggregate results and its underlying claims require separate access. ${source('komodo','Komodo research data inquiries')}.</p>
         <p><strong>Medicare and Medicaid:</strong> Eligible research projects can request claims through CMS and ResDAC, subject to application, fees and a data use agreement. ${source('cmsResearch','CMS research data access')}.</p>
@@ -256,7 +288,8 @@
       ${ranks.length ? `<article class="panel"><h2>Highest disclosed state payments for ${selectedDrug}</h2><figure aria-label="Medicaid reimbursement in the top reporting states">${metrics(ranks.slice(0,10).map(([key,[fills,amount]])=>[key,amount,'('+fmt(fills)+' fills)']),max,usd)}</figure></article>` : ''}
       <article class="panel"><h2>Medicaid pharmacy totals by medication</h2>
       ${table(['Medication','CMS national payments','Sum of disclosed state payments','Disclosed state fills','Suppressed state records'],mcdRows)}
-      <p class="muted">2025 SDUD, grouped by NDC across FFS and managed care. CMS national totals use the separate XX records. State sums exclude them and omit suppressed amounts. Fills can include refills. CMS does not report diagnoses in these pharmacy files. Drugs used in multiple conditions cannot be attributed to IgAN from these rows. ${source('sdud','CMS State Drug Utilization Data')} · <a href="./data/cms-drug-spending.json">Download analyzed data (JSON)</a>.</p></article>`;
+      <p class="muted">2025 SDUD, grouped by NDC across FFS and managed care. CMS national totals use the separate XX records. State sums exclude them and omit suppressed amounts. Fills can include refills. CMS does not report diagnoses in these pharmacy files. Drugs used in multiple conditions cannot be attributed to IgAN from these rows. ${source('sdud','CMS State Drug Utilization Data')} · <a href="./data/cms-drug-spending.json">Download analyzed data (JSON)</a>.</p>
+      <p><a href="?cohort=medicaid#epidemiology">View Medicaid coverage among patients with IgAN</a></p></article>`;
     const first = selectedState || ranks[0]?.[0] || Object.keys(states)[0] || '';
     return {marks,states,ranks,first};
   }
@@ -268,7 +301,8 @@
     root.prepend(frame);
     const tabs = frame.querySelector('.tabs');
     const panel = frame.querySelector('[data-cost-panel]');
-    let view = 'medicare';
+    const initialTab = new URLSearchParams(location.search).get('cost');
+    let view = costTabs.some(([id])=>id===initialTab) ? initialTab : 'medicare';
     let cohort = 0;
     let optum = 0;
     let drug = 'Tarpeyo';
