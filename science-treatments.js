@@ -54,8 +54,26 @@ window.iganTreatments = (() => {
     Oral:'<rect x="3" y="7" width="18" height="10" rx="5" transform="rotate(-45 12 12)"/><path d="m8.5 8.5 7 7"/>',
     Injection:'<path d="m15 3 6 6m-3-3-3 3m-3-3 6 6m-5-5-8 8 4 4 8-8M6 18l-4 4m8-11 2 2"/>'
   };
+  const followup = {
+    Trutakna: {points:{12:'≈23',24:'≈34',36:42}, source:'https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/761486Orig1s000IntegratedR.pdf#page=52'},
+    Voyxact: {points:{40:51,52:'≈56*'}, source:'https://icer.org/wp-content/uploads/2026/03/IgAN_Final-Report_For_Publication_033126.pdf#page=149'},
+    Vanrafia: {points:{36:38.3,132:'28.4†'}, source:'https://www.novartis.com/news/media-releases/novartis-igan-data-lancet-show-clinically-meaningful-slowing-kidney-function-decline-vanrafia-over-25-years'},
+    Fabhalta: {points:{39:38,104:'≈37'}, source:fda+'2026/218276s007lbl.pdf#page=16'},
+    Filspari: {points:{36:35,110:40}, source:'https://pubmed.ncbi.nlm.nih.gov/37931634/'},
+    Tarpeyo: {points:{13:1,26:18,39:32,52:50,78:40,104:31}, source:fda+'2024/215935s005lbl.pdf#page=12'}
+  };
+  const weeks = [...new Set(Object.values(followup).flatMap(series => Object.keys(series.points).map(Number)))].sort((a,b)=>a-b);
+  const followupRows = drugs.map(d => {
+    const series = followup[d.brand];
+    const cells = weeks.map(week => {
+      const value = series.points[week];
+      if (value === undefined) return '<td class="rx-missing" aria-label="No value displayed">·</td>';
+      return '<td>'+String(value).replace(/([*†]?)$/, '%$1')+'</td>';
+    }).join('');
+    return `<tr id="follow-${d.brand}" tabindex="-1"><th scope="row">${d.brand}<small>${link(series.source,d.trial)} · vs ${d.comparator.toLowerCase()}</small></th>${cells}</tr>`;
+  }).join('');
   const rows = drugs.map(d => `<tr>
-    <th scope="row"><strong>${d.brand}</strong><small>${d.generic} · ${d.company}</small><small>${d.date}</small></th>
+    <th scope="row"><button type="button" class="rx-select" data-follow="${d.brand}" aria-controls="follow-${d.brand}">${d.brand}</button><small>${d.generic} · ${d.company}</small><small>${d.date}</small></th>
     <td><b>${d.reduction}%</b></td><td>${d.comparator}</td><td>${d.weeks}</td>
     <td><b class="rx-route ${d.route.toLowerCase()}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[d.route]}</svg>${d.route}</b><small>${d.dose}</small></td>
     <td title="${d.basis}">${link(d.pricing,d.price)}<small>${d.priced}</small></td>
@@ -68,6 +86,10 @@ window.iganTreatments = (() => {
     <p class="rx-note">U.S. acquisition prices before rebates, per 28 or 30 days. Patient costs vary by coverage.</p>
     <p class="rx-note">UPCR measures the urine protein-to-creatinine ratio. Each percentage compares treatment with its own trial control. ≈39 weeks converts a reported 9-month endpoint. VISIONARY scheduled that visit at week 40. The separate trials do not establish a ranking.</p>
     <p class="rx-note">CMS counts include refills and all covered indications. Beneficiaries are counted separately from claims. <a href="./data/cms-drug-spending.json">CMS data extract</a></p>
+    <section id="rx-follow"><h2 class="rx-sub">Relative UPCR reduction over time</h2>
+    <div class="rx-table-wrap" role="region" tabindex="0" aria-label="UPCR reduction by study week"><table class="rx-series"><thead><tr><th scope="col">Medicine / week</th>${weeks.map(w=>`<th scope="col">${w}</th>`).join('')}</tr></thead><tbody>${followupRows}</tbody></table></div>
+    <p class="rx-note">Percent reduction versus each trial’s control. Weeks converted from months are approximate. Dots mark visits without a value shown. ≈ marks estimates calculated from the two arms as 1 − (treatment ratio / control ratio), using change from baseline.</p>
+    <p class="rx-note">* Spot urine at week 52. † First-morning urine at week 132. Other values use 24-hour collections. ALIGN and NefIgArd use the full analysis here; their earlier interim estimates appear above. Tarpeyo treatment ended around week 39.</p></section>
     <h2 class="rx-sub">How was IgAN treated before 2021?</h2>
     <p class="rx-history"><strong>Protein in the urine.</strong> Doctors used an ACE inhibitor or an angiotensin receptor blocker (ARB) to reduce protein loss and control blood pressure. A ${link('https://pubmed.ncbi.nlm.nih.gov/8311083/','1994 registry study')} documented ACE inhibitor use in patients with substantial protein loss.</p>
     <p class="rx-history"><strong>Persistent protein loss.</strong> When protein levels stayed high after several months of supportive care, doctors considered a course of corticosteroids for selected patients. Researchers had already studied steroids in patients with moderate protein loss in ${link('https://pubmed.ncbi.nlm.nih.gov/3628707/','1986')}.</p>
