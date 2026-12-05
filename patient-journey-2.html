@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IgAN Patient Journey</title>
+<style>
+:root{--ink:#183e40;--muted:#788586;--teal:#2c9e94;--teal-dark:#174b4b;--line:#d9e5e0;--paper:#f6f8f6;--white:#fff;--routine:#238f83;--blood:#ca9340;--symptoms:#638cb2;--rbg:#edf7f3;--bbg:#fff7e9;--sbg:#f0f5fa}*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}.page{max-width:1580px;margin:auto;padding:25px clamp(12px,2.2vw,34px) 36px}.overview{background:#fff;border:1px solid #e4ece8;border-radius:18px;padding:22px 24px 23px;box-shadow:0 10px 30px #163e3c0d}.top{display:flex;align-items:baseline;margin-bottom:19px}.top h1{font-size:24px;letter-spacing:-.03em;margin:0}.groups{display:grid;grid-template-columns:6fr 2fr 1fr;gap:11px;margin-bottom:17px}.groups span{border-left:4px solid #b6d5ca;padding-left:11px;color:#728080;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:850}.groups span:nth-child(2){border-color:#d5bd91}.groups span:nth-child(3){border-color:#b8a5d2}.stages{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;position:relative}.stages:before{content:"";position:absolute;left:4.3%;right:2.7%;top:28px;height:7px;border-radius:8px;background:linear-gradient(90deg,#afd8cd 0,#acd4cd 36%,#c0c8ce 68%,#c6b7d9 100%)}.stage{position:relative;z-index:1;border:0;background:transparent;text-align:left;padding:0 6px;min-width:0;cursor:pointer}.circle{width:50px;height:50px;border:5px solid var(--teal);border-radius:50%;display:grid;place-items:center;background:#fff;font-size:15px;font-weight:850;margin-bottom:10px;transition:.15s}.stage:nth-child(n+4):nth-child(-n+6) .circle{border-color:#d5a447}.stage:nth-child(n+7):nth-child(-n+8) .circle{border-color:#78a2c9}.stage:nth-child(9) .circle{border-color:#9276b8}.stage[aria-pressed=true] .circle{background:var(--teal-dark);border-color:var(--teal-dark);color:#fff;transform:scale(1.04)}.stage:nth-child(n+4):nth-child(-n+6)[aria-pressed=true] .circle{background:#986d22;border-color:#986d22}.stage:nth-child(n+7):nth-child(-n+8)[aria-pressed=true] .circle{background:#4b7198;border-color:#4b7198}.stage:nth-child(9)[aria-pressed=true] .circle{background:#70578f;border-color:#70578f}.stage strong{font-size:12px;line-height:1.18;display:block;min-height:30px}.stage small{font-size:11px;line-height:1.32;display:block;color:#818b8b;margin-top:5px}.stage:hover .circle{transform:translateY(-2px)}
+.detail{margin-top:20px;padding-top:16px;border-top:1px solid #e8efec}.detail h2{font-size:20px;letter-spacing:-.025em;margin:0 0 12px}.board-wrap{overflow:auto;padding:1px 1px 8px;scrollbar-color:#cbdad4 transparent}.board{min-width:1100px;display:grid;grid-template-columns:175px repeat(3,minmax(0,1fr));grid-template-rows:48px 76px 94px 82px 82px 76px 82px;position:relative;isolation:isolate}.journey-head{padding:10px 14px;border-radius:12px 12px 0 0;font-size:13px;font-weight:850;line-height:1.15;display:flex;align-items:center;margin:0 7px 5px;position:relative;z-index:2}.journey-head small{display:block;font-size:10px;line-height:1.25;font-weight:600;margin-top:4px;color:#486568}.journey-head.routine{background:var(--rbg);color:#176a61;border-bottom:3px solid var(--routine)}.journey-head.blood{background:var(--bbg);color:#865c20;border-bottom:3px solid var(--blood)}.journey-head.symptoms{background:var(--sbg);color:#426b91;border-bottom:3px solid var(--symptoms)}.setting{display:flex;align-items:center;padding:9px 12px 9px 4px;border-top:1px solid #e8efec;color:#617374;font-size:10px;font-weight:850;letter-spacing:.055em;text-transform:uppercase;line-height:1.2;position:relative;z-index:2}.setting .bar{width:5px;height:24px;background:#9bb9b0;border-radius:5px;margin-right:9px;flex:none}.setting.first{grid-row:2}.setting.first-contact{grid-row:3}.setting.lab{grid-row:4}.setting.follow{grid-row:5}.setting.repeat{grid-row:6}.setting.nephro{grid-column:1;grid-row:7}.setting.lab .bar,.setting.repeat .bar{background:#7ca4c4}.setting.follow .bar{background:#d3a143}.setting.nephro .bar{background:#9276b8}.cell{border-top:1px solid #e8efec;border-left:1px solid #edf2ef;padding:7px 10px;position:relative;z-index:2;min-width:0}.cell.routine{background:linear-gradient(90deg,#f8fcfa,#fff 80%)}.cell.blood{background:linear-gradient(90deg,#fffaf1,#fff 80%)}.cell.symptoms{background:linear-gradient(90deg,#f5f9fc,#fff 80%)}.event{border:1px solid #dbe7e2;border-left:3px solid var(--journey);border-radius:9px;padding:7px 9px;background:#fff;box-shadow:0 3px 9px #173e3c08;position:relative;z-index:3}.event strong{display:block;font-size:11px;line-height:1.25;color:#213f40;margin-bottom:3px}.event small{display:block;color:#4e6768;font-size:10px;line-height:1.25}.event .micro{margin-top:4px;padding-top:4px;border-top:1px solid #edf1ef;color:#667879;font-size:10px;line-height:1.25}.blank{border-top:1px solid #e8efec;border-left:1px solid #edf2ef;position:relative;z-index:2}.branch-options{display:flex;gap:7px;align-items:stretch}.branch-option{flex:1;border:1px solid #eadbbb;border-left:3px solid var(--blood);border-radius:9px;padding:7px 8px;background:white;box-shadow:0 3px 9px #173e3c08;position:relative;z-index:3}.branch-option strong{display:block;font-size:9px;line-height:1.2;color:#61471e;margin-bottom:3px}.branch-option small{display:block;color:#6c5b42;font-size:10px;line-height:1.2}.or{align-self:center;font-size:8px;color:#86652b;font-weight:900;letter-spacing:.08em}.converge{grid-column:2/5;grid-row:7;align-self:center;justify-self:center;z-index:4;position:relative;background:#edf6f2;border:1px solid #bcd8d1;border-radius:12px;padding:10px 20px;text-align:center;min-width:280px;box-shadow:0 5px 16px #183e400c}.converge strong{display:block;color:#1d5b56;font-size:12px}.converge small{display:block;color:#53706d;font-size:9px;margin-top:3px}.wires{position:absolute;z-index:1;left:175px;top:48px;width:calc(100% - 175px);height:492px;pointer-events:none}.wires path{fill:none;stroke-width:2;opacity:.78}.wires .rt{stroke:var(--routine)}.wires .bl{stroke:var(--blood)}.wires .sy{stroke:var(--symptoms)}.single-board{min-width:1100px;display:grid;grid-template-columns:175px repeat(5,minmax(0,1fr))}.single-board .setting{grid-column:1}.single-board .cell{min-height:120px}.single-board .event{margin:4px 0 8px}
+.first-clue-board{min-width:1120px;display:grid;grid-template-columns:175px repeat(3,minmax(0,1fr));grid-template-rows:48px 145px 158px 158px 158px 112px;position:relative;isolation:isolate}.first-clue-board .journey-head{margin:0 7px 5px}.first-clue-board .setting{grid-column:1;border-top:1px solid #e8efec}.first-clue-board .setting.home{grid-row:2}.first-clue-board .setting.office{grid-row:3}.first-clue-board .setting.urgent{grid-row:4}.first-clue-board .setting.lab{grid-row:5}.first-clue-board .setting.result{grid-row:6}.first-clue-board .cell{padding:12px 10px;border-top:1px solid #e8efec}.first-clue-board .cell.home{grid-row:2}.first-clue-board .cell.office{grid-row:3}.first-clue-board .cell.urgent{grid-row:4}.first-clue-board .cell.lab{grid-row:5}.first-clue-board .cell.result{grid-row:6}.first-clue-board .cell.routine{background:#fafcfb}.first-clue-board .cell.blood{background:#fff}.first-clue-board .cell.symptoms{background:#fafcfb}.first-clue-board .event{padding:11px 13px;margin:4px 0}.first-clue-board .event strong{font-size:12px;margin-bottom:5px}.first-clue-board .event small{font-size:11px;line-height:1.35}.first-clue-board .blood-branch{display:grid;grid-template-columns:1fr 28px 1fr;gap:4px;align-items:center}.first-clue-board .branch-card{padding:10px 9px}.first-clue-board .branch-card strong{font-size:11px}.first-clue-board .branch-card small{font-size:10px}.first-clue-board .or{font-size:9px;text-align:center}.first-clue-board .blood-pc{width:42%;justify-self:start}.first-clue-board .blood-urgent{width:42%;margin-left:auto}.first-clue-board .common-result{grid-column:2/5;grid-row:6;align-self:center;justify-self:stretch;margin:8px 26px;padding:14px 20px;border:1.5px solid #a9d0c4;border-radius:13px;background:#eaf5f1;text-align:center;z-index:4}.first-clue-board .common-result strong{display:block;color:#1c625b;font-size:13px}.first-clue-board .common-result small{display:block;color:#536c6d;font-size:10px;line-height:1.35;margin-top:4px}.first-clue-board .wires{top:48px;height:683px}.first-clue-board .wires path{fill:none;stroke-width:3;opacity:.78}.first-clue-board .empty-cell{grid-row:2;border-top:1px solid #e8efec;border-left:1px solid #edf2ef;position:relative;z-index:2}.first-clue-board .event{--journey:var(--routine)}.first-clue-board .event.blood-event{--journey:var(--blood)}.first-clue-board .event.symptom-event{--journey:var(--symptoms)}@media(max-width:1000px){.stages{grid-template-columns:repeat(9,145px);overflow-x:auto;padding-bottom:8px}.stages:before{left:4%;right:auto;width:1260px}.groups{grid-template-columns:870px 290px 145px;overflow:hidden}.stage strong{font-size:11px}.page{padding:12px}.overview{padding:17px 14px}}@media(max-width:600px){.top h1{font-size:21px}.groups{display:none}.stages{margin-top:8px}.detail h2{font-size:18px}}
+
+body{margin:0;background:#f5f8f6}.page{max-width:1800px;margin:0 auto;padding:0}.static-pathway svg{width:100%;height:auto;display:block}.static-pathway [data-stage-index]{cursor:pointer}.static-pathway [data-stage-index]:focus-visible{stroke:#174b4b;stroke-width:2}.detail{max-width:1580px;margin:0 auto;padding:20px clamp(14px,2vw,34px) 36px;border-top:0}.detail[hidden]{display:none}
+</style></head><body><main class="page"><div class="static-pathway"><svg id="pathway-svg" xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320">
+<defs>
+ <marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#298f83"/></marker>
+ <marker id="arrow-gold" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#bd8432"/></marker>
+ <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#5d83a6"/></marker>
+ <style>
+ text{font-family:Arial,Helvetica,sans-serif;fill:#193e40}
+ .muted{fill:#7c8888}.group{font-size:13px;font-weight:700;letter-spacing:2px;fill:#71807f}.stage-title{font-size:15px;font-weight:700}.stage-desc{font-size:13px;fill:#788383}.route-title{font-size:17px;font-weight:700}.route-sub{font-size:12px;fill:#617677}.row-label{font-size:12px;font-weight:700;letter-spacing:1px;fill:#687877}.card-title{font-size:14px;font-weight:700}.card-body{font-size:12px;fill:#536c6d}.touch{font-size:10px;font-weight:700;letter-spacing:.5px}.small{font-size:11px;fill:#657677}.path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.88}
+ </style>
+</defs>
+<rect width="1800" height="1320" fill="#f5f8f6"/>
+<!-- Approved general pathway -->
+<rect x="36" y="28" width="1728" height="338" rx="20" fill="#ffffff" stroke="#dce8e3" stroke-width="2"/>
+<text x="70" y="75" font-size="28" font-weight="700" letter-spacing="-.5">The general pathway</text>
+<text x="70" y="123" class="group">RECOGNITION &amp; DIAGNOSIS</text>
+<text x="1145" y="123" class="group">TREATMENT DECISION &amp; ACCESS</text>
+<text x="1555" y="123" class="group">LIVING WITH IgAN</text>
+<path d="M100 177 H1700" stroke="#b4d8cc" stroke-width="8" stroke-linecap="round"/>
+<path d="M1190 177 H1510" stroke="#aebfc8" stroke-width="8"/>
+<path d="M1510 177 H1700" stroke="#c7b8dc" stroke-width="8"/>
+<g text-anchor="middle">
+ <circle id="stage-circle-0" cx="100" cy="177" r="28" fill="#174b4b"/><text id="stage-number-0" x="100" y="183" font-size="16" font-weight="700" fill="#fff">01</text>
+ <circle id="stage-circle-1" cx="300" cy="177" r="27" fill="#fff" stroke="#2c9e94" stroke-width="5"/><text id="stage-number-1" x="300" y="183" font-size="16" font-weight="700">02</text>
+ <circle id="stage-circle-2" cx="500" cy="177" r="27" fill="#fff" stroke="#2c9e94" stroke-width="5"/><text id="stage-number-2" x="500" y="183" font-size="16" font-weight="700">03</text>
+ <circle id="stage-circle-3" cx="700" cy="177" r="27" fill="#fff" stroke="#d5a447" stroke-width="5"/><text id="stage-number-3" x="700" y="183" font-size="16" font-weight="700">04</text>
+ <circle id="stage-circle-4" cx="900" cy="177" r="27" fill="#fff" stroke="#d5a447" stroke-width="5"/><text id="stage-number-4" x="900" y="183" font-size="16" font-weight="700">05</text>
+ <circle id="stage-circle-5" cx="1100" cy="177" r="27" fill="#fff" stroke="#d5a447" stroke-width="5"/><text id="stage-number-5" x="1100" y="183" font-size="16" font-weight="700">06</text>
+ <circle id="stage-circle-6" cx="1300" cy="177" r="27" fill="#fff" stroke="#78a2c9" stroke-width="5"/><text id="stage-number-6" x="1300" y="183" font-size="16" font-weight="700">07</text>
+ <circle id="stage-circle-7" cx="1500" cy="177" r="27" fill="#fff" stroke="#78a2c9" stroke-width="5"/><text id="stage-number-7" x="1500" y="183" font-size="16" font-weight="700">08</text>
+ <circle id="stage-circle-8" cx="1700" cy="177" r="27" fill="#fff" stroke="#9276b8" stroke-width="5"/><text id="stage-number-8" x="1700" y="183" font-size="16" font-weight="700">09</text>
+</g>
+<g text-anchor="middle">
+ <text x="100" y="231" class="stage-title">First clue</text><text x="100" y="256" class="stage-desc">Routine finding</text><text x="100" y="275" class="stage-desc">or symptom</text>
+ <text x="300" y="231" class="stage-title">Initial</text><text x="300" y="250" class="stage-title">investigation</text><text x="300" y="275" class="stage-desc">Urine, kidney function,</text><text x="300" y="294" class="stage-desc">blood pressure</text>
+ <text x="500" y="231" class="stage-title">Referral &amp;</text><text x="500" y="250" class="stage-title">nephrology</text><text x="500" y="275" class="stage-desc">Specialist review</text><text x="500" y="294" class="stage-desc">and work-up</text>
+ <text x="700" y="231" class="stage-title">Biopsy decision</text><text x="700" y="250" class="stage-title">&amp; preparation</text><text x="700" y="275" class="stage-desc">Why biopsy and</text><text x="700" y="294" class="stage-desc">how it is arranged</text>
+ <text x="900" y="231" class="stage-title">Kidney biopsy</text><text x="900" y="250" class="stage-title">&amp; recovery</text><text x="900" y="275" class="stage-desc">Procedure, observation,</text><text x="900" y="294" class="stage-desc">recovery</text>
+ <text x="1100" y="231" class="stage-title">Pathology &amp;</text><text x="1100" y="250" class="stage-title">diagnosis</text><text x="1100" y="275" class="stage-desc">Tissue result and</text><text x="1100" y="294" class="stage-desc">diagnosis explained</text>
+ <text x="1300" y="231" class="stage-title">Treatment plan</text><text x="1300" y="256" class="stage-desc">Supportive care, risk,</text><text x="1300" y="275" class="stage-desc">shared decisions</text>
+ <text x="1500" y="231" class="stage-title">Treatment access</text><text x="1500" y="250" class="stage-title">&amp; start</text><text x="1500" y="275" class="stage-desc">Coverage, pharmacy,</text><text x="1500" y="294" class="stage-desc">affordability</text>
+ <text x="1700" y="231" class="stage-title">Monitoring &amp;</text><text x="1700" y="250" class="stage-title">changes</text><text x="1700" y="275" class="stage-desc">Response, tolerability,</text><text x="1700" y="294" class="stage-desc">next decision</text>
+</g>
+<!-- First clue detail: settings are rows and entry routes are columns -->
+<text x="70" y="425" font-size="25" font-weight="700">First clue</text>
+<rect x="40" y="447" width="1720" height="850" rx="18" fill="#fff" stroke="#dce8e3" stroke-width="2"/>
+<text x="80" y="486" class="row-label">WHERE IT HAPPENS</text>
+<rect x="320" y="462" width="450" height="62" rx="12" fill="#eaf5f1" stroke="#cfe5dc"/>
+<rect x="790" y="462" width="450" height="62" rx="12" fill="#fff5e5" stroke="#eeddbb"/>
+<rect x="1260" y="462" width="450" height="62" rx="12" fill="#edf4fb" stroke="#d4e2f0"/>
+<text x="345" y="489" class="route-title" fill="#1d6c63">Routine screening</text><text x="345" y="508" class="route-sub">A finding may appear without symptoms</text>
+<text x="815" y="489" class="route-title" fill="#875f21">Visible blood in urine</text><text x="815" y="508" class="route-sub">Primary care OR urgent care / ED</text>
+<text x="1285" y="489" class="route-title" fill="#466f95">Other symptoms</text><text x="1285" y="508" class="route-sub">Foamy urine, swelling, fatigue, etc.</text>
+<!-- Setting rows -->
+<g>
+ <rect x="58" y="530" width="1684" height="145" fill="#fafcfb"/><rect x="58" y="679" width="1684" height="158" fill="#fff"/><rect x="58" y="841" width="1684" height="158" fill="#fafcfb"/><rect x="58" y="1003" width="1684" height="158" fill="#fff"/><rect x="58" y="1165" width="1684" height="112" fill="#f3f8f5"/>
+ <path d="M58 675 H1742 M58 837 H1742 M58 999 H1742 M58 1161 H1742" stroke="#e3ece8" stroke-width="1.5"/>
+ <path d="M310 530 V1161 M780 530 V1161 M1250 530 V1161" stroke="#edf2ef" stroke-width="1.5"/>
+</g>
+<g class="row-label">
+ <text x="80" y="584">AT HOME</text><text x="80" y="606" class="small">Notice or no symptoms</text>
+ <text x="80" y="735">DOCTOR’S OFFICE</text><text x="80" y="757" class="small">Primary care</text>
+ <text x="80" y="897">URGENT CARE / ED</text><text x="80" y="919" class="small">Hospital or urgent setting</text>
+ <text x="80" y="1059">LABORATORY</text><text x="80" y="1081" class="small">One testing step</text>
+ <text x="80" y="1211">RESULT &amp; NEXT STEP</text><text x="80" y="1233" class="small">Clinician explains findings</text>
+</g>
+<!-- Route connectors -->
+<path class="path" d="M545 791 V1048" stroke="#298f83" marker-end="url(#arrow-teal)"/>
+<path class="path" d="M1015 626 C1015 672 920 688 920 723" stroke="#bd8432" marker-end="url(#arrow-gold)"/>
+<path class="path" d="M1015 626 C1015 738 1110 848 1110 885" stroke="#bd8432" marker-end="url(#arrow-gold)"/>
+<path class="path" d="M920 791 C920 866 1015 922 1015 1048" stroke="#bd8432" marker-end="url(#arrow-gold)"/>
+<path class="path" d="M1110 953 C1110 987 1015 1018 1015 1048" stroke="#bd8432" marker-end="url(#arrow-gold)"/>
+<path class="path" d="M1485 626 V723" stroke="#5d83a6" marker-end="url(#arrow-blue)"/>
+<path class="path" d="M1485 791 V1048" stroke="#5d83a6" marker-end="url(#arrow-blue)"/>
+<path class="path" d="M545 1122 C545 1178 840 1197 1015 1207" stroke="#298f83" marker-end="url(#arrow-teal)"/>
+<path class="path" d="M1015 1122 V1207" stroke="#bd8432" marker-end="url(#arrow-gold)"/>
+<path class="path" d="M1485 1122 C1485 1178 1190 1197 1015 1207" stroke="#5d83a6" marker-end="url(#arrow-blue)"/>
+<!-- Routine screening -->
+<rect x="345" y="707" width="400" height="84" rx="12" fill="#fff" stroke="#c9e1d9" stroke-width="2"/><rect x="345" y="707" width="6" height="84" rx="3" fill="#298f83"/>
+<text x="366" y="733" class="card-title">Routine visit / screening</text><text x="366" y="754" class="card-body">Primary care requests or collects urine</text><text x="366" y="774" class="card-body">No symptom is required for this route</text>
+<rect x="345" y="1048" width="400" height="74" rx="12" fill="#fff" stroke="#c9e1d9" stroke-width="2"/><rect x="345" y="1048" width="6" height="74" rx="3" fill="#298f83"/>
+<text x="366" y="1075" class="card-title">Urine test</text><text x="366" y="1097" class="card-body">Blood or protein may be found</text>
+<!-- Visible blood -->
+<rect x="815" y="548" width="400" height="78" rx="12" fill="#fff" stroke="#ead9b7" stroke-width="2"/><rect x="815" y="548" width="6" height="78" rx="3" fill="#bd8432"/>
+<text x="837" y="578" class="card-title">Notices blood in urine</text><text x="837" y="600" class="card-body">Note timing, recurrence, and related symptoms</text>
+<rect x="815" y="707" width="210" height="84" rx="12" fill="#fff" stroke="#ead9b7" stroke-width="2"/><rect x="815" y="707" width="6" height="84" rx="3" fill="#bd8432"/>
+<text x="831" y="733" class="card-title">Primary care</text><text x="831" y="754" class="card-body">Office assessment + blood pressure</text><text x="831" y="774" class="card-body">Orders tests as needed</text>
+<text x="1037" y="754" class="touch" text-anchor="middle" fill="#916526">OR</text>
+<rect x="1050" y="869" width="165" height="84" rx="12" fill="#fff" stroke="#ead9b7" stroke-width="2"/><rect x="1050" y="869" width="6" height="84" rx="3" fill="#bd8432"/>
+<text x="1065" y="895" class="card-title">Urgent care / ED</text><text x="1065" y="916" class="card-body">Assessment</text><text x="1065" y="936" class="card-body">Orders tests</text>
+<rect x="815" y="1048" width="400" height="74" rx="12" fill="#fff" stroke="#ead9b7" stroke-width="2"/><rect x="815" y="1048" width="6" height="74" rx="3" fill="#bd8432"/>
+<text x="837" y="1075" class="card-title">Urine and blood tests</text><text x="837" y="1097" class="card-body">Urinalysis and kidney-function tests (creatinine / eGFR)</text>
+<!-- Other symptoms -->
+<rect x="1285" y="548" width="400" height="78" rx="12" fill="#fff" stroke="#d4e1ee" stroke-width="2"/><rect x="1285" y="548" width="6" height="78" rx="3" fill="#5d83a6"/>
+<text x="1307" y="578" class="card-title">Notices other changes</text><text x="1307" y="600" class="card-body">Foamy urine, swelling, fatigue, or feeling unwell</text>
+<rect x="1285" y="707" width="400" height="84" rx="12" fill="#fff" stroke="#d4e1ee" stroke-width="2"/><rect x="1285" y="707" width="6" height="84" rx="3" fill="#5d83a6"/>
+<text x="1307" y="733" class="card-title">Primary care assessment</text><text x="1307" y="754" class="card-body">Symptom history and blood pressure reviewed</text><text x="1307" y="774" class="card-body">Clinician orders tests based on findings</text>
+<rect x="1285" y="1048" width="400" height="74" rx="12" fill="#fff" stroke="#d4e1ee" stroke-width="2"/><rect x="1285" y="1048" width="6" height="74" rx="3" fill="#5d83a6"/>
+<text x="1307" y="1075" class="card-title">Urine and kidney-function tests</text><text x="1307" y="1097" class="card-body">Urine protein / blood, creatinine, and eGFR</text>
+<!-- Shared results and next step -->
+<rect x="660" y="1180" width="710" height="68" rx="14" fill="#eaf5f1" stroke="#a9d0c4" stroke-width="2.5"/>
+<text x="1015" y="1208" text-anchor="middle" font-size="15" font-weight="700" fill="#1c625b">Results go back to the clinician</text><text x="1015" y="1230" text-anchor="middle" class="card-body">Explain findings, decide on repeat testing, or refer to nephrology when indicated</text>
+
+<g id="stage-hitboxes">
+<rect x="38" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="0" role="button" tabindex="0" aria-label="Open First clue"/>
+<rect x="238" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="1" role="button" tabindex="0" aria-label="Open Initial investigation"/>
+<rect x="438" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="2" role="button" tabindex="0" aria-label="Open Referral and nephrology"/>
+<rect x="638" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="3" role="button" tabindex="0" aria-label="Open Biopsy decision and preparation"/>
+<rect x="838" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="4" role="button" tabindex="0" aria-label="Open Kidney biopsy and recovery"/>
+<rect x="1038" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="5" role="button" tabindex="0" aria-label="Open Pathology and diagnosis"/>
+<rect x="1238" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="6" role="button" tabindex="0" aria-label="Open Treatment plan"/>
+<rect x="1438" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="7" role="button" tabindex="0" aria-label="Open Treatment access and start"/>
+<rect x="1638" y="125" width="124" height="175" rx="8" fill="transparent" data-stage-index="8" role="button" tabindex="0" aria-label="Open Monitoring and changes"/>
+</g>
+</svg></div><section class="detail" id="detail" hidden></section></main>
+<script>
+const places=['At home','Primary care / doctor’s office','Urgent care / hospital','Laboratory','Clinic follow-up','Repeat laboratory testing'];
+const stages=[
+{title:'First clue',summary:'Routine finding or a symptom',type:'first'},
+{title:'Initial investigation',summary:'Urine tests, kidney function, blood pressure',events:[[['History and first assessment','Primary care / clinic']], [['Urinalysis + microscopy','Laboratory'],['Protein measurement · uACR / uPCR','Laboratory'],['Creatinine / eGFR','Laboratory']], [['Result review; repeat or refer','Primary care / clinic']],[],[['Kidney specialist review','Nephrologist']]]},
+{title:'Referral & nephrology',summary:'Specialist review and differential work-up',events:[[['Symptoms, questions, prior results','Patient / caregiver']], [['Referral placed; records transferred','Primary care clinician']], [['Prior and new test results reviewed','Laboratory']], [['Urology route when clinically considered','Urology / hospital']], [['Appointment, assessment, next steps','Nephrology clinic']]]},
+{title:'Biopsy decision & preparation',summary:'Why biopsy, how it is arranged',events:[[['Questions, transport, time off','Patient / caregiver']], [['Decision, reason, options explained','Nephrologist']], [['Pre-procedure tests','Laboratory']], [['Scheduling, instructions, coverage','Hospital / biopsy team']], [['Shared decision and procedure plan','Nephrologist + patient']]]},
+{title:'Kidney biopsy & recovery',summary:'Procedure, observation, recovery',events:[[['Transport and support at home','Caregiver']], [['Follow-up instructions','Clinical team']], [['Tissue sent for analysis','Pathology laboratory']], [['Check-in, biopsy, observation, discharge','Hospital / biopsy team']], [['Recovery and results follow-up','Nephrology clinic']]]},
+{title:'Pathology & diagnosis',summary:'Tissue result and diagnosis explained',events:[[['Questions after the procedure','Patient / caregiver']], [['Diagnosis and findings explained','Nephrologist']], [['Pathology report completed','Pathology laboratory']], [['Biopsy service handoff','Hospital']], [['Risk discussed with clinical context','Nephrologist']]]},
+{title:'Treatment plan',summary:'Supportive care, risk, shared decisions',events:[[['Daily routines and preferences','Patient']], [['Risk, options, shared decision','Nephrologist']], [['Baseline and follow-up labs','Laboratory']], [['Prescription / care coordination','Clinic / hospital']], [['Treatment plan + monitoring','Nephrology clinic']]]},
+{title:'Treatment access & start',summary:'Coverage, pharmacy, affordability',events:[[['Affordability and assistance questions','Patient / caregiver']], [['Prescription and authorization','Prescriber / clinic']], [['Required clinical records','Clinic / laboratory']], [['Coverage review / appeal','Public plan or private insurer / PBM']], [['Specialty pharmacy and treatment start','Nephrology + pharmacy']]]},
+{title:'Monitoring & changes',summary:'Response, tolerability, next decision',events:[[['Symptoms, routines, side effects','Patient / caregiver']], [['Review response and preferences','Nephrologist']], [['Urine protein, blood, eGFR','Laboratory']], [['Acute evaluation when needed','Urgent care / hospital']], [['Continue, adjust, or reassess','Nephrology clinic']] ]}
+];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function eventHtml(ev,tone){return `<div class="event" style="--journey:var(--${tone})"><strong>${esc(ev[0])}</strong><small>${esc(ev[1])}</small>${ev[2]?`<div class="micro">${esc(ev[2])}</div>`:''}</div>`}
+function renderOther(s){let out=`<h2>${esc(s.title)}</h2><div class="board-wrap"><div class="single-board"><div class="setting"></div>`+places.map(p=>`<div class="setting">${esc(p)}</div>`).join('')+`<div class="setting" style="grid-row:2">${esc(s.title)}</div>`;s.events.forEach((items,i)=>{out+=`<div class="cell" style="grid-row:2;grid-column:${i+2}">${items.map(ev=>eventHtml(ev,'routine')).join('')}</div>`});out+='</div></div>';document.getElementById('detail').innerHTML=out}
+let activeStage=0;
+function selectStage(i){
+ activeStage=i;
+ const svg=document.getElementById('pathway-svg');
+ const detail=document.getElementById('detail');
+ const tones=['#174b4b','#2c9e94','#2c9e94','#d5a447','#d5a447','#d5a447','#78a2c9','#78a2c9','#9276b8'];
+ for(let n=0;n<9;n++){
+  const circle=document.getElementById(`stage-circle-${n}`), number=document.getElementById(`stage-number-${n}`), tone=tones[n];
+  if(n===i){circle.setAttribute('fill',tone);circle.setAttribute('stroke',tone);circle.setAttribute('stroke-width',n===0?'0':'5');number.style.fill='#ffffff'}
+  else{circle.setAttribute('fill','#ffffff');circle.setAttribute('stroke',tone);circle.setAttribute('stroke-width','5');number.style.fill='#193e40'}
+ }
+ if(i===0){svg.setAttribute('viewBox','0 0 1800 1320');svg.style.height='auto';detail.hidden=true;return}
+ svg.setAttribute('viewBox','0 0 1800 390');svg.style.height=`${svg.clientWidth*390/1800}px`;detail.hidden=false;renderOther(stages[i]);
+}
+document.querySelectorAll('[data-stage-index]').forEach(el=>{
+ el.addEventListener('click',()=>selectStage(Number(el.dataset.stageIndex)));
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectStage(Number(el.dataset.stageIndex))}});
+});
+selectStage(0);
+window.addEventListener('resize',()=>{if(activeStage!==0){const svg=document.getElementById('pathway-svg');svg.style.height=`${svg.clientWidth*390/1800}px`}});
+function reportFrameHeight(){if(window.parent!==window)requestAnimationFrame(()=>window.parent.postMessage({type:'patient-journey2-resize',height:document.documentElement.scrollHeight},location.origin))}
+if(window.parent!==window){new ResizeObserver(reportFrameHeight).observe(document.documentElement);window.addEventListener('load',reportFrameHeight)}
+</script></body></html>
