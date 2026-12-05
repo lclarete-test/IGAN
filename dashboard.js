@@ -1,0 +1,281 @@
+(() => {
+  'use strict';
+
+  const data = window.iganDashboardData;
+  const nfmt = new Intl.NumberFormat('en-US');
+  const money = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0});
+  const cents = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',minimumFractionDigits:2});
+  const fmt = value => value === null ? 'Unavailable' : nfmt.format(value);
+  const usd = value => value === null ? 'Unavailable' : money.format(value);
+  const pct = value => value === null ? 'Suppressed' : value.toFixed(1) + '%';
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[char]);
+  const source = (key, title) => `<a href="${data.sources[key]}">${title}</a>`;
+  const buttons = (items, attr, selected) => items.map(([value,label]) =>
+    `<button type="button" data-${attr}="${escape(value)}" aria-pressed="${value === selected}">${escape(label)}</button>`
+  ).join('');
+  const choices = (items, id, label, selected) => `<label for="${id}">${label} <select id="${id}">${items.map(([value,text]) =>
+    `<option value="${escape(value)}"${value === selected ? ' selected' : ''}>${escape(text)}</option>`
+  ).join('')}</select></label>`;
+  const metrics = (rows, max, format) => rows.map(([label, value, detail]) =>
+    `<div class="metric-row"><span>${escape(label)}</span><span class="metric-track" aria-hidden="true"><i class="metric-fill" style="width:${100 * (value ?? 0) / max}%"></i></span><strong title="${escape(detail ?? '')}">${format(value)}${detail ? ` <small>${escape(detail)}</small>` : ''}</strong></div>`
+  ).join('');
+  const table = (head, rows) => `<div class="table-wrap"><table><thead><tr>${head.map(h => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(([label,...cells]) =>
+    `<tr><th scope="row">${escape(label)}</th>${cells.map(html => `<td>${html}</td>`).join('')}</tr>`
+  ).join('')}</tbody></table></div>`;
+  const cell = (amount, max, format=usd) => `<strong>${format(amount)}</strong>${amount > 0 ? `<i class="mini-bar" aria-hidden="true" style="width:${100 * amount / max}%"></i>` : ''}`;
+  const summary = items => `<div class="summary">${items.map(([label,value]) => `<div><strong>${value}</strong>${label}</div>`).join('')}</div>`;
+
+  const costTabs = [['medicare','Medicare kidney failure'],['optum','CKD stage and proteinuria'],['drugs','Medication spending'],['procedures','Procedure payments']];
+  const palette = ['#b8def7','#76b8eb','#4496d8','#286eb9','#175496'];
+  const MAP_MISSING = '#899bae';
+  let mapRequest;
+  let drugRequest;
+
+  function medicareView(cohort) {
+    const [,rows,use] = data.medicare[cohort];
+    const overall = rows[0];
+    const max = Math.max(...rows.map(row => row[2]));
+    const bars = rows.map(([label,n,total,,...costs]) => {
+      const marks = costs.map((amount,i) => `<span title="${data.medicareServices[i][0]} · ${usd(amount)}" style="width:${100 * amount / max}%;background:${data.medicareServices[i][1]}"></span>`).join('');
+      return `<div class="cost-line"><header><span>${label} <small class="muted">n = ${fmt(n)}</small></span><strong>${usd(total)}</strong></header><div class="cost-stack" aria-hidden="true">${marks}</div></div>`;
+    }).join('');
+    const details = [['Total',2],['Medical subtotal',3],...data.medicareServices.map(([label],i) => [label,i+4])];
+    return `<div class="controls">${choices(data.medicare.map(([label],i) => [i,label]),'medicare-cohort','Cohort',cohort)}</div>
+      <article class="panel"><h2>Where the Medicare dollars went</h2>
+      ${summary([['Medical services',usd(overall[3])],['Pharmacy',usd(overall[11])],['Total per patient per month',usd(overall[2])]])}
+      <figure aria-label="Stacked costs by treatment received">${bars}<div class="legend">${data.medicareServices.map(([label,color]) => `<span><i style="background:${color}"></i>${label}</span>`).join('')}</div>
+      <figcaption>Common dollar scale. Mean spending per patient per month, in 2020 USD. USRDS registrations from 2008–2018, first year after registration or until death. ${source('usrds','Bensink et al., Table 4')}.</figcaption></figure></article>
+      <article class="panel"><h2>Cost matrix by service and treatment</h2>
+      ${table(['Cost component',...rows.map(([name,n])=>name+' · n='+fmt(n))],details.map(([label,i]) => [label,...rows.map(row => cell(row[i],max))]))}
+      <p class="muted">The transplant column counts all recorded care for patients who received a transplant. It includes inpatient care and excludes organ acquisition. Surgery, individual prescriptions and dialysis sessions lack separate dollar lines in this table. “Other medical” includes some kidney-failure facilities. Part D coverage was optional, so pharmacy spending may be understated. Rounded components may differ slightly from published totals.</p></article>
+      <article class="panel"><h2>Patients who used each service</h2>
+      <figure aria-label="Percentage with at least one visit">${metrics(use.map(([l,n,p]) => [l,p,n === null ? '' : '('+fmt(n)+')']),100,pct)}
+      <figcaption>At least one encounter in the first year. Denominator ${fmt(overall[1])}. ${source('usrds','Bensink et al., Table 3')}.</figcaption></figure></article>`;
+  }
+
+  function optumView(group) {
+    const [label,rows] = data.optum[group];
+    const services = ['Inpatient','Outpatient','Emergency department','Pharmacy'];
+    const max = Math.max(...rows.map(row => row[2]));
+    return `<div class="controls">${choices(data.optum.map(([name],i)=>[i,name]),'optum-group','Group by',group)}</div>
+      <article class="panel"><h2>Total spending by ${label.toLowerCase()}</h2>
+      <figure aria-label="Total cost by cohort">${metrics(rows.map(row=>[row[0],row[2],'n='+fmt(row[1])]),max,usd)}
+      <figcaption>Standardized all-cause claims costs per patient per month in 2020 USD. Optum Market Clarity, 2007–2020. ${source('optum','Lerma et al., Tables S2 and S4')}.</figcaption></figure></article>
+      <article class="panel"><h2>Costs and use by service</h2>
+      ${table(['Service',...rows.map(row=>row[0])],services.map((name,i)=>{
+        const maxService = Math.max(...rows.map(row=>row[i+3]));
+        return [name,...rows.map(row=>cell(row[i+3],maxService)+`<small>${fmt(row[i+7])} of ${fmt(row[1])} used · ${pct(100*row[i+7]/row[1])}</small>`)];
+      }))}
+      <p class="muted">Each row uses the patients who used that service for the displayed cost. Utilization uses everyone in the corresponding group. The dollar rows have different denominators and cannot be added to reconstruct the total. The source groups consultations, tests and other outpatient services together and pools pharmacy claims across products.</p></article>
+      <article class="panel"><h2>Where the 813 patients in the parent claims cohort were recorded</h2>
+      <figure aria-label="Region of the Optum cost cohort">${metrics(data.optumCostGeography.map(([name,n])=>[name,100*n/813,'('+fmt(n)+')']),100,pct)}
+      <figcaption>Region at baseline for the parent cohort. State-level counts and region by stage or proteinuria were unavailable. ${source('optumArticle','Lerma et al., Table 1')}.</figcaption></figure></article>`;
+  }
+
+  function procedureView() {
+    const selected = data.partB.filter(row=>['50200','90935','50360','50365'].includes(row[0]));
+    return `<article class="panel"><h2>Physician payments for biopsy, dialysis and surgery</h2>
+      <figure aria-label="Part B mean payment for selected kidney procedures">${metrics(selected.map(row=>[row[1],row[5]]),Math.max(...selected.map(row=>row[5])),value=>cents.format(value))}
+      <figcaption>Medicare payment per billed service in a facility, calendar year 2024.</figcaption></figure></article>
+      <article class="panel"><h2>What each service was paid</h2>
+      ${table(['Service and code','Billing setting','Billed services','Allowed per service','Medicare paid per service'],data.partB.map(([code,label,setting,services,allowed,paid])=>[label+' · '+code,setting,fmt(services),cents.format(allowed),cents.format(paid)]))}
+      <p class="muted">U.S. Original Medicare Part B. All diagnoses. These are professional and supplier claims benchmarks for the indicated setting. Hospital facility bills, the bundled dialysis facility payment and organ acquisition are outside these benchmarks. The allowed amount can include amounts paid by patients and other payers. ${source('partB','CMS Physician & Other Practitioners by Geography and Service')}.</p></article>`;
+  }
+
+  function mapMarkup(title, caption, picker='') {
+    return `<article class="panel"><h2>${title}</h2>${picker}<figure><div class="map-layout"><div class="map-surface" data-map>Loading map…</div><div data-map-detail aria-live="polite"></div></div><div class="map-options" data-map-options></div><figcaption>${caption}</figcaption></figure></article>`;
+  }
+
+  function loadMap() {
+    mapRequest ??= fetch('./data/us-map.svg').then(response => {
+      if (!response.ok) throw Error('Map request failed');
+      return response.text();
+    }).then(raw => {
+      const doc = new DOMParser().parseFromString(raw,'image/svg+xml');
+      const paths = [...doc.querySelectorAll('path[id]')].filter(path => /^[A-Z]{2}$/.test(path.id))
+        .map(path => [path.id,path.getAttribute('d')]);
+      const district = doc.querySelector('#DC circle');
+      if (paths.length !== 50 || !district) throw Error('Unexpected state boundaries');
+      const [x,y,radius] = ['cx','cy','r'].map(name=>Number(district.getAttribute(name)));
+      paths.push(['DC',`M ${x-radius} ${y} a ${radius} ${radius} 0 1 0 ${2*radius} 0 a ${radius} ${radius} 0 1 0 ${-2*radius} 0 Z`]);
+      return paths;
+    }).catch(error => { mapRequest = null; throw error; });
+    return mapRequest;
+  }
+
+  function renderMap(container, marks, options, selected, onSelect, title) {
+    const surface = container.querySelector('[data-map]');
+    const legend = container.querySelector('[data-map-options]');
+    legend.innerHTML = options.map(row => `<button type="button" data-place="${row.key}" aria-pressed="${row.key===selected}"><i style="background:${row.color}"></i>${escape(row.button)}</button>`).join('');
+    legend.onclick = event => {
+      const button = event.target.closest('[data-place]');
+      if (button) onSelect(button.dataset.place);
+    };
+    loadMap().then(paths => {
+      if (!surface.isConnected) return;
+      surface.innerHTML = `<svg viewBox="174 100 959 593" aria-label="${escape(title)}">${paths.map(([id,d]) => {
+        const mark = marks[id];
+        const label = mark?.label || id+' · data unavailable';
+        return `<path d="${escape(d)}" data-state="${id}" data-key="${mark?.key ?? id}" style="fill:${mark?.color ?? MAP_MISSING}" class="${mark?.key === selected ? 'is-selected' : ''}" aria-label="${escape(label)}"><title>${escape(label)}</title></path>`;
+      }).join('')}</svg>`;
+      surface.onclick = event => {
+        const path = event.target.closest('path[data-key]');
+        if (path) onSelect(path.dataset.key);
+      };
+    }).catch(() => { surface.textContent = 'Map unavailable. Use the geographic selections and values below.'; });
+  }
+
+  function profileChart(title, items, n) {
+    return `<article class="panel"><h2>${title}</h2>${items ? `<figure aria-label="${title}">${metrics(items.map(([label,count])=>[label,100*count/n,'('+fmt(count)+')']),100,pct)}<figcaption>Share of ${fmt(n)} participants.</figcaption></figure>` : '<p class="muted">Age bands unavailable for this cohort.</p>'}</article>`;
+  }
+
+  function mountEpidemiology(root) {
+    let selected = 'Northeast';
+    const frame = document.createElement('div');
+    frame.className = 'dash';
+    root.prepend(frame);
+    const draw = (cohortIndex, focus) => {
+      const c = data.cohorts[cohortIndex];
+      const opts = c.regions ? data.regions.map(([name,states],i) => ({
+        key:name, states, count:c.regions[i], color:palette[Math.min(4,Math.floor(10*c.regions[i]/c.n))],
+        button:name+' · '+pct(100*c.regions[i]/c.n), label:name+' · '+fmt(c.regions[i])+' patients'
+      })) : [];
+      frame.innerHTML = `<h1>IgAN epidemiology</h1><div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)}</div>
+        <p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,'Cohort source')}.</p>
+        ${opts.length ? mapMarkup('Where patients live','Census region share of the selected cohort. State outlines show regional boundaries. These samples do not provide state counts or population prevalence.') : '<article class="panel"><h2>Where patients live</h2><p>Regional residence counts are unavailable for this cohort. Use the cohort selector to see the residence map.</p></article>'}
+        <div class="grid g2">${profileChart('Age bands',c.age,c.n)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
+        <div class="grid g2">${profileChart('Race and ethnicity, as recorded',c.race,c.n)}<article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article></div>
+        <article class="panel"><h2>Clinical profile at biopsy</h2><figure aria-label="Findings in a separate US adult biopsy cohort">${metrics([['Hematuria',93.3,'(2,761 / 2,958)'],['Hypertension',88.3,'(2,852 / 3,230)'],['CKD stage 3+',74.6,'(of 3,828)']],100,pct)}
+        <figcaption>Separate U.S. adult biopsy cohort, 2016–2020, n=4,375. Each bar uses patients with the corresponding measurement. ${source('biopsy','Bobart et al., Table 1')}.</figcaption></figure></article>`;
+      frame.querySelector('select').onchange = event => draw(Number(event.target.value),'profile-cohort');
+      if (opts.length) {
+        const marks = Object.fromEntries(opts.flatMap(row=>row.states.split(' ').map(id=>[id,row])));
+        const selectRegion = name => {
+          const region = opts.find(row=>row.key===name);
+          if (!region) return;
+          selected = name;
+          frame.querySelector('[data-map-detail]').innerHTML =
+            `<h3>${name}</h3><div class="map-stat">${fmt(region.count)} patients</div><p>${pct(100*region.count/c.n)} of the cohort</p>${c.other ? `<p class="muted">${c.other[0]}: ${fmt(c.other[1])}</p>` : ''}`;
+          frame.querySelectorAll('[data-place]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.place===name));
+          frame.querySelectorAll('path[data-key]').forEach(path=>path.classList.toggle('is-selected',path.dataset.key===name));
+        };
+        renderMap(frame,marks,opts,selected,selectRegion,'United States map of patient residence by Census region');
+        selectRegion(selected);
+      }
+      if (focus) frame.querySelector('#'+focus).focus();
+    };
+    draw(0);
+  }
+
+  function medicationView(container, records, selectedDrug, selectedType, selectedState) {
+    const rows = records.medicaid.filter(([brand,state,type])=>brand===selectedDrug && state!=='XX' && (selectedType==='both' || selectedType===type));
+    const states = {};
+    for (const [,state,,fills,amount,suppressed] of rows) {
+      const values = states[state] ??= [0,0,0];
+      values[0] += fills;
+      values[1] += amount;
+      values[2] += suppressed;
+    }
+    const ranks = Object.entries(states).filter(([,v])=>v[0]>0).sort((a,b)=>b[1][1]-a[1][1]);
+    const max = Math.max(1,...ranks.map(([,v])=>v[1]));
+    const marks = Object.fromEntries(Object.entries(states).map(([key,[fills,amount,suppressed]])=>{
+      const color = fills ? palette[Math.min(4,Math.floor(5*amount/max))] : MAP_MISSING;
+      return [key,{key,color,button:key,label:key+' · '+(fills ? usd(amount) : (suppressed ? 'suppressed' : 'unavailable'))}];
+    }));
+    const payerRows = records.partD.filter(([,year])=>year===2024).map(([name,,amount,fills,people])=>[name,usd(amount),fmt(fills),fmt(people),usd(amount/fills)]);
+    const mcdRows = data.drugs.map(([name,generic])=>{
+      const values = records.medicaid.filter(([brand,state])=>brand===name && state!=='XX');
+      const count = values.reduce((sum,row)=>sum+row[3],0);
+      const dollars = values.reduce((sum,row)=>sum+row[4],0);
+      const hidden = values.reduce((sum,row)=>sum+row[5],0);
+      const national = records.medicaid.filter(([brand,state])=>brand===name && state==='XX');
+      const nationalFills = national.reduce((sum,row)=>sum+row[3],0);
+      const nationalDollars = national.reduce((sum,row)=>sum+row[4],0);
+      return [name+' ('+generic+')',nationalFills ? usd(nationalDollars) : 'Unavailable',count ? usd(dollars) : 'Unavailable',count ? fmt(count) : 'Unavailable',values.length ? fmt(hidden) : 'No records'];
+    });
+    container.innerHTML = `<article class="panel"><h2>Medicare Part D spending by medication</h2>
+      <figure aria-label="Medicare Part D gross spending by medication">${metrics(records.partD.filter(([,y])=>y===2024).map(([name,,amount])=>[name,amount]),Math.max(1,...records.partD.map(row=>row[2])),usd)}</figure>
+      ${table(['Product','Gross spending','Fills','Beneficiaries','Gross per fill'],payerRows)}
+      <p class="muted">2024, U.S. Part D. Gross claim cost before manufacturer rebates includes Medicare, plan and beneficiary payments. The file reports products across all indications. Fabhalta has multiple indications. ${source('partD','CMS Part D Spending by Drug')}.</p></article>
+      ${mapMarkup('Medicaid reimbursement by state','Calendar year 2025. Displayed dollars sum disclosed Medicaid pharmacy reimbursements before rebates. Gray includes suppressed or unreported data. Amounts may be partial when records are suppressed. Each map uses its selected product’s own scale.',
+        `<div class="controls">${choices(data.drugs.map(([brand,generic])=>[brand,brand+' ('+generic+')']),'map-drug','Medication',selectedDrug)} ${choices([['both','FFS + managed care'],['FFSU','Fee-for-service'],['MCOU','Managed care']],'map-plan','Reporting type',selectedType)} ${choices([['','Choose a state'],...Object.keys(marks).sort().map(key=>[key,key])],'map-state','State',selectedState)}</div>`)}
+      ${ranks.length ? `<article class="panel"><h2>Highest disclosed state payments for ${selectedDrug}</h2><figure aria-label="Medicaid reimbursement in the top reporting states">${metrics(ranks.slice(0,10).map(([key,[fills,amount]])=>[key,amount,'('+fmt(fills)+' fills)']),max,usd)}</figure></article>` : ''}
+      <article class="panel"><h2>Medicaid pharmacy totals by medication</h2>
+      ${table(['Medication','CMS national payments','Sum of disclosed state payments','Disclosed state fills','Suppressed state records'],mcdRows)}
+      <p class="muted">2025 SDUD, grouped by NDC across FFS and managed care. CMS national totals use the separate XX records. State sums exclude them and omit suppressed amounts. Fills can include refills. CMS does not report diagnoses in these pharmacy files. Drugs used in multiple conditions cannot be attributed to IgAN from these rows. ${source('sdud','CMS State Drug Utilization Data')} · <a href="./data/cms-drug-spending.json">Download analyzed data (JSON)</a>.</p></article>`;
+    const first = selectedState || ranks[0]?.[0] || Object.keys(states)[0] || '';
+    return {marks,states,ranks,first};
+  }
+
+  function mountCosts(root) {
+    const frame = document.createElement('div');
+    frame.className = 'dash';
+    frame.innerHTML = '<h1>Costs and care use</h1><div class="tabs" aria-label="Cost data sources"></div><div data-cost-panel></div>';
+    root.prepend(frame);
+    const tabs = frame.querySelector('.tabs');
+    const panel = frame.querySelector('[data-cost-panel]');
+    let view = 'medicare';
+    let cohort = 0;
+    let optum = 0;
+    let drug = 'Tarpeyo';
+    let plan = 'both';
+    let state = '';
+    const draw = () => {
+      tabs.innerHTML = buttons(costTabs,'cost-tab',view);
+      if (view === 'medicare') panel.innerHTML = medicareView(cohort);
+      if (view === 'optum') panel.innerHTML = optumView(optum);
+      if (view === 'procedures') panel.innerHTML = procedureView();
+      if (view === 'drugs') {
+        panel.innerHTML = '<p role="status">Loading CMS pharmacy data…</p>';
+        drugRequest ??= fetch('./data/cms-drug-spending.json').then(response=>{
+          if (!response.ok) throw Error('Drug dataset unavailable');
+          return response.json();
+        }).catch(error=>{drugRequest=null; throw error;});
+        drugRequest.then(records=>{
+          if (!panel.isConnected || view!=='drugs') return;
+          const {marks,states,ranks,first} = medicationView(panel,records,drug,plan,state);
+          const selectState = key => {
+            state = key;
+            const row = states[key];
+            const selection = panel.querySelector('#map-state');
+            if (key && ![...selection.options].some(option=>option.value===key)) selection.add(new Option(key,key));
+            selection.value = key;
+            panel.querySelector('[data-map-detail]').innerHTML = key
+              ? `<h3>${escape(key)} · ${drug}</h3><div class="map-stat">${row?.[0] ? usd(row[1]) : 'Unavailable'}</div><p>${row?.[0] ? fmt(row[0])+' disclosed fills' : 'No disclosed values for this selection'}${row?.[2] ? ' · '+fmt(row[2])+' suppressed records' : ''}</p>`
+              : '<p>Choose a state on the map.</p>';
+            panel.querySelectorAll('[data-place]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.place===key));
+            panel.querySelectorAll('path[data-key]').forEach(path=>path.classList.toggle('is-selected',path.dataset.key===key));
+          };
+          renderMap(panel,marks,ranks.slice(0,5).map(([key])=>({...marks[key],button:key+' · '+usd(states[key][1])})),first,selectState,'United States map of disclosed Medicaid drug reimbursement');
+          selectState(first);
+        }).catch(()=>{ if (panel.isConnected && view==='drugs') panel.textContent='CMS pharmacy data could not be loaded. Switch tabs to retry.'; });
+      }
+    };
+    tabs.onclick = event => {
+      const button = event.target.closest('[data-cost-tab]');
+      if (!button || button.dataset.costTab===view) return;
+      view = button.dataset.costTab;
+      draw();
+      tabs.querySelector('[aria-pressed=true]').focus();
+    };
+    panel.onchange = event => {
+      const {id,value} = event.target;
+      if (id==='medicare-cohort') cohort=Number(value);
+      if (id==='optum-group') optum=Number(value);
+      if (id==='map-drug') { drug=value; state=''; }
+      if (id==='map-plan') { plan=value; state=''; }
+      if (id==='map-state') state=value;
+      draw();
+      if (view==='drugs') drugRequest.then(()=>panel.querySelector('#'+id)?.focus()).catch(()=>{});
+      else panel.querySelector('#'+id)?.focus();
+    };
+    draw();
+  }
+
+  window.mountIganDashboard = (id, root) => {
+    if (['healthcare','analytics','costs-detail'].includes(id)) mountCosts(root);
+    if (['epidemiology','epi-profile','patients/profile'].includes(id)) mountEpidemiology(root);
+  };
+})();
