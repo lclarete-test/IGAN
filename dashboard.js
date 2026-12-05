@@ -235,7 +235,7 @@
       const share = 100*count/cohort.n;
       return {
         key:name, states, count, share, color:palette[Math.min(4,Math.floor(share/10))],
-        button:name+' · '+pct(share), label:name+' · '+fmt(count)+' '+unit
+        button:name+' · '+pct(share), label:name+' · '+pct(share)+' · '+fmt(count)+' '+unit
       };
     });
   }
@@ -257,7 +257,7 @@
       showRegion(key);
     };
     renderMap(frame,marks,localControls ? opts : [],selected,select,(cohort.mapTitle ?? cohort.name)+' by U.S. Census region');
-    showRegion(selected);
+    if (selected !== null) showRegion(selected);
     return showRegion;
   }
 
@@ -281,33 +281,21 @@
 
   function mountGeography(root) {
     const cohorts = data.cohorts.filter(c=>c.regions);
-    const regions = data.regions.map(([name])=>[name,name]);
     const frame = document.createElement('div');
     frame.className = 'dash';
-    let selected = 'South';
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
       <h2>Maps</h2>
-      <div class="tabs" aria-label="Compare a Census region" data-region-picker>${buttons(regions,'comparison-region',selected)}</div>
       <div class="legend map-scale" aria-label="Regional share scale"><span>Regional share</span>${['0–9%','10–19%','20–29%','30–39%','40%+'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
       <div class="region-comparison">${cohorts.map(c=>mapMarkup(shortStudyName(c.name),
         `Sample · n=${fmt(c.n)}`,
         '')).join('')}</div>
       <h2 class="distribution-title">Distributions</h2>`;
     root.prepend(frame);
-    const picker = frame.querySelector('[data-region-picker]');
-    const selectRegion = key => {
-      selected = key;
-      maps.forEach(show=>show(key));
-      picker.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.comparisonRegion===key));
-    };
-    const panels=[...frame.querySelectorAll('.region-comparison > .panel')];
-    const maps=panels.map((panel,i)=>
-      mountRegionalMap(panel,cohorts[i],regionOptions(cohorts[i]),selected,selectRegion,false)
+    const panels = [...frame.querySelectorAll('.region-comparison > .panel')];
+    const selectRegion = key => maps.forEach(show => show(key));
+    const maps = panels.map((panel, index) =>
+      mountRegionalMap(panel, cohorts[index], regionOptions(cohorts[index]), null, selectRegion, false)
     );
-    picker.onclick = event => {
-      const button = event.target.closest('[data-comparison-region]');
-      if (button) selectRegion(button.dataset.comparisonRegion);
-    };
     mountCohortComparison(frame);
   }
 
@@ -510,12 +498,56 @@
     return '<section class="age-comparison-section"><div class="age-distribution"><h3>Age distribution by study</h3><figure aria-label="Age distribution by study"><div class="age-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Unknown / unreported</strong></div>'+rows+'<div class="age-color-key"><span>Younger</span><i></i><span>Older</span></div><figcaption>Each bar shows the published age bands in their original boundaries, ordered youngest to oldest and re-scaled to 100% among patients with age reported. Unknown or unreported age is outside the bar as a share of the full cohort.</figcaption></figure></div>'+summary+'</section>';
   }
 
+
+  function insuranceDistributionChart(cohorts) {
+    const categories = [
+      ['Commercial', '#315f91'],
+      ['Medicare', '#11756d'],
+      ['Medicaid', '#ab4e1f'],
+      ['Other payer', '#6a5a91'],
+      ['Uninsured', '#58636c']
+    ];
+    const rows = cohorts.filter(cohort => cohort.insurance?.length).map(cohort => {
+      const counts = new Map(cohort.insurance);
+      const known = categories.reduce((total, [label]) => total + (counts.get(label) ?? 0), 0);
+      const unknown = cohort.n - known;
+      const name = shortStudyName(cohort.name);
+      const years = [...new Set(cohort.period.match(/\b(?:19|20)\d{2}\b/g) ?? [])];
+      const segments = categories.flatMap(([label, color]) => {
+        const count = counts.get(label);
+        if (!count) return [];
+        const share = 100 * count / known;
+        const detail = label + ' · ' + pct(share) + ' (' + fmt(count) + ' of ' + fmt(known) + ')';
+        return [{color, share, detail}];
+      });
+      return `<div class="ethnicity-row">
+        <div class="ethnicity-meta"><strong>${escape(name)}</strong><small>n=${fmt(cohort.n)} · ${escape(years.join('–'))}</small></div>
+        <div class="ethnicity-track insurance-track" role="img" aria-label="${escape(name + ': ' + segments.map(segment => segment.detail).join(', '))}">
+          ${segments.map(({color, share, detail}) => `<span class="insurance-segment" style="width:${share}%;background:${color}" title="${escape(detail)}">${share >= 5 ? `<b>${pct(share)}</b>` : ''}</span>`).join('')}
+        </div>
+        <strong class="ethnicity-excluded" title="${fmt(unknown)} of ${fmt(cohort.n)} with coverage unknown or unreported">${pct(100 * unknown / cohort.n)}</strong>
+      </div>`;
+    }).join('');
+    const legend = categories.map(([label, color]) => `<span><i style="background:${color}"></i>${label}</span>`).join('');
+    return `<article class="panel comparison-chart comparison-chart-wide insurance-panel">
+      <h3>Insurance distribution by study</h3>
+      <figure aria-label="Insurance distribution by study">
+        <div class="ethnicity-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Unknown / unreported</strong></div>
+        ${rows}
+        <div class="ethnicity-legend">${legend}</div>
+        <figcaption>Bars show the share of patients with known insurance status. The last column uses the full cohort. Insurance was measured at baseline in Optum, as primary coverage in CURE-CKD, and at the index date in Komodo + Norstella.</figcaption>
+      </figure>
+    </article>`;
+  }
+
   function mountCohortComparison(frame) {
     const groups=[['demographic','Demographics'],['coverage','Coverage and social factors'],['clinical','Clinical profile'],['treatment','Treatment, outcomes and costs']];
+    const requestedGroup = new URLSearchParams(location.search).get('compare');
+    let selected = groups.some(([key]) => key === requestedGroup) ? requestedGroup : 'demographic';
     const panel=document.createElement('section');
     panel.className='cohort-explorer';
     panel.innerHTML=`<h2>Compare across studies</h2>
-      <div class="tabs" aria-label="Compare variables by topic">${buttons(groups,'variable-group','demographic')}</div><div data-variable-charts></div>`;
+      <div class="tabs" aria-label="Compare variables by topic">${buttons(groups,'variable-group',selected)}</div><div data-variable-charts></div>`;
     frame.append(panel);
     const getStudyIndex=c=>data.cohorts.indexOf(c);
     const citationFor=(c,title=c.citation??'Study source')=>c.source?source(c.source,title):'';
@@ -530,14 +562,7 @@
         graphs.push('<section class="ethnicity-comparison-section">'+raceEthnicitySection+'</section>');
       }
       if(key==='coverage'){
-        const payer=[];
-        for(const c of data.cohorts){
-          if(c.insurance) payer.push(...percentageRows(c,c.insurance));
-          for(const ch of c.charts??[]) if(/insurance payer at treatment initiation/i.test(ch.title)) payer.push(...ch.rates.map(([label,value,count])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:count===undefined?'published rate':fmt(count)+' · published rate',citation:citationFor(c)})));
-        }
-        graphs.push(comparisonBarGraph('Insurance or payer distribution',payer,'Payer periods and denominators differ.'));
-        const medicaid=data.cohorts.filter(c=>c.coverageStudies).flatMap(c=>c.coverageStudies.flatMap(study=>study.rows.map(([label,count,denom])=>({study:study.title,studyIndex:Math.max(0,data.cohorts.findIndex(row=>row.source===study.source)),category:label,value:100*count/denom,detail:fmt(count)+' / '+fmt(denom),citation:source(study.source,study.citation)}))));
-        graphs.push(comparisonBarGraph('Medicaid share',medicaid,'Published cohorts overlap; these are not national Medicaid estimates.'));
+        graphs.push(insuranceDistributionChart(data.cohorts));
         const neighborhood=[];
         for(const c of data.cohorts) if(c.neighborhood) neighborhood.push(...c.neighborhood.map(([label,value])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:'mean neighborhood share',citation:citationFor(c)})));
         graphs.push(comparisonBarGraph('Neighborhood socioeconomic indicators',neighborhood,'Neighborhood averages, not individual income or education.'));
@@ -609,7 +634,6 @@
       }
       return graphs.join('')||'<p class="not-reported">No published variable in this topic is available in the included cohorts.</p>';
     };
-    let selected='demographic';
     const charts=panel.querySelector('[data-variable-charts]');
     const draw=()=>{charts.innerHTML=sectionMarkup(selected);};
     panel.querySelector('.tabs').onclick=event=>{

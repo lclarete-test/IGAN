@@ -317,3 +317,32 @@
   .dash .age-outside, .dash .age-summary-row > strong { grid-column:2; grid-row:1; }
   .dash .age-summary-axis > span:last-child { grid-column:2; grid-row:1; }
 }
+
+.dash .insurance-panel .ethnicity-axis,
+.dash .insurance-panel .ethnicity-row {
+  grid-template-columns:minmax(190px, .85fr) minmax(0, 3fr) 108px;
+}
+.dash .insurance-track {
+  display:flex;
+  height:28px;
+}
+.dash .insurance-segment {
+  flex:none;
+  display:grid;
+  place-items:center;
+  min-width:0;
+  overflow:hidden;
+  color:#fff;
+  font-size:11px;
+  white-space:nowrap;
+}
+.dash .insurance-segment + .insurance-segment { box-shadow:inset 1px 0 0 #ffffff72; }
+@media (max-width:850px) {
+  .dash .insurance-panel .ethnicity-axis,
+  .dash .insurance-panel .ethnicity-row { grid-template-columns:minmax(0, 1fr) 90px; }
+  .dash .insurance-panel .ethnicity-axis > div { grid-column:1 / -1; grid-row:2; }
+  .dash .insurance-panel .ethnicity-track { grid-column:1 / -1; grid-row:2; }
+  .dash .insurance-panel .ethnicity-excluded,
+  .dash .insurance-panel .ethnicity-axis > strong { grid-column:2; grid-row:1; }
+  .dash .insurance-segment { font-size:10px; }
+}
