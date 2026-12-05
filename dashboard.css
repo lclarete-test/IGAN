@@ -46,8 +46,6 @@
 .dash .region-comparison > .panel { margin: 0; padding: 16px; }
 .dash .region-comparison .map-layout { grid-template-columns: 1fr; gap: 12px; }
 .dash .region-comparison .map-options:empty { display: none; }
-.dash .cohort-explorer { margin-top: 36px; }
-.dash .cohort-explorer > h2 { margin-bottom: 8px; }
 .dash .study-variable { border-top: 1px solid var(--line); padding: 22px 0; }
 .dash .study-variable > header { margin-bottom: 14px; }
 .dash .study-variable > header h3 { font: 500 21px/1.2 var(--serif); margin-bottom: 5px; }
@@ -74,10 +72,6 @@
 .dash .study-overview > span { border:1px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); font-size:11px; line-height:1.35; }
 .dash .map-scale { align-items:center; margin:10px 0 14px; color:var(--muted); font-size:11px; }
 .dash .map-scale > span:first-child { font-weight:700; color:var(--ink); margin-right:4px; }
-.dash .distribution-title { margin-top:34px; }
-.dash .cohort-explorer { margin-top:15px; }
-.dash .cohort-explorer > h2 { margin-bottom:12px; }
-.dash .cohort-explorer > .tabs { margin:0 0 18px; }
 .dash .cohort-explorer [data-variable-charts] { display:grid; grid-template-columns:1fr; gap:12px; }
 .dash .comparison-chart { padding:clamp(16px, 2.4vw, 25px); }
 .dash .comparison-chart > h3 { font:500 21px/1.2 var(--serif); margin:0 0 14px; }
@@ -116,10 +110,6 @@
 .dash .region-comparison [data-map-detail] { display:none; }
 .dash .region-comparison .map-surface { padding:4px; border-radius:7px; }
 .dash .region-comparison figcaption { margin:5px 2px 0; font-size:10px; }
-.dash .distribution-title { margin:24px 0 14px; }
-.dash .cohort-explorer { margin-top:0; }
-.dash .cohort-explorer > h2 { display:none; }
-.dash .cohort-explorer > .tabs { margin:0 0 14px; }
 .dash .cohort-explorer [data-variable-charts] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .dash .comparison-chart { padding:14px 16px; }
 .dash .comparison-chart > h3 { font-size:18px; margin-bottom:8px; }
@@ -346,3 +336,7 @@
   .dash .insurance-panel .ethnicity-axis > strong { grid-column:2; grid-row:1; }
   .dash .insurance-segment { font-size:10px; }
 }
+
+.dash .comparison-topic { margin-block: 28px 34px; scroll-margin-top: 85px; }
+.dash .comparison-topic + .comparison-topic { border-top: 1px solid var(--line); padding-top: 24px; }
+.dash .comparison-topic > h2 { margin-bottom: 12px; }

@@ -288,8 +288,7 @@
       <div class="legend map-scale" aria-label="Regional share scale"><span>Regional share</span>${['0–9%','10–19%','20–29%','30–39%','40%+'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
       <div class="region-comparison">${cohorts.map(c=>mapMarkup(shortStudyName(c.name),
         `Sample · n=${fmt(c.n)}`,
-        '')).join('')}</div>
-      <h2 class="distribution-title">Distributions</h2>`;
+        '')).join('')}</div>`;
     root.prepend(frame);
     const panels = [...frame.querySelectorAll('.region-comparison > .panel')];
     const selectRegion = key => maps.forEach(show => show(key));
@@ -297,6 +296,13 @@
       mountRegionalMap(panel, cohorts[index], regionOptions(cohorts[index]), null, selectRegion, false)
     );
     mountCohortComparison(frame);
+    const requestedTopic = new URLSearchParams(location.search).get('compare');
+    const target = [...frame.querySelectorAll('[data-comparison-topic]')]
+      .find(section => section.dataset.comparisonTopic === requestedTopic);
+    if (target) {
+      const scrollToTopic = () => { if (target.isConnected) target.scrollIntoView({block:'start'}); };
+      loadMap().then(scrollToTopic, scrollToTopic);
+    }
   }
 
   function comparisonSections(c) {
@@ -545,14 +551,12 @@
   }
 
   function mountCohortComparison(frame) {
-    const groups=[['demographic','Demographics'],['coverage','Coverage and social factors'],['clinical','Clinical profile'],['treatment','Treatment, outcomes and costs']];
-    const requestedGroup = new URLSearchParams(location.search).get('compare');
-    let selected = groups.some(([key]) => key === requestedGroup) ? requestedGroup : 'demographic';
-    const panel=document.createElement('section');
-    panel.className='cohort-explorer';
-    panel.innerHTML=`<h2>Compare across studies</h2>
-      <div class="tabs" aria-label="Compare variables by topic">${buttons(groups,'variable-group',selected)}</div><div data-variable-charts></div>`;
-    frame.append(panel);
+    const groups = [
+      ['demographic', 'Demographics'],
+      ['coverage', 'Coverage and social factors'],
+      ['clinical', 'Clinical profile'],
+      ['treatment', 'Treatment, outcomes and costs']
+    ];
     const getStudyIndex=c=>data.cohorts.indexOf(c);
     const citationFor=(c,title=c.citation??'Study source')=>c.source?source(c.source,title):'';
     const percentageRows=(c,items,denom=c.n,labelOf=x=>x[0],countOf=x=>x[1])=>items.map(item=>({study:c.name,studyIndex:getStudyIndex(c),category:labelOf(item),value:100*countOf(item)/denom,detail:fmt(countOf(item))+' / '+fmt(denom),citation:citationFor(c)}));
@@ -638,16 +642,14 @@
       }
       return graphs.join('')||'<p class="not-reported">No published variable in this topic is available in the included cohorts.</p>';
     };
-    const charts=panel.querySelector('[data-variable-charts]');
-    const draw=()=>{charts.innerHTML=sectionMarkup(selected);};
-    panel.querySelector('.tabs').onclick=event=>{
-      const button=event.target.closest('[data-variable-group]');
-      if(!button||button.dataset.variableGroup===selected)return;
-      selected=button.dataset.variableGroup;
-      panel.querySelectorAll('[data-variable-group]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      draw();
-    };
-    draw();
+    const panel = document.createElement('div');
+    panel.className = 'cohort-explorer';
+    panel.innerHTML = groups.map(([key, title]) => `
+      <section class="comparison-topic" data-comparison-topic="${key}" aria-labelledby="compare-${key}">
+        <h2 id="compare-${key}">${escape(title)}</h2>
+        <div data-variable-charts>${sectionMarkup(key)}</div>
+      </section>`).join('');
+    frame.append(panel);
     const sources=new Map();
     const addSource=(name,period,n,sourceKey,citation)=>{
       if(!sourceKey||!data.sources[sourceKey])return;
