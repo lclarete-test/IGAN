@@ -119,7 +119,7 @@
       surface.innerHTML = `<svg viewBox="174 100 959 593" aria-label="${escape(title)}">${paths.map(([id,d]) => {
         const mark = marks[id];
         const label = mark?.label || id+' · data unavailable';
-        return `<path d="${escape(d)}" data-state="${id}" data-key="${mark?.key ?? id}" style="fill:${mark?.color ?? MAP_MISSING}" class="${mark?.key === selected ? 'is-selected' : ''}" aria-label="${escape(label)}"><title>${escape(label)}</title></path>`;
+        return `<path d="${escape(d)}" data-state="${id}" data-key="${mark?.key ?? id}" style="fill:${mark?.color ?? MAP_MISSING}" class="${mark?.key === (surface.dataset.region ?? selected) ? 'is-selected' : ''}" aria-label="${escape(label)}"><title>${escape(label)}</title></path>`;
       }).join('')}</svg>`;
       surface.onclick = event => {
         const path = event.target.closest('path[data-key]');
@@ -130,6 +130,12 @@
 
   function profileChart(title, items, n, caption = 'Share of '+fmt(n)+' participants.') {
     return `<article class="panel"><h2>${title}</h2>${items ? `<figure aria-label="${title}">${metrics(items.map(([label,count])=>[label,100*count/n,'('+fmt(count)+')']),100,pct)}<figcaption>${caption}</figcaption></figure>` : '<p class="muted">Age bands unavailable for this cohort.</p>'}</article>`;
+  }
+
+  function publishedRatesChart(title, rows, caption) {
+    return `<article class="panel"><h2>${title}</h2><figure aria-label="${title}">
+      ${metrics(rows.map(([label,rate,count])=>[label,rate,count===undefined ? '' : '('+fmt(count)+')']),100,pct)}
+      <figcaption>${caption}</figcaption></figure></article>`;
   }
 
   const payerDownload = '<a href="./data/igan-payer-profile.csv" download>Download Medicare and Medicaid aggregates (CSV)</a>';
@@ -157,16 +163,26 @@
   }
 
   function cohortProfile(c, isArkana) {
-    const heading = `<p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,'Cohort source')}${c.n===9984 ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>`;
-    if (c.ageStats) return heading + medicareProfile(c);
+    const heading = `<p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,c.citation ?? 'Cohort source')}${c.id==='optum' ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>`;
+    if (c.id==='medicare') return heading + medicareProfile(c);
+
+    const ageCaption = isArkana ? 'Share of all '+fmt(c.n)+' patients. '+source('arkanaSupplement','Supplementary Table S3')+'.' : c.ageCaption;
+    const raceCaption = c.raceN ? 'Share of '+fmt(c.raceN)+' patients with a race or ethnicity recorded. '+fmt(c.n-c.raceN)+' patients had no value.' : isArkana ? 'Share of all '+fmt(c.n)+' patients. The unknown category includes 1,377 patients.' : undefined;
+    const raceTitle = c.raceTitle ?? (c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded');
+    const schooling = c.neighborhood
+      ? publishedRatesChart('Neighborhood socioeconomic indicators',c.neighborhood,'Mean neighborhood shares around treatment initiation. Average neighborhood median household income was '+usd(c.neighborhoodIncome)+'. These measures describe the neighborhoods where patients lived.')
+      : `<article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. individual schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article>`;
 
     return heading + `
-      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions ? mapMarkup('Where patients were recorded','Census region share of the selected cohort. State outlines show regional boundaries. These samples do not provide state counts or population prevalence.') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort. Use the cohort selector to see the map.</p></article>'}
-      <div class="grid g2">${profileChart('Age bands',c.age,c.n,isArkana ? 'Share of all '+fmt(c.n)+' patients. '+source('arkanaSupplement','Supplementary Table S3')+'.' : undefined)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
-      <div class="grid g2">${profileChart(c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded',c.race,c.n,isArkana ? 'Share of all '+fmt(c.n)+' patients. The unknown category includes 1,377 patients.' : undefined)}
+      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions ? mapMarkup('Where '+(c.geoUnit ?? 'patients')+' were recorded','Share of '+(c.geoUnit ?? 'patients')+' in each Census region. All states in a region share one color. State counts and population prevalence are unavailable in these samples.') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort.</p><a href="#epidemiology/geography">Compare cohorts with regional data</a></article>'}
+      <div class="grid g2">${c.ageStats ? `<article class="panel"><h2>Age at treatment initiation</h2>${summary(c.ageStats)}<p class="muted">The study did not publish age-band counts.</p></article>` : profileChart('Age bands',c.age,c.n,ageCaption)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
+      <div class="grid g2">${profileChart(raceTitle,c.race,c.raceN ?? c.n,raceCaption)}
       ${c.ethnicity ? profileChart('Hispanic ethnicity, as recorded',c.ethnicity,c.n) : ''}
-      ${c.insurance ? profileChart('Insurance at baseline',c.insurance,c.n) : ''}
-      <article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article></div>
+      ${c.insurance ? profileChart(c.insuranceTitle ?? 'Insurance at baseline',c.insurance,c.n,c.insuranceCaption) : ''}
+      ${c.charts ? c.charts.map(chart=>chart.rates
+        ? publishedRatesChart(chart.title,chart.rates,chart.caption)
+        : profileChart(chart.title,chart.rows,c.n,chart.caption)).join('') : ''}
+      ${schooling}</div>
       ${isArkana ? biopsyProfile(c) : '<article class="panel"><h2>Clinical profile at biopsy</h2><p>Explore kidney function, proteinuria and biopsy findings for 4,375 adults.</p><button type="button" data-arkana>View the Arkana cohort</button></article>'}`;
   }
 
@@ -206,6 +222,69 @@
     select(listed.key);
   }
 
+  function regionOptions(cohort) {
+    const unit = cohort.geoUnit ?? 'patients';
+    return data.regions.map(([name,states],i) => {
+      const count = cohort.regions[i];
+      const share = 100*count/cohort.n;
+      return {
+        key:name, states, count, share, color:palette[Math.min(4,Math.floor(share/10))],
+        button:name+' · '+pct(share), label:name+' · '+fmt(count)+' '+unit
+      };
+    });
+  }
+
+  function mountRegionalMap(frame, cohort, opts, selected, onSelect, localControls=true) {
+    const unit = cohort.geoUnit ?? 'patients';
+    const marks = Object.fromEntries(opts.flatMap(row=>row.states.split(' ').map(id=>[id,row])));
+    const showRegion = key => {
+      const region = opts.find(row=>row.key===key);
+      frame.querySelector('[data-map]').dataset.region = key;
+      frame.querySelector('[data-map-detail]').innerHTML =
+        `<h3>${region.key}</h3><div class="map-stat">${pct(region.share)}</div><p>${fmt(region.count)} ${unit} of ${fmt(cohort.n)}</p>${cohort.other ? `<p class="muted">${cohort.other[0]} · ${fmt(cohort.other[1])}</p>` : ''}`;
+      frame.querySelectorAll('[data-place]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.place===key));
+      frame.querySelectorAll('path[data-key]').forEach(path=>path.classList.toggle('is-selected',path.dataset.key===key));
+    };
+    const select = key => {
+      if (!opts.some(row=>row.key===key)) return;
+      onSelect(key);
+      showRegion(key);
+    };
+    renderMap(frame,marks,localControls ? opts : [],selected,select,(cohort.mapTitle ?? cohort.name)+' by U.S. Census region');
+    showRegion(selected);
+    return showRegion;
+  }
+
+  function mountGeography(root) {
+    const cohorts = ['optum','sentinel-expanded','komodo-norstella'].map(id=>data.cohorts.find(c=>c.id===id));
+    const regions = data.regions.map(([name])=>[name,name]);
+    const frame = document.createElement('div');
+    frame.className = 'dash';
+    let selected = 'South';
+    frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Where studies found patients</h1>
+      <p>Each map shows where one study recorded its cohort. The health systems, enrollment rules and criteria for identifying IgAN influence which patients appear in each region.</p>
+      <div class="tabs" aria-label="Compare a Census region" data-region-picker>${buttons(regions,'comparison-region',selected)}</div>
+      <div class="legend" aria-label="Shared map color scale">${['Under 10%','10% to under 20%','20% to under 30%','30% to under 40%','40% or higher'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
+      <p class="muted">Color shows share of each study’s records by Census region. States within each region share one color. State counts and national prevalence are unavailable in these tables.</p>
+      <div class="region-comparison">${cohorts.map(c=>mapMarkup(c.mapTitle,
+        `${c.period}. ${c.note} ${source(c.source,c.citation)}.`,
+        `<p><a href="?cohort=${c.id}#epidemiology">View patient profile</a></p>`)).join('')}</div>`;
+    root.prepend(frame);
+    const picker = frame.querySelector('[data-region-picker]');
+    const selectRegion = key => {
+      selected = key;
+      maps.forEach(show=>show(key));
+      picker.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.comparisonRegion===key));
+    };
+    const maps = [...frame.querySelectorAll('.region-comparison > .panel')].map((panel,i)=>
+      mountRegionalMap(panel,cohorts[i],regionOptions(cohorts[i]),selected,selectRegion,false)
+    );
+    picker.onclick = event => {
+      const button = event.target.closest('[data-comparison-region]');
+      if (button) selectRegion(button.dataset.comparisonRegion);
+    };
+  }
+
   function mountEpidemiology(root) {
     let selected = 'Northeast';
     const frame = document.createElement('div');
@@ -214,15 +293,11 @@
     const arkana = data.cohorts.find(cohort=>cohort.id==='arkana');
     const draw = (cohortIndex, focus) => {
       const c = data.cohorts[cohortIndex];
-      const opts = c.regions ? data.regions.map(([name,states],i) => ({
-        key:name, states, count:c.regions[i], color:palette[Math.min(4,Math.floor(10*c.regions[i]/c.n))],
-        button:name+' · '+pct(100*c.regions[i]/c.n), label:name+' · '+fmt(c.regions[i])+' patients'
-      })) : [];
       frame.innerHTML = `<h1>IgAN epidemiology</h1>
         <article class="panel"><h2>Estimated U.S. prevalence</h2>
         ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
         <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>
-        <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)}</div>
+        <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)} <a href="#epidemiology/geography">Compare regional maps</a></div>
         ${c.coverageStudies ? medicaidCoverage(c.coverageStudies) : cohortProfile(c, c===arkana)}
         <article class="panel"><h2>Where to obtain more detailed data</h2>
         <p><strong>All-payer claims:</strong> Request a de-identified extract or aggregate state counts from a commercial data provider, such as Komodo. The published national estimate gives aggregate results and its underlying claims require separate access. ${source('komodo','Komodo research data inquiries')}.</p>
@@ -232,20 +307,7 @@
       const arkanaButton = frame.querySelector('[data-arkana]');
       if (arkanaButton) arkanaButton.onclick = () => draw(data.cohorts.indexOf(arkana),'profile-cohort');
       if (c.coverage) mountCoverageMap(frame,c.coverage);
-      if (opts.length) {
-        const marks = Object.fromEntries(opts.flatMap(row=>row.states.split(' ').map(id=>[id,row])));
-        const selectRegion = name => {
-          const region = opts.find(row=>row.key===name);
-          if (!region) return;
-          selected = name;
-          frame.querySelector('[data-map-detail]').innerHTML =
-            `<h3>${name}</h3><div class="map-stat">${fmt(region.count)} patients</div><p>${pct(100*region.count/c.n)} of the cohort</p>${c.other ? `<p class="muted">${c.other[0]}: ${fmt(c.other[1])}</p>` : ''}`;
-          frame.querySelectorAll('[data-place]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.place===name));
-          frame.querySelectorAll('path[data-key]').forEach(path=>path.classList.toggle('is-selected',path.dataset.key===name));
-        };
-        renderMap(frame,marks,opts,selected,selectRegion,'United States map of patients by recorded Census region');
-        selectRegion(selected);
-      }
+      if (c.regions) mountRegionalMap(frame,c,regionOptions(c),selected,key=>{selected=key;});
       if (focus) frame.querySelector('#'+focus).focus();
     };
     const cohortId = new URLSearchParams(location.search).get('cohort');
@@ -363,5 +425,6 @@
   window.mountIganDashboard = (id, root) => {
     if (['healthcare','analytics','costs-detail'].includes(id)) mountCosts(root);
     if (['epidemiology','epi-profile','patients/profile'].includes(id)) mountEpidemiology(root);
+    if (id==='epidemiology/geography') mountGeography(root);
   };
 })();

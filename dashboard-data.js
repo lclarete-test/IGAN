@@ -14,6 +14,10 @@ window.iganDashboardData = {
     arkanaSupplement: 'https://ars.els-cdn.com/content/image/1-s2.0-S2468024923013621-mmc1.pdf',
     picnic: 'https://www.ispor.org/docs/default-source/intl2024/ispor2024abnereph234poster139702-pdf.pdf',
     sentinel: 'https://www.sentinelinitiative.org/sites/default/files/documents/Sentinel_Report_cder_mpl1r_wp192_v1.0.pdf#page=9',
+    sentinelExpanded: 'https://www.sentinelinitiative.org/sites/default/files/documents/Sentinel_report_cder_mpl1r_wp204_v1.0.pdf#page=11',
+    cureCkd: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11978333/',
+    komodoNorstella: 'https://link.springer.com/content/pdf/10.1007/s44531-026-00004-4.pdf#page=5',
+    usrdsHistorical: 'https://doi.org/10.1093/ndt/gfv386',
     sdud: 'https://data.medicaid.gov/dataset/158a1baa-5506-400a-8ec3-97756f0b0536',
     partD: 'https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug',
     partB: 'https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-geography-and-service',
@@ -72,7 +76,8 @@ window.iganDashboardData = {
     ['50365','Kidney removal and donor kidney transplant','Facility',102,2350.05,1879.57]
   ],
   cohorts: [
-    {name:'Optum Market Clarity · 9,984', period:'2007–2021 · U.S. electronic health records', n:9984, source:'optumArticle',
+    {id:'optum', name:'Optum Market Clarity · 9,984', period:'2007–2021 · U.S. electronic health records', n:9984, source:'optumArticle',
+      mapTitle:'Optum Market Clarity', citation:'Lerma et al., Table 1',
       age:[['Under 18',802],['18–45',4106],['46–65',3848],['Over 65',1224],['Unknown',4]],
       sex:[['Female',4271],['Male',5707],['Unknown',6]],
       race:[['White',7401],['Asian',958],['Black',481],['Other or unknown',1144]],
@@ -113,6 +118,75 @@ window.iganDashboardData = {
       sex:[['Female',3435],['Male',4133]],
       race:[['White',3680],['Black',1254],['Asian',194],['AI/AN or NH/PI',59],['Unknown',2381]],
       regions:[1424,1422,3150,1528], other:['Other region',44], note:'Claims-based case definition using codes predating dedicated IgAN codes. It can include misclassified patients. Hispanic origin was reported separately (278).'},
+    {
+      id:'sentinel-expanded', name:'FDA Sentinel expanded · 13,239', mapTitle:'FDA Sentinel expanded',
+      period:'October 2016–October 2020 · U.S. administrative claims',
+      n:13239, source:'sentinelExpanded', citation:'FDA Sentinel, Table 1c',
+      note:'Included two diagnosis claims or a biopsy followed by a diagnosis claim, with one year of prior enrollment. The expanded code list predates dedicated IgAN codes and may capture other diagnoses. It overlaps in time and source with the earlier Sentinel analysis.',
+      age:[['0–19',470],['20–29',729],['30–39',1021],['40–49',1502],['50–59',2010],['60–69',3291],['70+',4216]],
+      ageCaption:'Age at the qualifying episode, using 13,239 episodes.',
+      sex:[['Female',6188],['Male',7051]],
+      race:[['White',6850],['Black or African American',1880],['Asian',352],['AI/AN or NH/PI',115],['Unknown',4042]],
+      ethnicity:[['Hispanic origin',470]],
+      regions:[2466,2726,5413,2573], other:['Other region',61], geoUnit:'episodes',
+      charts:[{
+        title:'Conditions recorded in the 183 days before the qualifying episode',
+        rows:[['Chronic kidney disease',13113],['Hypertension',11457],['Acute kidney injury',4321],['Diabetes',4179]],
+        caption:'Share of 13,239 episodes.'
+      }]
+    },
+    {
+      id:'cure-ckd', name:'CURE-CKD · Providence and UCLA · 2,571',
+      period:'2016–2022 · U.S. electronic health records',
+      n:2571, source:'cureCkd', citation:'Tuttle et al., Table 1',
+      note:'Adults from Providence and UCLA Health with coded IgAN. The study excluded baseline kidney failure and missing eGFR. The table reports health system affiliation and does not publish patients’ region or state of residence.',
+      age:[['18–39',461],['40–59',870],['60–79',978],['80+',262]],
+      sex:[['Women',1277],['Men',1294]],
+      race:[['White',1669],['Asian',325],['Hispanic or Latino',99],['Black',83],['American Indian or Alaska Native',33],['Native Hawaiian or Pacific Islander',18],['Other or missing',344]],
+      insurance:[['Commercial',1354],['Medicare',929],['Medicaid',236],['Unknown',51]],
+      insuranceTitle:'Primary health insurance',
+      insuranceCaption:'Counts follow the published table. The reported categories account for 2,570 of 2,571 patients.',
+      charts:[
+        {title:'Health system', rows:[['Providence',1905],['UCLA Health',666]], caption:'Share of the cohort by treating health system.'},
+        {title:'Clinical profile at baseline', rows:[['Hypertension',1919],['Diabetes',708],['Urine albumin or protein measurement available',669]], caption:'Mean eGFR was 78 mL/min/1.73 m² at baseline.'},
+        {title:'Medication use', rows:[['ACE inhibitor or ARB',1250],['Corticosteroids',1006],['Other immunomodulators',77],['SGLT2 inhibitors',42]]}
+      ]
+    },
+    {
+      id:'komodo-norstella', name:'Komodo + Norstella · 1,820', mapTitle:'Komodo + Norstella',
+      period:'January 2016–January 2026 · U.S. claims linked to electronic medical records',
+      n:1820, source:'komodoNorstella', citation:'Shah et al., Tables 1 and 2',
+      note:'Adults with documented IgAN and at least three proteinuria measurements. The study excluded kidney failure before the index date. Region of residence and payer were recorded at the index date.',
+      age:[['18–24',118],['25–34',311],['35–44',421],['45–54',404],['55–64',308],['65–74',173],['75–84',80],['85+',5]],
+      ageCaption:'Age at first recorded IgAN diagnosis, among 1,820 adults.',
+      sex:[['Male',935],['Female',875],['Unknown',10]],
+      race:[['White',950],['Asian or Pacific Islander',450],['Hispanic or Latino',160],['Black or African American',93],['Other',58]],
+      raceN:1711,
+      insurance:[['Commercial',985],['Medicare',214],['Medicaid',86],['Unknown',535]],
+      insuranceTitle:'Insurance at the index date',
+      regions:[467,141,559,653],
+      charts:[
+        {title:'Baseline time-averaged proteinuria', rows:[['Below 0.5 g/day',979],['0.5 to less than 1.0 g/day',297],['1.0 to less than 1.5 g/day',180],['1.5 g/day or higher',164]]},
+        {title:'Recorded clinical characteristics', rows:[['Hematuria',1104],['Hypertension',1004],['Diabetes',333]], caption:'Mean eGFR was 64.4 mL/min/1.73 m² among 1,506 patients with measurements.'},
+        {title:'Selected medications recorded at baseline', rows:[['ACE inhibitors',507],['ARBs',445],['Statins',410],['Diuretics',233],['SGLT2 inhibitors',118],['GLP-1 receptor agonists',53],['Mineralocorticoid receptor antagonists',50],['Tarpeyo',20],['Budesonide without Tarpeyo',16],['Filspari',8]], caption:'Medication records from the six months before the index date.'}
+      ]
+    },
+    {
+      id:'usrds-historical', name:'USRDS historical kidney failure · 12,178',
+      period:'1996–2011 · U.S. kidney failure treatment initiation',
+      n:12178, source:'usrdsHistorical', citation:'Plantinga et al., Table 1',
+      note:'Patients entering dialysis or receiving a first kidney transplant for kidney failure attributed to IgAN. The publication includes historical neighborhood indicators. The main IgAN table does not publish regional patient counts.',
+      ageStats:[['Mean age at treatment initiation','44.1 years'],['Standard deviation','14.2 years']],
+      sex:[['Male',8235],['Female, by difference',3943]],
+      race:[['White',9144],['Asian',1851],['Black',823],['Other',360]],
+      raceTitle:'Race, as recorded',
+      charts:[
+        {title:'Insurance payer at treatment initiation', rates:[['Employer group',54.2,6547],['Other',18.5,2232],['Medicare',16.3,1968],['Medicaid',13.6,1644],['Veterans',1.5,178]], caption:'Published counts and percentages. Reported insurance percentages sum to more than 100%.'},
+        {title:'Employment and ethnicity at treatment initiation', rates:[['Employed',42.8,5176],['Hispanic ethnicity',13.0,1527]], caption:'Published counts and percentages for each available measure.'}
+      ],
+      neighborhood:[['Below the poverty line',11.7],['Less than high school',19.5],['Unemployment',5.8]],
+      neighborhoodIncome:45741
+    },
     {name:'PicnicHealth participants', period:'2022–2023 · enrolled participants', n:165, source:'picnic',
       sex:[['Female',92],['Male',73]], race:[['White',122],['Asian',14],['Black',11],['American Indian / Alaska Native',2],['Multiple races',6],['Unknown',10]],
       regions:[25,30,75,33], other:['Unknown region',2], note:'Volunteer cohort with confirmed IgAN in medical records and a nephrology visit. Median age at diagnosis was 37 (IQR 29–48). Age bands were unavailable. Hispanic ethnicity was reported separately (21).'},
@@ -143,6 +217,20 @@ window.iganDashboardData = {
           source: 'optumArticle',
           citation: 'Lerma et al., Table 1',
           rows: [['All identified IgAN patients',1372,9984],['Adults with linked claims',92,813]]
+        },
+        {
+          title: 'CURE-CKD',
+          note: 'Medicaid was recorded as primary insurance at Providence and UCLA Health.',
+          source: 'cureCkd',
+          citation: 'Tuttle et al., Table 1',
+          rows: [['Patients at Providence and UCLA Health',236,2571]]
+        },
+        {
+          title: 'Komodo + Norstella',
+          note: 'Payer was recorded at cohort entry. The denominator includes 535 people with unknown payer.',
+          source: 'komodoNorstella',
+          citation: 'Shah et al., Table 1',
+          rows: [['Adults with serial proteinuria measurements',86,1820]]
         },
         {
           title: 'USRDS kidney failure registry',
