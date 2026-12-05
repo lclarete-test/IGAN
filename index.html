@@ -9,73 +9,63 @@
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}.logo{margin:0 0 10px}.side h2,.side small{display:none}.side nav{display:flex;overflow:auto;gap:2px}.side a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent}.side a.active,.side a:hover{border-bottom-color:var(--accent);background:transparent}.stats{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.content{width:calc(100% - 28px);padding-top:20px}.top{padding:11px 14px}.top span{font-size:9px}.g2,.g3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{padding:15px}.stat b{font-size:25px}.hero{padding:28px 21px;border-radius:18px}.hero h1{font-size:47px}.hero p{font-size:18px}.section-head{gap:10px}.section h1{font-size:34px}}
 
-.four-hit{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3.4vw,38px);margin:22px 0 16px;box-shadow:0 12px 34px #1832390a}
-.four-hit-head{display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:28px}
-.four-hit-head h2{font:500 clamp(25px,3vw,35px)/1.12 var(--serif);letter-spacing:-.025em;margin:7px 0}
-.four-hit-head p{color:var(--muted);max-width:680px;margin:8px 0}
-.filter-visual{background:var(--soft);border-radius:18px;padding:12px;text-align:center;display:grid;justify-items:center}
-.filter-visual svg{width:100%;max-width:190px;height:auto}
-.filter-visual strong{font-size:13px}.filter-visual span{color:var(--muted);font-size:11px}
-.hit-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:25px 0 12px}
-.hit-tab{border-radius:13px;text-align:left;padding:14px 15px;min-height:111px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--bg)}
-.hit-tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 5px 16px #18323922}
-.hit-tab span{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:800}
-.hit-tab[aria-selected=true] span{color:var(--accent2)}
-.hit-tab b{font:500 18px/1.15 var(--serif)}
-.hit-tab small{color:var(--muted);font-size:11px;font-weight:400;line-height:1.35}
-.hit-tab[aria-selected=true] small{color:color-mix(in srgb,var(--bg) 72%,var(--ink))}
-.hit-detail{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr);gap:18px;align-items:center;border-top:1px solid var(--line);padding:18px 2px 9px}
-.detail-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800}
-.hit-detail h3{font:500 21px/1.15 var(--serif);margin:5px 0}
-.hit-detail p{color:var(--muted);margin:0;font-size:13px}
-.hit-outcome{display:flex;gap:12px;align-items:baseline;background:var(--soft2);border-radius:12px;padding:12px 15px;font-size:12px}
-.hit-outcome b{white-space:nowrap;color:var(--accent2)}
-.hit-source{font-size:10px;color:var(--muted);margin:12px 0 0}
-@media(max-width:760px){.four-hit-head{grid-template-columns:1fr}.filter-visual{grid-template-columns:75px 1fr;grid-template-rows:auto auto;column-gap:8px;text-align:left;justify-items:start;align-items:center;padding:8px 13px}.filter-visual svg{grid-row:span 2;width:75px}.hit-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.hit-detail{grid-template-columns:1fr;gap:5px}}
-@media(max-width:420px){.hit-tabs{gap:6px}.hit-tab{padding:11px 10px;min-height:101px}.hit-tab b{font-size:16px}.hit-outcome{align-items:flex-start;flex-direction:column;gap:3px}}
-.policy-intro{font:18px/1.5 var(--serif);color:var(--muted);max-width:850px;margin:0 0 30px}
-.policy-timeline{position:relative;display:grid;gap:12px;margin:0;padding:0}
-.policy-timeline:before{content:none}
-.policy-event{position:relative;display:grid;grid-template-columns:82px 1fr;gap:14px;padding:0}
-.policy-event:before{content:none}
-.policy-date{font-size:12px;line-height:1.35;font-weight:800;color:var(--muted);padding:18px 0;text-align:right}
-.policy-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 19px}
-.policy-kind{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
-.policy-card h2{font:500 20px/1.2 var(--serif);margin:5px 0 7px}
-.policy-card p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 7px;max-width:900px}
-.policy-card a{font-size:11px;font-weight:700}
-.top span.policy-title{font:500 20px/1.2 var(--serif);letter-spacing:-.02em;text-transform:none;color:var(--ink)}
-@media(max-width:620px){.policy-intro{font-size:16px;margin-bottom:22px}.policy-event{grid-template-columns:56px 1fr;gap:9px}.policy-date{font-size:10px}.policy-card{padding:14px}.policy-card h2{font-size:18px}.top span.policy-title{font-size:16px}}
-</style></head><body><div class="app"><aside class="side"><a class="logo" href="#intro">Perspective / IgAN</a><nav id="nav"></nav><small>Research edition<br>Sources checked December 2026</small></aside><div class="main"><div class="top"><span>IgA nephropathy · United States</span><button id="theme" type="button">◐ Dark mode</button></div><main class="content" id="content"></main></div></div>
+
+.intro-visual{padding-top:8px}
+.intro-visual .eyebrow{margin:0 0 8px}
+.intro-visual h1{font:500 clamp(31px,4.4vw,52px)/1.07 var(--serif);letter-spacing:-.035em;max-width:800px;margin:0 0 9px}
+.intro-lead{max-width:850px;color:var(--muted);font:18px/1.45 var(--serif);margin:0 0 14px}
+.visual-tabs{display:flex;gap:23px;align-items:center;border-bottom:1px solid var(--line);margin:22px 0 12px;overflow-x:auto}
+.visual-tabs button{background:transparent;border:0;border-radius:0;color:var(--muted);padding:10px 0 9px;white-space:nowrap}
+.visual-tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+.visual-panel{min-width:0}
+.illustration{margin:0}
+.illustration[hidden]{display:none}
+.illustration img{display:block;width:100%;height:auto}
+.image-hotspots{position:relative;line-height:0}
+.hit-hotspot{position:absolute;border:0;border-radius:8px;background:transparent;padding:0;min-width:0;min-height:0}
+.hit-hotspot[data-hit="1"]{left:4.3%;top:30.7%;width:15.1%;height:26.8%}
+.hit-hotspot[data-hit="2"]{left:19.8%;top:30.7%;width:15.1%;height:26.8%}
+.hit-hotspot[data-hit="3"]{left:35.4%;top:30.7%;width:15.1%;height:26.8%}
+.hit-hotspot[data-hit="4"]{left:51.2%;top:30.7%;width:19.8%;height:30.5%}
+.hit-hotspot span{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/1 var(--sans);box-shadow:0 1px 8px #0005}
+.hit-hotspot:hover,.hit-hotspot:focus-visible,.hit-hotspot[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-4px;background:#ffffff22}
+.hit-hotspot:focus-visible{z-index:2}
+.visual-caption{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0 12px;color:var(--muted);font-size:12px}
+.visual-caption a{white-space:nowrap}
+@media(max-width:620px){.intro-visual h1{font-size:35px}.intro-lead{font-size:17px}.visual-tabs{gap:17px}.visual-caption{align-items:flex-start;flex-direction:column;gap:4px}.hit-hotspot span{width:21px;height:21px;top:4px;right:4px;font-size:10px}}
+</style></head><body><div class="app"><aside class="side"><a class="logo" href="#intro">Perspective / IgAN</a><nav id="nav"></nav><small>Research edition</small></aside><div class="main"><div class="top"><span>IgA nephropathy · in perspective</span><button id="theme" type="button">◐ Dark mode</button></div><main class="content" id="content"></main></div></div>
 <script>
 const C={
-intro:{title:'IgA nephropathy in the United States',sub:'A detailed evidence dashboard of disease biology, diagnosis, patient journeys, epidemiology, payers, care delivery, outcomes, and treatment evolution.',body:`<div class="hero"><div class="eyebrow">Kidney disease · research edition</div><h1>IgA nephropathy,<br>in perspective.</h1><p>${'IgAN is often discovered through urine findings, confirmed by kidney biopsy, and managed over a long horizon. This dashboard follows the condition across the patient, clinician, payer, and market perspectives.'}</p><div class="meta">Sources checked December 4, 2026 · Public evidence only · Educational overview</div></div><div class="four-hit" aria-labelledby="four-hit-title">
-  <div class="four-hit-head">
-    <div><div class="eyebrow">Disease biology · interactive</div><h2 id="four-hit-title">How an immune signal can injure the kidney</h2>
-    <p>IgA is an antibody that helps defend the body. In IgAN, a sequence of immune events can produce IgA-containing complexes that collect in the kidney’s filtering units.</p></div>
-    <div class="filter-visual" role="img" aria-label="Conceptual view of immune-complex deposits in the glomerulus">
-      <svg viewBox="0 0 220 180" aria-hidden="true">
-        <path d="M24 89 C42 32 76 36 89 72 C105 115 131 142 157 113 C181 87 158 45 131 62 C102 80 121 124 149 132 C179 142 202 106 183 76 C163 45 130 53 116 80 C98 113 69 130 48 106 C26 81 51 55 74 67 C97 79 88 112 68 116" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round"/>
-        <circle cx="111" cy="91" r="31" fill="var(--soft2)" stroke="var(--accent2)" stroke-width="3"/>
-        <circle cx="101" cy="85" r="6" fill="var(--accent2)"/><circle cx="120" cy="97" r="6" fill="var(--accent2)"/><circle cx="111" cy="108" r="5" fill="var(--accent2)"/>
-        <path d="M16 89 H3 M200 76 H216 M178 128 l14 13" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-      <strong>Glomerulus</strong><span>the kidney’s filtering unit</span>
-    </div>
+intro:{title:'IgA nephropathy · in perspective',sub:'',body:`<section class="intro-visual" aria-labelledby="igan-intro-title">
+  <p class="eyebrow">What is IgA nephropathy?</p>
+  <h1 id="igan-intro-title">An immune disease that affects the kidney’s filters</h1>
+  <p class="intro-lead">In IgAN, antibody-containing immune complexes collect in the glomeruli, the tiny filters in the kidneys. Explore the illustrations below.</p>
+  <div class="visual-tabs" role="tablist" aria-label="IgA nephropathy illustrations">
+    <button type="button" role="tab" aria-selected="true" aria-controls="visual-panel" data-visual-tab="disease">Disease process</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="visual-panel" data-visual-tab="treatments">Treatment mechanisms</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="visual-panel" data-visual-tab="trials">Landmark trials</button>
   </div>
-  <div class="hit-tabs" role="tablist" aria-label="Explore the four-hit model">
-    <button type="button" class="hit-tab" data-hit="1" role="tab" aria-selected="true" tabindex="0" aria-controls="hit-detail"><span>Hit 1</span><b>Abnormal IgA1</b><small>A different form is produced</small></button>
-    <button type="button" class="hit-tab" data-hit="2" role="tab" aria-selected="false" tabindex="-1" aria-controls="hit-detail"><span>Hit 2</span><b>Autoantibodies</b><small>The immune system recognizes it</small></button>
-    <button type="button" class="hit-tab" data-hit="3" role="tab" aria-selected="false" tabindex="-1" aria-controls="hit-detail"><span>Hit 3</span><b>Complexes form</b><small>Antibodies bind to abnormal IgA1</small></button>
-    <button type="button" class="hit-tab" data-hit="4" role="tab" aria-selected="false" tabindex="-1" aria-controls="hit-detail"><span>Hit 4</span><b>Kidney deposition</b><small>Complexes collect in the glomerulus</small></button>
+  <div id="visual-panel" role="tabpanel" class="visual-panel">
+    <figure class="illustration is-active" data-visual-panel="disease">
+      <div class="image-hotspots">
+        <img src="assets/igan-four-hit.webp" alt="Infographic explaining the four-hit theory of IgA nephropathy, kidney filter injury, clinical trials, and potential diagnostic markers." width="1280" height="989">
+        <button class="hit-hotspot" type="button" data-hit="1" aria-label="Explore hit 1: production of abnormal IgA1"><span>1</span></button>
+        <button class="hit-hotspot" type="button" data-hit="2" aria-label="Explore hit 2: autoantibodies form"><span>2</span></button>
+        <button class="hit-hotspot" type="button" data-hit="3" aria-label="Explore hit 3: immune complexes form"><span>3</span></button>
+        <button class="hit-hotspot" type="button" data-hit="4" aria-label="Explore hit 4: immune complexes deposit in the kidney"><span>4</span></button>
+      </div>
+      <figcaption class="visual-caption"><span id="visual-detail">The four-hit model: select a numbered area in the image to see what happens at that step.</span><a href="assets/igan-four-hit.webp" target="_blank" rel="noopener">Open full size ↗</a></figcaption>
+    </figure>
+    <figure class="illustration" data-visual-panel="treatments" hidden>
+      <img src="assets/igan-treatment-mechanisms.webp" alt="Infographic comparing treatment mechanisms and participant profiles across IgA nephropathy trials." width="1500" height="1600">
+      <figcaption class="visual-caption"><span>How clinical studies compare emerging treatments and their proposed mechanisms.</span><a href="assets/igan-treatment-mechanisms.webp" target="_blank" rel="noopener">Open full size ↗</a></figcaption>
+    </figure>
+    <figure class="illustration" data-visual-panel="trials" hidden>
+      <img src="assets/igan-landmark-trials.webp" alt="Infographic comparing landmark randomized controlled trials in IgA nephropathy." width="1968" height="2047">
+      <figcaption class="visual-caption"><span>Landmark trials: study design, participants, kidney outcomes, and safety.</span><a href="assets/igan-landmark-trials.webp" target="_blank" rel="noopener">Open full size ↗</a></figcaption>
+    </figure>
   </div>
-  <div class="hit-detail" id="hit-detail" role="tabpanel" aria-live="polite">
-    <div><span class="detail-label">Hit 1 · what happens</span><h3 id="hit-title">The body produces an altered IgA1</h3></div>
-    <p id="hit-copy">Some people with IgAN produce IgA1 with an unusual sugar pattern, called galactose-deficient IgA1. This is the first step in the proposed disease pathway.</p>
-  </div>
-  <div class="hit-outcome"><b>Why it matters</b><span>Deposits can inflame the glomerulus. Kidney-filter injury may show up as blood or protein in urine; the course varies from person to person.</span></div>
-  <p class="hit-source">The four-hit model is a scientific framework, not a complete explanation for every case. <a href="https://kdigo.org/guidelines/iga-nephropathy/" target="_blank" rel="noopener">KDIGO 2025 guideline</a> · <a href="https://www.niddk.nih.gov/health-information/kidney-disease/iga-nephropathy" target="_blank" rel="noopener">NIDDK overview</a></p>
-</div><div class="stats"><div class="stat"><b>329 / 1M</b><span>Estimated standardized U.S. prevalence in a 2016–2020 health-record study</span><small>Optum Market Clarity · not a national census</small></div><div class="stat"><b>≥0.5 g/day</b><span>Proteinuria level at which KDIGO says treatment should be considered</span><small>KDIGO 2025 practice point</small></div><div class="stat"><b>1 in 5</b><span>Approximate 10-year kidney-failure risk reported even among a UK cohort with proteinuria below 0.5 g/day</span><small>Guideline-cited registry evidence</small></div><div class="stat"><b>6</b><span>FDA-approved medicines with U.S. IgAN indications by December 2026</span><small>Approval status and evidence differ by product</small></div></div><div class="section"><div class="section-head"><div class="num">01</div><div><h1>How to read this dashboard</h1><p>IgAN evidence comes from different systems. The dashboard keeps those systems separate so that a claims estimate, a patient survey, a clinical trial, and a payer policy are not presented as if they measured the same thing.</p></div></div><div class="grid g3"><article class="card"><div class="kicker">Clinical evidence</div><h2>What is the disease?</h2><p>Immune-complex deposition, hematuria, proteinuria, eGFR decline, biopsy, risk stratification, and treatment goals.</p></article><article class="card"><div class="kicker">Real-world evidence</div><h2>What happens to people?</h2><p>Diagnosis pathways, symptoms, mental health, work, care-partner burden, kidney failure, dialysis, and transplantation.</p></article><article class="card"><div class="kicker">System evidence</div><h2>Who pays and who delivers care?</h2><p>Commercial and Medicare-linked data, utilization, cost gradients, access barriers, workforce, organizations, and market change.</p></article></div><div class="note"><b>Interpretation boundary.</b> The dashboard reports what each source measured and where the evidence is limited. It does not turn a small patient sample into a population estimate or infer payer access where no IgAN-specific national data exist.</div></div>`},
+</section>`},
 disease:{title:'What IgA nephropathy is',body:`<div class="section"><div class="section-head"><div class="num">02</div><div><h1>What the disease does inside the kidney</h1><p>IgA nephropathy occurs when abnormal IgA-containing immune complexes deposit in the glomeruli, causing inflammation and injury. The clinical pathway is driven by the interaction between immune injury and the kidney's response to nephron loss.</p></div></div><div class="grid g2"><article class="card"><div class="kicker">Biology</div><h2>The four-hit model</h2><p>Current disease models describe production of galactose-deficient IgA1, autoantibodies against it, immune-complex formation, and deposition in the mesangium. The model explains why newer treatments target B-cell and APRIL/BAFF pathways, while supportive care protects the remaining nephrons.</p></article><article class="card"><div class="kicker">Clinical presentation</div><h2>Hematuria and proteinuria are signals</h2><p>Visible or microscopic blood in urine may appear after a respiratory infection. Proteinuria, hypertension, reduced eGFR, or a nephritic or nephrotic presentation can signal kidney injury. Some people have few symptoms despite progressive risk.</p></article></div><div class="grid g3" style="margin-top:14px"><article class="card"><h3>Diagnosis</h3><p>IgAN is confirmed by kidney biopsy. Urine tests, serum creatinine, eGFR, blood pressure, and pathology findings are combined to characterize risk.</p></article><article class="card"><h3>Progression</h3><p>Persistent proteinuria and falling eGFR identify people at risk of chronic kidney disease and kidney failure. Risk may accumulate over decades.</p></article><article class="card"><h3>Treatment target</h3><p>KDIGO 2025 sets the goal of slowing kidney-function loss to a physiological rate and maintaining proteinuria below 0.5 g/day, ideally below 0.3 g/day.</p></article></div><div class="note">Source frame: KDIGO 2025, NIDDK, and the FDA disease description. The model is a scientific framework; it is not a diagnostic test used alone.</div></div>`},
 journeys:{title:'Patient journeys',body:`<div class="section"><div class="section-head"><div class="num">03</div><div><h1>One condition, several journeys</h1><p>IgAN does not have one universal patient path. The dashboard separates common journeys because the starting signal, diagnostic delay, treatment burden, and consequence can differ substantially.</p></div></div><div class="card"><div class="kicker">Journey A · incidental discovery</div><h2>Routine urine test → biopsy → surveillance</h2><div class="path"><div class="step"><b>Screening</b><span>Microscopic hematuria or protein is found on a routine test.</span></div><div class="step"><b>Repeat lab</b><span>Urine protein, creatinine, eGFR, and blood pressure are repeated.</span></div><div class="step"><b>Referral</b><span>Persistent findings lead to primary-care or nephrology referral.</span></div><div class="step"><b>Biopsy</b><span>Tissue confirms IgAN and excludes other glomerular disease.</span></div><div class="step"><b>Risk review</b><span>Proteinuria and eGFR trends are explained.</span></div><div class="step"><b>Supportive care</b><span>Kidney-protective treatment and monitoring begin.</span></div><div class="step"><b>Living with uncertainty</b><span>Visits continue even when the person feels well.</span></div></div><p>This journey exposes the gap between a clinically quiet disease and a lifetime risk that may not feel urgent to the patient.</p></div><div class="grid g2" style="margin-top:14px"><article class="card"><div class="kicker">Journey B · visible hematuria</div><h2>Infection or illness → urgent evaluation</h2><p>Blood in the urine after a respiratory infection can trigger an emergency or primary-care visit. The immediate concern may be infection or stone; persistent hematuria and proteinuria shift the pathway toward nephrology and biopsy.</p></article><article class="card"><div class="kicker">Journey C · progressive disease</div><h2>Proteinuria → treatment escalation → kidney failure planning</h2><p>Higher proteinuria or declining eGFR can lead to multiple therapies, monitoring, access work, and eventually dialysis or transplant planning. The journey is clinical, administrative, financial, and emotional at the same time.</p></article></div><div class="note"><b>Where the journey breaks:</b> no follow-up after an abnormal urine test, delayed nephrology referral, biopsy hesitation, lack of specialist access, prior authorization, treatment intolerance, and inadequate support for fatigue or mental health.</div></div>`},
 epidemiology:{title:'Epidemiology and population burden',body:`<div class="section"><div class="section-head"><div class="num">04</div><div><h1>What we can and cannot count</h1><p>IgAN is one of the most common primary glomerular diseases, but U.S. population measurement is constrained by biopsy confirmation, coding practices, referral patterns, and incomplete registries.</p></div></div><div class="grid g2"><article class="card"><div class="kicker">U.S. estimate</div><h2>329 people per million</h2><p>The standardized prevalence estimate came from a retrospective Optum Market Clarity analysis covering 2016–2020. Researchers identified 9,984 people through coded and clinical-text evidence; 813 had linked claims for the cost analysis.</p><div class="note">This is a documented-disease estimate from a commercial data source, not a national count of diagnosed or undiagnosed IgAN.</div></article><article class="card"><div class="kicker">Biopsy selection</div><h2>Observed incidence follows access</h2><p>Biopsy registries are shaped by who receives urine testing, reaches nephrology, is offered biopsy, and can access care. Geographic differences in biopsy-based incidence cannot be read as pure biological differences.</p></article></div><div class="grid g3" style="margin-top:14px"><article class="card"><h3>Age at diagnosis</h3><p>Guideline evidence describes diagnosis commonly in the 30–40 age range, making long-term risk and work-life impact central to the condition.</p></article><article class="card"><h3>Sex and ethnicity</h3><p>Published incidence varies by region and race/ethnicity, but differences reflect biology, testing, biopsy, and health-system access together.</p></article><article class="card"><h3>Kidney failure burden</h3><p>USRDS data identified 10,101 people with IgAN-attributed kidney failure from 2008–2018. Mean annual prevalence was 39.3 per million and incidence 2.9 per million.</p></article></div></div>`},
@@ -149,29 +139,39 @@ function render(id = location.hash.slice(1) || 'intro') {
   window.scrollTo(0,0);
 }
 
+
 const hitCopy={
-  1:["The body produces an altered IgA1","Some people with IgAN produce IgA1 with an unusual sugar pattern, called galactose-deficient IgA1. This is the first step in the proposed disease pathway."],
-  2:["The immune system makes antibodies against it","The immune system may recognize the altered IgA1 as a target and produce autoantibodies that bind to it."],
-  3:["IgA1 and antibodies join into complexes","When the autoantibodies bind to the altered IgA1, they form immune complexes that circulate in the blood."],
-  4:["Immune complexes collect in the kidney filter","Complexes can deposit in the mesangium, a supporting area inside the glomerulus. The resulting immune activity can cause inflammation and kidney injury."]
+  1:"Hit 1 · Altered IgA1 is produced.",
+  2:"Hit 2 · The immune system makes antibodies that recognize the altered IgA1.",
+  3:"Hit 3 · Antibodies bind to altered IgA1 and form immune complexes.",
+  4:"Hit 4 · Immune complexes collect in the glomerulus and can trigger inflammation."
 };
 document.addEventListener('click',event=>{
-  const tab=event.target.closest('.hit-tab');
+  const hit=event.target.closest('.hit-hotspot');
+  if(hit){
+    document.querySelectorAll('.hit-hotspot').forEach(button=>{
+      const selected=button===hit;
+      button.setAttribute('aria-pressed',String(selected));
+    });
+    document.getElementById('visual-detail').textContent=hitCopy[hit.dataset.hit];
+    return;
+  }
+  const tab=event.target.closest('[data-visual-tab]');
   if(!tab)return;
-  const hit=tab.dataset.hit;
-  document.querySelectorAll('.hit-tab').forEach(button=>{
+  document.querySelectorAll('[data-visual-tab]').forEach(button=>{
     const selected=button===tab;
     button.setAttribute('aria-selected',String(selected));
     button.tabIndex=selected?0:-1;
   });
-  document.getElementById('hit-title').textContent=hitCopy[hit][0];
-  document.getElementById('hit-copy').textContent=hitCopy[hit][1];
-  document.querySelector('.detail-label').textContent='Hit '+hit+' · what happens';
+  document.querySelectorAll('[data-visual-panel]').forEach(panel=>{
+    const selected=panel.dataset.visualPanel===tab.dataset.visualTab;
+    panel.hidden=!selected;
+  });
 });
 document.addEventListener('keydown',event=>{
-  const tab=event.target.closest('.hit-tab');
+  const tab=event.target.closest('[data-visual-tab]');
   if(!tab||!['ArrowRight','ArrowLeft','Home','End'].includes(event.key))return;
-  const tabs=[...document.querySelectorAll('.hit-tab')];
+  const tabs=[...document.querySelectorAll('[data-visual-tab]')];
   const current=tabs.indexOf(tab);
   const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
   event.preventDefault();tabs[next].focus();tabs[next].click();
