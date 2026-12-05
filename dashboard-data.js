@@ -9,6 +9,7 @@ window.iganDashboardData = {
     cmsResearch: 'https://www.cms.gov/data-research/cms-data/data-available-researchers',
     komodo: 'https://knowledge.komodohealth.com/hubfs/2025/PDFs/Komodo_HEOR_RWE_Consulting_Services.pdf',
     biopsy: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10496075/',
+    arkanaSupplement: 'https://ars.els-cdn.com/content/image/1-s2.0-S2468024923013621-mmc1.pdf',
     picnic: 'https://www.ispor.org/docs/default-source/intl2024/ispor2024abnereph234poster139702-pdf.pdf',
     sentinel: 'https://www.sentinelinitiative.org/sites/default/files/documents/Sentinel_Report_cder_mpl1r_wp192_v1.0.pdf#page=9',
     sdud: 'https://data.medicaid.gov/dataset/158a1baa-5506-400a-8ec3-97756f0b0536',
@@ -77,6 +78,24 @@ window.iganDashboardData = {
       insurance:[['Commercial',5726],['Medicare',2235],['Medicaid',1372],['Other payer',236],['Uninsured',254],['Unknown',161]],
       regions:[1670,4523,1748,1626], other:['Other or unknown',417],
       note:'Patients were identified from repeated IgAN mentions in clinical notes. Biopsy data were limited. Midwest patients account for 45.3% of this dataset, and these distributions describe the Optum cohort.'},
+    {
+      id: 'arkana',
+      name: 'Arkana Laboratories · 4,375',
+      period: 'January 2016–May 2020 · U.S. adults with biopsy-confirmed IgAN',
+      n: 4375,
+      source: 'biopsy',
+      note: 'The cohort includes adults whose kidney biopsies were processed by Arkana Laboratories. Patients with a prior kidney transplant were excluded. Median age was 46 years (IQR 34–60).',
+      age: [['18–44',1995],['45–64',1566],['65+',814]],
+      sex: [['Male',2742],['Female',1633]],
+      race: [['White',2172],['Black',225],['Hispanic',230],['Asian',247],['Other',124],['Unknown',1377]],
+      coverage: 'AL AK AZ AR CA CO CT FL GA HI ID IL IN IA KS KY LA ME MD MI MN MS MO MT NE NV NJ NM NY NC OH OK OR PA RI SC TN TX UT VA WA WV WI',
+      clinical: {
+        egfr: { n: 3828, median: 35.3 },
+        ckd: [['Stage 1',491],['Stage 2',481],['Stage 3a',481],['Stage 3b',769],['Stage 4',865],['Stage 5',741]],
+        proteinuria: { n: 2280, median: 3.0, bands: [['Below 1 g/day',343],['1 to less than 3.5 g/day',919],['3.5 g/day or higher',1018]] },
+        findings: [['Hypertension',2852,3230],['Hematuria',2761,2958]]
+      }
+    },
     {name:'Biopsy-confirmed patient charts · 378', period:'2021 pathologist survey', n:378, source:'ali',
       age:[['Under 18',28],['18–24',47],['25–34',65],['35–44',81],['45–54',60],['55+',97]],
       sex:[['Male',238],['Female',136],['Other',4]],
