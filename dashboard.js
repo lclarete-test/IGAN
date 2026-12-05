@@ -249,7 +249,7 @@
     });
   }
 
-  function mountRegionalMap(frame, cohort, opts, selected, onSelect, localControls=true) {
+  function mountRegionalMap(frame, cohort, opts, selected, onSelect) {
     const unit = cohort.geoUnit ?? 'patients';
     const marks = Object.fromEntries(opts.flatMap(row=>row.states.split(' ').map(id=>[id,row])));
     const showRegion = key => {
@@ -265,9 +265,8 @@
       onSelect(key);
       showRegion(key);
     };
-    renderMap(frame,marks,localControls ? opts : [],selected,select,(cohort.mapTitle ?? cohort.name)+' by U.S. Census region');
+    renderMap(frame,marks,opts,selected,select,(cohort.mapTitle ?? cohort.name)+' by U.S. Census region');
     if (selected !== null) showRegion(selected);
-    return showRegion;
   }
 
   function mountStudyAreaMap(frame, cohort) {
@@ -297,27 +296,69 @@
     return name;
   }
 
+  function mountComparisonMap(frame) {
+    const surface = frame.querySelector('[data-comparison-map]');
+    const detail = frame.querySelector('[data-region-studies]');
+    const distributions = data.cohorts.filter(c => c.regions || c.regionRates).map(c => ({cohort:c, regions:regionOptions(c)}));
+    const studyAreas = data.cohorts.filter(c => c.studyArea || c.coverage);
+    const footprints = new Set(studyAreas.flatMap(c => c.studyArea?.states.split(' ') ?? []));
+    const labelPositions = {Northeast:[1027,270],Midwest:[737,299],South:[807,484],West:[419,305]};
+    let selected = 'South';
+
+    const select = name => {
+      const definition = data.regions.find(([region]) => region === name);
+      if (!definition) return;
+      selected = name;
+      for (const group of surface.querySelectorAll('[data-region-choice]')) {
+        group.setAttribute('aria-pressed',String(group.dataset.regionChoice === selected));
+      }
+      const regions = new Set(definition[1].split(' '));
+      const rows = distributions.map(({cohort,regions}) => ({cohort,...regions.find(row => row.key === name)}))
+        .sort((a,b) => b.share - a.share);
+      const locations = studyAreas.flatMap(c => {
+        const states = (c.studyArea?.states ?? c.coverage).split(' ').filter(state => regions.has(state));
+        return states.length ? [{name:shortStudyName(c.name),label:c.studyArea ? c.studyArea.label.split(' · ')[0] : 'Laboratory network'}] : [];
+      });
+      detail.innerHTML = `<h3>${escape(name)}</h3><p class="muted">Share of each study cohort</p>
+        <ul class="region-shares">${rows.map(row => `<li title="${escape(row.label)}"><span>${escape(shortStudyName(row.cohort.name))}</span><i aria-hidden="true"><b style="width:${row.share}%"></b></i><strong>${pct(row.share)}</strong></li>`).join('')}</ul>
+        ${locations.length ? `<h4>Study locations and networks</h4><ul class="region-locations">${locations.map(row => `<li>${escape(row.name)} <small>${escape(row.label)}</small></li>`).join('')}</ul>` : ''}`;
+    };
+
+    select(selected);
+    loadMap().then(paths => {
+      if (!surface.isConnected) return;
+      const shapes = new Map(paths);
+      surface.innerHTML = `<svg viewBox="174 100 959 593" role="group" aria-label="U.S. regions in IgAN studies">${data.regions.map(([region,states]) => {
+        const [x,y] = labelPositions[region];
+        const statesInRegion = states.split(' ');
+        return `<g role="button" tabindex="0" aria-label="${region}" aria-pressed="${region === selected}" data-region-choice="${region}">
+          ${statesInRegion.map(state => `<path d="${escape(shapes.get(state))}"></path>`).join('')}
+          ${statesInRegion.filter(state => footprints.has(state)).map(state => `<path d="${escape(shapes.get(state))}" class="study-footprint" aria-hidden="true"></path>`).join('')}
+          <text x="${x}" y="${y}" text-anchor="middle" aria-hidden="true">${region}</text>
+        </g>`;
+      }).join('')}</svg>`;
+      surface.onclick = event => select(event.target.closest('[data-region-choice]')?.dataset.regionChoice);
+      surface.onkeydown = event => {
+        const choice = event.target.closest('[data-region-choice]');
+        if (!choice || !['Enter',' '].includes(event.key)) return;
+        event.preventDefault();
+        select(choice.dataset.regionChoice);
+      };
+    }).catch(() => { surface.textContent = 'Map unavailable.'; });
+  }
+
   function mountGeography(root) {
-    const cohorts = data.cohorts.filter(c=>c.regions || c.regionRates);
-    const studyAreas = data.cohorts.filter(c=>c.studyArea);
     const frame = document.createElement('div');
     frame.className = 'dash';
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
-      <h2>Maps</h2>
-      <div class="legend map-scale" aria-label="Regional share scale"><span>Regional share</span>${['0–9%','10–19%','20–29%','30–39%','40%+'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
-      <div class="region-comparison">${cohorts.map(c=>mapMarkup(shortStudyName(c.name),
-        `Sample · n=${fmt(c.n)}`,
-        '')).join('')}</div>
-      <h3>Study locations</h3>
-      <div class="region-comparison" data-study-areas>${studyAreas.map(c=>mapMarkup(shortStudyName(c.name),
-        `Sample · n=${fmt(c.n)} · ${escape(c.studyArea.label)}`)).join('')}</div>`;
+      <section class="panel study-map"><h2>Study geography</h2>
+        <div class="study-map-layout"><figure><div class="map-surface" data-comparison-map>Loading map…</div>
+          <figcaption>Select a region to compare study shares. <span class="study-footprint-key">Study or referral area</span></figcaption></figure>
+          <div class="region-detail" data-region-studies aria-live="polite"></div>
+        </div>
+      </section>`;
     root.prepend(frame);
-    const panels = [...frame.querySelectorAll('.region-comparison:not([data-study-areas]) > .panel')];
-    const selectRegion = key => maps.forEach(show => show(key));
-    const maps = panels.map((panel, index) =>
-      mountRegionalMap(panel, cohorts[index], regionOptions(cohorts[index]), null, selectRegion, false)
-    );
-    frame.querySelectorAll('[data-study-areas] > .panel').forEach((panel,index) => mountStudyAreaMap(panel,studyAreas[index]));
+    mountComparisonMap(frame);
     mountCohortComparison(frame);
     const requestedTopic = new URLSearchParams(location.search).get('compare');
     const target = [...frame.querySelectorAll('[data-comparison-topic]')]
