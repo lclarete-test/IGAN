@@ -383,6 +383,21 @@
     return `<article class="panel comparison-chart${wide?' comparison-chart-wide':''}"><h3>${escape(title)}</h3><figure aria-label="${escape(title)}"><div class="comparison-categories">${body}</div>${caption?`<figcaption>${caption}</figcaption>`:''}</figure></article>`;
   }
 
+  function sexDistributionByStudy(cohorts) {
+    const rows=cohorts.flatMap(c=>{
+      if(!c.sex?.length)return [];
+      const male=c.sex.filter(([label])=>/^(male|men|man)$/i.test(label.trim())).reduce((n,[,count])=>n+count,0);
+      const female=c.sex.filter(([label])=>/^(female|women|woman)(?:\b|,)/i.test(label.trim())).reduce((n,[,count])=>n+count,0);
+      const n=male+female;
+      if(!n)return [];
+      const years=[...new Set((c.period.match(/\b(?:19|20)\d{2}\b/g)??[]))];
+      const period=years.length>1?years[0]+'–'+years[years.length-1]:(years[0]??'');
+      return [{name:shortStudyName(c.name),n,period,male:100*male/n,female:100*female/n}];
+    });
+    const axis=`<div class="sex-study-axis"><span></span><div><span>0</span><span>50</span><span>100%</span></div></div>`;
+    return `<article class="panel comparison-chart comparison-chart-wide sex-study-panel"><h3>Sex distribution</h3><figure aria-label="Sex distribution by study"><div class="sex-study-chart">${axis}${rows.map(row=>`<div class="sex-study-row" aria-label="${escape(row.name)} · n=${fmt(row.n)} · ${escape(row.period)} · Male ${row.male.toFixed(1)}% · Female ${row.female.toFixed(1)}%"><div class="sex-study-meta"><strong>${escape(row.name)}</strong><small>n=${fmt(row.n)} · ${escape(row.period)}</small></div><div class="sex-study-bar" role="img" aria-label="Male ${row.male.toFixed(1)}%, Female ${row.female.toFixed(1)}%"><span class="sex-study-male" style="width:${row.male.toFixed(3)}%">Male ${row.male.toFixed(1)}%</span><span class="sex-study-female" style="width:${row.female.toFixed(3)}%">Female ${row.female.toFixed(1)}%</span></div></div>`).join('')}</div></figure></article>`;
+  }
+
   function mountCohortComparison(frame) {
     const groups=[['demographic','Demographics'],['coverage','Coverage and social factors'],['clinical','Clinical profile'],['treatment','Treatment, outcomes and costs']];
     const panel=document.createElement('section');
@@ -407,12 +422,7 @@
           return Number.isFinite(numeric)?{study:c.name,studyIndex:getStudyIndex(c),category:label,value:numeric,detail:value,citation:citationFor(c)}:null;
         }).filter(Boolean));
         graphs.push(comparisonBarGraph('Mean or median age',ageStats,'Mean and median remain labeled as reported.',90,value=>Number(value).toFixed(1)+' years'));
-        const sex=data.cohorts.filter(c=>c.sex).flatMap(c=>{
-          const reported=c.sex.filter(([label])=>/^(male|female)$/i.test(label));
-          const denom=reported.reduce((total,[,count])=>total+count,0);
-          return percentageRows(c,reported,denom);
-        });
-        graphs.push(comparisonBarGraph('Sex distribution',sex,'Percentages use male/female records only.'));
+        graphs.push(sexDistributionByStudy(data.cohorts));
         const race=data.cohorts.filter(c=>c.race).flatMap(c=>percentageRows(c,c.race,c.raceN??c.n));
         graphs.push(comparisonBarGraph('Race, as reported',race,'Definitions and denominators differ across studies.'));
         const ethnicity=data.cohorts.filter(c=>c.ethnicity).flatMap(c=>percentageRows(c,c.ethnicity));
