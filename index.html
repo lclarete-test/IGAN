@@ -206,7 +206,7 @@ function render(id = location.hash.slice(1) || 'intro') {
     }
     else link.removeAttribute('aria-current');
   }
-  root.innerHTML = (patientJourney2 ? '<section class="patient-journey2"><iframe id="patient-journey2-frame" title="Patient Journey 2 interactive pathway" src="./patient-journey-2.html?v=theme-mobile" loading="eager"></iframe></section>' : dashboard ? '' : C[id].body) + '<footer class="footer">Perspective · IgAN research edition · Public evidence and methods are listed on each dashboard.</footer>';
+  root.innerHTML = (patientJourney2 ? '<section class="patient-journey2"><iframe id="patient-journey2-frame" title="Patient Journey 2 interactive pathway" src="./patient-journey-2.html?v=all-stages" loading="eager"></iframe></section>' : dashboard ? '' : C[id].body) + '<footer class="footer">Perspective · IgAN research edition · Public evidence and methods are listed on each dashboard.</footer>';
   if (id === 'discussion') mountSocial(root);
   if(id==='science/treatments') {
     const guide = root.querySelector('.rx-guide');
