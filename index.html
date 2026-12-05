@@ -39,7 +39,7 @@ C['industry/companies']={title:'Treatment evolution',body:C.treatments.body};
 C['industry/products']={title:'Products and technologies',body:C.treatments.body};
 C['organizations']={title:'Organizations',body:C.care.body};
 C.epidemiology.title = 'Epidemiology and patient profile';
-C['epidemiology/geography'] = {title:'Geography across IgAN studies'};
+C['epidemiology/geography'] = {title:'Compare IgAN research cohorts'};
 const groups=[['SCIENCE',[['intro','Introduction'],['epidemiology','Epidemiology'],['comorbidities','Comorbidities and complications']]],['HEALTHCARE SYSTEM',[['healthcare','Costs and care use'],['healthcare/public','Public coverage'],['healthcare/private','Private insurance'],['healthcare/policy','Public policy']]],['AUDIENCE',[['patients/profile','Patients'],['caregivers/profile','Caregivers'],['hcp/profile','Healthcare professionals'],['organizations','Organizations']]],['PUBLIC DISCUSSION',[['discussion','Public discussion'],['discussion/search','Search interest'],['discussion/voices','Public voices']]],['INDUSTRY & MARKET',[['industry/market','Market overview'],['industry/companies','Treatment evolution'],['industry/products','Devices and products']]],['RESEARCH',[['patients/journey','Patient journey'],['patients/routine','Care routine'],['patients/treatment','Treatment and technology'],['patients/pain','Pain map'],['patients/questions','Questions'],['gaps','Evidence gaps'],['sources','Sources and methods']]]];
 function nav(){document.getElementById('nav').innerHTML=groups.map(([g,items])=>`<h2>${g}</h2>${items.map(([id,label])=>`<a href="#${id}" data-id="${id}">${label}</a>`).join('')}`).join('');}
 function render(id = location.hash.slice(1) || 'intro') {

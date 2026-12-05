@@ -268,7 +268,7 @@
       <div class="legend" aria-label="Shared map color scale">${['Under 10%','10% to under 20%','20% to under 30%','30% to under 40%','40% or higher'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
       <p class="muted">Color shows each cohort’s share of patients (or episodes where specified) in a Census region. States within a region share one color. Region is not patient residence in Arkana’s laboratory coverage data; that network map is excluded here. Counts and denominators remain specific to each study.</p>
       <div class="region-comparison">${cohorts.map(c=>mapMarkup(c.mapTitle ?? c.name,
-        `${c.period}. ${c.note} ${source(c.source,c.citation)}.`,
+        `${c.period}. ${c.note} ${source(c.source,c.citation ?? 'Study results')}.`,
         `<p><a href="?cohort=${c.id}#epidemiology">View patient profile</a></p>`)).join('')}</div>`;
     root.prepend(frame);
     const picker = frame.querySelector('[data-region-picker]');
