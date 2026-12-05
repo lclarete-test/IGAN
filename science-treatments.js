@@ -17,7 +17,7 @@ window.iganTreatments = (() => {
     },
     {
       reduction:51, weeks:'40', comparator:'Placebo', page:10, trial:'VISIONARY', use:'2025 Medicaid count suppressed.',
-      markets:[["U.S.", "https://www.otsuka.com/en/ir/library/pdf/annual/2026_all_a4.pdf#page=45"], ["China (approved)", "https://www.hnysfww.com/goods.php?id=14076"]],
+      markets:[["U.S.", "https://www.otsuka.com/en/ir/library/pdf/annual/2026_all_a4.pdf#page=45"], ["China", "https://www.hnysfww.com/goods.php?id=14076"]],
       positioning:"Selectively blocks APRIL with one injection every four weeks.", positioningSource:"https://www.otsuka-us.com/Otsuka-Presents-Final-Phase-3-VISIONARY-Results",
       brand:'Voyxact', generic:'sibeprenlimab-szsi', company:'Otsuka Pharmaceutical', date:'November 2025',
       route:'Injection', dose:'400 mg every 4 weeks', priced:'Jun 2026',
@@ -26,7 +26,7 @@ window.iganTreatments = (() => {
     },
     {
       reduction:36, weeks:'36', comparator:'Placebo', page:9, trial:'ALIGN', use:'At least 127 disclosed Medicaid prescriptions (2025).',
-      markets:[["U.S.", "https://www.novartis.com/news/media-releases/novartis-igan-data-lancet-show-clinically-meaningful-slowing-kidney-function-decline-vanrafia-over-25-years"], ["China (approved)", "https://www.novartis.com.cn/news/nuohuachuangxinyaowunuoruidayansuanaqushengtanpianigashenbingshiyingzhengzaizhongguohuopi"]],
+      markets:[["U.S.", "https://www.novartis.com/news/media-releases/novartis-igan-data-lancet-show-clinically-meaningful-slowing-kidney-function-decline-vanrafia-over-25-years"], ["China", "https://www.novartis.com.cn/news/nuohuachuangxinyaowunuoruidayansuanaqushengtanpianigashenbingshiyingzhengzaizhongguohuopi"]],
       positioning:"Selectively blocks endothelin A with a once-daily tablet added to background kidney care.", positioningSource:"https://www.novartis.com/news/media-releases/novartis-igan-data-lancet-show-clinically-meaningful-slowing-kidney-function-decline-vanrafia-over-25-years",
       brand:'Vanrafia', generic:'atrasentan', company:'Novartis', date:'April 2025',
       route:'Oral', dose:'0.75 mg once daily', priced:'May 2025',
@@ -35,7 +35,7 @@ window.iganTreatments = (() => {
     },
     {
       reduction:38, weeks:'≈39', comparator:'Placebo', page:15, trial:'APPLAUSE-IgAN', use:'724 claims · 129 beneficiaries (Medicare Part D, 2024)',
-      markets:[["U.S.", "https://www.novartis.com/news/media-releases/novartis-fabhalta-iptacopan-receives-fda-traditional-approval-first-and-only-complement-inhibitor-significantly-slow-kidney-function-decline-primary-igan"], ["China (approved)", "https://www.novartis.com.cn/news/nuohuazaiyingshenzangjibingzhiliaolingyulichengbeichuangxinyaowufeihedayansuanyipukepanjiaonangigashenbingshiyingzhengzaizhongguohuopi"], ["Japan (approved)", "https://www.novartis.com/sites/novartis_com/files/q3-2026-interim-financial-report-en.pdf#page=15"]],
+      markets:[["U.S.", "https://www.novartis.com/news/media-releases/novartis-fabhalta-iptacopan-receives-fda-traditional-approval-first-and-only-complement-inhibitor-significantly-slow-kidney-function-decline-primary-igan"], ["China", "https://www.novartis.com.cn/news/nuohuazaiyingshenzangjibingzhiliaolingyulichengbeichuangxinyaowufeihedayansuanyipukepanjiaonangigashenbingshiyingzhengzaizhongguohuopi"], ["Japan", "https://www.novartis.com/sites/novartis_com/files/q3-2026-interim-financial-report-en.pdf#page=15"]],
       positioning:"Targets complement factor B with an oral capsule shown to slow kidney function decline.", positioningSource:"https://www.novartis.com/news/media-releases/novartis-fabhalta-iptacopan-receives-fda-traditional-approval-first-and-only-complement-inhibitor-significantly-slow-kidney-function-decline-primary-igan",
       brand:'Fabhalta', generic:'iptacopan', company:'Novartis', date:'August 2024',
       route:'Oral', dose:'200 mg twice daily', priced:'Jun 2026',
@@ -86,16 +86,17 @@ window.iganTreatments = (() => {
   }).join('');
   const rows = drugs.map(d => `<tr>
     <th scope="row"><button type="button" class="rx-select" data-follow="${d.brand}" aria-controls="follow-${d.brand}">${d.brand}</button><small>${d.generic} · ${d.company}</small><small>${d.date}</small></th>
-    <td><b>${d.reduction}%</b></td><td>${d.comparator}</td><td>${d.weeks}</td>
+    <td><b>${d.reduction}%</b><small>vs. ${d.comparator.toLowerCase()}<br>Week ${d.weeks}</small></td>
     <td><b class="rx-route ${d.route.toLowerCase()}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[d.route]}</svg>${d.route}</b><small>${d.dose}</small></td>
+    <td class="rx-position">${link(d.positioningSource,d.positioning)}</td>
     <td title="${d.basis}">${link(d.pricing,d.price)}<small>${d.priced}</small></td>
-    <td>${d.use}</td><td class="rx-markets">${d.markets.map(([name,url])=>link(url,name)).join(' · ')}</td>
-  </tr><tr class="rx-position"><td colspan="8"><span>Manufacturer positioning</span> ${link(d.positioningSource,d.positioning)}</td></tr>`).join('');
+    <td>${d.use}</td><td class="rx-markets">${d.markets.map(([name,url])=>link(url,name)).join(', ')}</td>
+  </tr>`).join('');
   return `<section class="rx-guide"><h1>IgAN treatments</h1>
     <p class="rx-intro"><strong>Tarpeyo</strong> (targeted-release budesonide) became the first FDA-approved medicine for adults with primary IgA nephropathy on December 15, 2021. Its initial approval was for reducing protein in the urine in adults at risk of rapid disease progression. ${link('https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/215935Orig1s000Approv.pdf','FDA approval')}</p>
     <h2 class="rx-sub">FDA approvals for adult primary IgAN</h2>
-    <div class="rx-table-wrap" role="region" tabindex="0" aria-label="Compare six IgAN medicines"><table class="rx-table" aria-label="Adult IgAN treatments and relative reduction in urine protein-to-creatinine ratio"><thead><tr><th>Medicine</th><th>Relative UPCR reduction</th><th>Comparator</th><th>Weeks</th><th>Adult regimen</th><th>U.S. cost</th><th>U.S. use</th><th>IgAN markets</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="rx-note">Markets reflect documented commercial availability. “Approved” marks markets where local sales were unconfirmed. U.S. acquisition prices before rebates, per 28 or 30 days. Patient costs vary by coverage.</p>
+    <div class="rx-table-wrap" role="region" tabindex="0" aria-label="Compare six IgAN medicines"><table class="rx-table" aria-label="Adult IgAN treatments and relative reduction in urine protein-to-creatinine ratio"><thead><tr><th>Medicine</th><th>Relative UPCR reduction</th><th>Adult regimen</th><th>Manufacturer positioning</th><th>U.S. cost</th><th>U.S. use</th><th>Approved markets</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="rx-note">Markets shown have a documented IgAN indication. U.S. acquisition prices before rebates, per 28 or 30 days. Patient costs vary by coverage.</p>
     <p class="rx-note">UPCR measures the urine protein-to-creatinine ratio. Each percentage compares treatment with its own trial control. ≈39 weeks converts a reported 9-month endpoint. VISIONARY scheduled that visit at week 40. The separate trials do not establish a ranking.</p>
     <p class="rx-note">CMS counts include refills and all covered indications. Beneficiaries are counted separately from claims. <a href="./data/cms-drug-spending.json">CMS data extract</a></p>
     <section id="rx-follow"><h2 class="rx-sub">Relative UPCR reduction over time</h2>
