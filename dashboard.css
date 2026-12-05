@@ -150,3 +150,31 @@
   .dash .comparison-bar { grid-template-columns:minmax(66px,1fr) minmax(22px,1.5fr) 38px; gap:4px; }
   .dash .comparison-bar-study { font-size:8px; }
 }
+
+/* One compact 100% sex bar per cohort. */
+.dash .sex-study-panel figure { margin:0; }
+.dash .sex-study-chart { display:grid; gap:2px; }
+.dash .sex-study-axis, .dash .sex-study-row { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,2fr); gap:14px; align-items:center; }
+.dash .sex-study-axis { color:var(--muted); font-size:10px; font-variant-numeric:tabular-nums; padding:0 0 2px; }
+.dash .sex-study-axis > div { display:flex; justify-content:space-between; }
+.dash .sex-study-row { min-height:37px; padding:4px 0; border-bottom:1px solid var(--line); }
+.dash .sex-study-meta { display:flex; align-items:baseline; gap:9px; min-width:0; white-space:nowrap; }
+.dash .sex-study-meta strong { overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+.dash .sex-study-meta small { color:var(--muted); font-size:10px; white-space:nowrap; }
+.dash .sex-study-bar { display:flex; min-width:0; height:27px; overflow:hidden; border-radius:5px; color:#fff; font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; }
+.dash .sex-study-bar > span { display:flex; align-items:center; justify-content:center; min-width:0; white-space:nowrap; overflow:hidden; }
+.dash .sex-study-male { background:#3569a8; }
+.dash .sex-study-female { background:#cf7937; }
+@media(max-width:850px) {
+  .dash .sex-study-axis, .dash .sex-study-row { grid-template-columns:minmax(230px,.9fr) minmax(0,1.5fr); gap:9px; }
+  .dash .sex-study-meta { gap:6px; }
+  .dash .sex-study-meta strong { font-size:11px; }
+  .dash .sex-study-meta small { font-size:9px; }
+  .dash .sex-study-bar { font-size:9px; }
+}
+@media(max-width:620px) {
+  .dash .sex-study-axis, .dash .sex-study-row { grid-template-columns:1fr; gap:3px; }
+  .dash .sex-study-meta { white-space:normal; flex-wrap:wrap; }
+  .dash .sex-study-axis > span { display:none; }
+  .dash .sex-study-axis > div { padding-left:0; }
+}
