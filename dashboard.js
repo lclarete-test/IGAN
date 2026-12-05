@@ -499,7 +499,7 @@
     const summaryRows=cohorts.filter(c=>!c.age?.length&&c.ageStats?.length).flatMap(c=>{
       const stats=c.ageStats.filter(([label,value])=>/mean|median/i.test(label)).map(([label,value])=>{
         const numeric=Number(String(value).match(/[0-9]+(?:\.[0-9]+)?/)?.[0]);
-        return Number.isFinite(numeric)?{study:shortStudyName(c.name),n:c.n,period:periodLabel(c),label,value,numeric,detail:c.ageStats.filter(([name])=>/interquartile|standard deviation/i.test(name)).map(([name,val])=>name+': '+val).join(' · ')}:null;
+        return Number.isFinite(numeric)?{study:shortStudyName(c.name),n:c.n,period:periodLabel(c),label,value,numeric,detail:c.ageStats.filter(([name])=>/median/i.test(label)?/interquartile/i.test(name):/standard deviation/i.test(name)).map(([name,val])=>name+': '+val).join(' · ')}:null;
       }).filter(Boolean);
       return stats;
     });
