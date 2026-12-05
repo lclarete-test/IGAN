@@ -226,3 +226,20 @@
 .dash .ethnicity-comparison-section > .ethnicity-panel {
   grid-column:1/-1;
 }
+
+.dash .ethnicity-comparison-section {
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:clamp(16px,2.6vw,27px);
+  background:var(--paper);
+}
+.dash .ethnicity-comparison-section > .ethnicity-panel {
+  border:0;
+  border-radius:0;
+  padding:0;
+  margin:0;
+}
+.dash .ethnicity-comparison-section > .ethnicity-panel + .ethnicity-panel {
+  border-top:1px solid var(--line);
+  padding-top:20px;
+}
