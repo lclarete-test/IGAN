@@ -256,17 +256,18 @@
   }
 
   function mountGeography(root) {
-    const cohorts = ['optum','sentinel-expanded','komodo-norstella'].map(id=>data.cohorts.find(c=>c.id===id));
+    const cohorts = data.cohorts.filter(c=>c.regions);
     const regions = data.regions.map(([name])=>[name,name]);
     const frame = document.createElement('div');
     frame.className = 'dash';
     let selected = 'South';
-    frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Where studies found patients</h1>
-      <p>Each map shows where one study recorded its cohort. The health systems, enrollment rules and criteria for identifying IgAN influence which patients appear in each region.</p>
+    frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
+      <p>Compare every variable reported in the available U.S. studies, with each study’s own sample size, period, case definition and data source. Missing values mean the publication did not report that variable.</p>
+      <h2>Regional distribution</h2><p>Maps are available only for studies that published Census-region counts. Use the shared selector to compare the same region across studies.</p>
       <div class="tabs" aria-label="Compare a Census region" data-region-picker>${buttons(regions,'comparison-region',selected)}</div>
       <div class="legend" aria-label="Shared map color scale">${['Under 10%','10% to under 20%','20% to under 30%','30% to under 40%','40% or higher'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
-      <p class="muted">Color shows share of each study’s records by Census region. States within each region share one color. State counts and national prevalence are unavailable in these tables.</p>
-      <div class="region-comparison">${cohorts.map(c=>mapMarkup(c.mapTitle,
+      <p class="muted">Color shows each cohort’s share of patients (or episodes where specified) in a Census region. States within a region share one color. Region is not patient residence in Arkana’s laboratory coverage data; that network map is excluded here. Counts and denominators remain specific to each study.</p>
+      <div class="region-comparison">${cohorts.map(c=>mapMarkup(c.mapTitle ?? c.name,
         `${c.period}. ${c.note} ${source(c.source,c.citation)}.`,
         `<p><a href="?cohort=${c.id}#epidemiology">View patient profile</a></p>`)).join('')}</div>`;
     root.prepend(frame);
@@ -283,6 +284,75 @@
       const button = event.target.closest('[data-comparison-region]');
       if (button) selectRegion(button.dataset.comparisonRegion);
     };
+    mountCohortComparison(frame);
+  }
+
+  function comparisonSections(c) {
+    const demographic = [];
+    if (c.age) demographic.push(profileChart(c.ageCaption ? 'Age at diagnosis' : 'Age bands',c.age,c.n,c.ageCaption));
+    if (c.ageStats) demographic.push(`<article class="panel"><h3>Age summary</h3>${summary(c.ageStats)}<p class="muted">Age-band counts were not published.</p></article>`);
+    if (c.sex) demographic.push(profileChart('Sex, as recorded',c.sex,c.n));
+    if (c.race) demographic.push(profileChart(c.raceTitle ?? (c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded'),c.race,c.raceN ?? c.n,c.raceN ? 'Among '+fmt(c.raceN)+' people with a recorded value.' : undefined));
+    if (c.ethnicity) demographic.push(profileChart('Hispanic ethnicity, as recorded',c.ethnicity,c.n));
+
+    const coverage = [];
+    if (c.insurance) coverage.push(profileChart(c.insuranceTitle ?? 'Insurance coverage',c.insurance,c.n,c.insuranceCaption));
+    if (c.coverageStudies) {
+      const rows=c.coverageStudies.flatMap(study=>study.rows.map(([group,count,n])=>[study.title+' · '+group,100*count/n,'('+fmt(count)+' / '+fmt(n)+')']));
+      coverage.push(publishedRatesChart('Medicaid recorded among IgAN cohorts',rows,'Study-specific count / denominator. Insurance reference period and patient selection differ across studies. Cohorts overlap, including the USRDS Medicare subgroup; these percentages must not be added or treated as a U.S. Medicaid prevalence estimate.'));
+    }
+    if (c.neighborhood) coverage.push(publishedRatesChart('Neighborhood socioeconomic indicators',c.neighborhood,'Average neighborhood measures at treatment initiation. Median household income: '+usd(c.neighborhoodIncome)+'.'));
+    if (c.id==='cure-ckd') for(const chart of c.charts ?? []) if(/health system/i.test(chart.title)) coverage.push(profileChart(chart.title,chart.rows,c.n,chart.caption));
+    if (c.coverage) coverage.push('<article class="panel"><h3>Laboratory network footprint</h3><p>State coverage of biopsy processing laboratories is published, but patient residence and patient counts by state are not.</p></article>');
+    if (c.id==='usrds-historical') for(const chart of c.charts ?? []) if(/insurance payer|employment and ethnicity/i.test(chart.title)) coverage.push(publishedRatesChart(chart.title,chart.rates,chart.caption));
+
+    const clinical = [];
+    if (c.clinical) {
+      const x=c.clinical;
+      clinical.push(`<article class="panel"><h3>Kidney function and presentation</h3>${summary([['Median eGFR · n='+fmt(x.egfr.n),x.egfr.median+' mL/min/1.73 m²'],['Median proteinuria · n='+fmt(x.proteinuria.n),x.proteinuria.median.toFixed(1)+' g/day']])}</article>`);
+      clinical.push(profileChart('CKD stage at biopsy',x.ckd,x.egfr.n,'Creatinine available for '+fmt(x.egfr.n)+' of '+fmt(c.n)+' adults.'));
+      clinical.push(profileChart('Proteinuria at biopsy',x.proteinuria.bands,x.proteinuria.n,'Urine protein available for '+fmt(x.proteinuria.n)+' of '+fmt(c.n)+' adults.'));
+      clinical.push(publishedRatesChart('Biopsy findings and kidney disease',x.findings.map(([label,count,denom])=>[label,100*count/denom,count]),'Denominators vary by clinical measure.'));
+    }
+    if (c.comorbidities) clinical.push(profileChart('Comorbidities at registration',c.comorbidities,c.n,'Median eGFR: '+c.egfr+' mL/min/1.73 m².'));
+    for (const chart of c.charts ?? []) {
+      const title=chart.title.toLowerCase();
+      if (/condition|clinical|proteinuria|kidney|baseline/.test(title) && !/medication/.test(title)) clinical.push(chart.rates ? publishedRatesChart(chart.title,chart.rates,chart.caption) : profileChart(chart.title,chart.rows,c.n,chart.caption));
+    }
+
+    const treatment = [];
+    for (const chart of c.charts ?? []) if (/medication|treatment|dialysis|transplant|outcome|make-36|care use/i.test(chart.title)) treatment.push(chart.rates ? publishedRatesChart(chart.title,chart.rates,chart.caption) : profileChart(chart.title,chart.rows,c.n,chart.caption));
+    if (c.id==='medicare') treatment.push('<article class="panel"><h3>Medical and pharmacy costs</h3><p>Medicare cost and service-use breakdown is available in the linked dashboard, including inpatient, outpatient, emergency, home health and pharmacy categories.</p><a href="?cost=medicare#healthcare">Open Medicare costs and care use</a></article>');
+    if (c.source==='optumArticle' && (c.n===813 || c.id==='optum')) treatment.push('<article class="panel"><h3>All-cause costs by CKD stage and proteinuria</h3><p>Open the linked analysis for total and service-specific cost, including inpatient, outpatient, emergency and pharmacy claims.</p><a href="?cost=optum#healthcare">Open Optum costs and care use</a></article>');
+    return {demographic,coverage,clinical,treatment};
+  }
+
+  function mountCohortComparison(frame) {
+    const groups = [['demographic','Demographics'],['coverage','Coverage and social factors'],['clinical','Clinical profile'],['treatment','Treatment, outcomes and costs']];
+    const panel=document.createElement('section');
+    panel.className='cohort-explorer';
+    panel.innerHTML=`<h2>All reported variables, by study</h2>
+      <p class="muted">Select a topic to see the published measures across every cohort. Bars show percentages using the denominator shown on that chart. Summary statistics retain their reported units. Category definitions and observation periods differ by study, so review each study caption before comparing values.</p>
+      <div class="tabs" aria-label="Variable topic">${buttons(groups,'variable-group','demographic')}</div><div data-variable-studies></div>`;
+    frame.append(panel);
+    let selected='demographic';
+    const draw=()=>{
+      panel.querySelector('[data-variable-studies]').innerHTML=data.cohorts.map(c=>{
+        const section=comparisonSections(c)[selected];
+        const size=c.n ? fmt(c.n)+' records' : 'Multiple study denominators';
+        const ref=c.source ? source(c.source,c.citation ?? 'Study source') : c.coverageStudies.map(study=>source(study.source,study.citation)).join(' · ');
+        return `<section class="study-variable"><header><h3>${escape(c.name)}</h3><p>${size} · ${escape(c.period ?? 'Published results across several periods')}</p><p class="muted">${escape(c.note ?? '')} ${ref}</p></header><div class="study-variable-grid">${section.length ? section.join('') : '<p class="not-reported">This study did not report variables in this topic.</p>'}</div></section>`;
+      }).join('') || '<p>No published measures in this topic.</p>';
+      if(selected==='demographic') panel.querySelector('[data-variable-studies]').insertAdjacentHTML('beforeend',`<section class="study-variable international-study"><header><h3>Swedish register cohort · international context</h3><p>3,882 biopsy-verified patients · Sweden · 1974–2015</p><p class="muted">Educational attainment is available here, but it is not a U.S. cohort and is not combined with the U.S. studies.</p></header><div class="study-variable-grid">${profileChart('Educational attainment',data.schooling,3882,'Distribution in the Swedish registry cohort. '+source('schooling','Swedish register study, Table 1')+'.')}</div></section>`);
+    };
+    panel.querySelector('.tabs').onclick=event=>{
+      const button=event.target.closest('[data-variable-group]');
+      if (!button || button.dataset.variableGroup===selected) return;
+      selected=button.dataset.variableGroup;
+      panel.querySelectorAll('[data-variable-group]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      draw();
+    };
+    draw();
   }
 
   function mountEpidemiology(root) {

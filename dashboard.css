@@ -46,8 +46,20 @@
 .dash .region-comparison > .panel { margin: 0; padding: 16px; }
 .dash .region-comparison .map-layout { grid-template-columns: 1fr; gap: 12px; }
 .dash .region-comparison .map-options:empty { display: none; }
+.dash .cohort-explorer { margin-top: 36px; }
+.dash .cohort-explorer > h2 { margin-bottom: 8px; }
+.dash .study-variable { border-top: 1px solid var(--line); padding: 22px 0; }
+.dash .study-variable > header { margin-bottom: 14px; }
+.dash .study-variable > header h3 { font: 500 21px/1.2 var(--serif); margin-bottom: 5px; }
+.dash .study-variable > header p { margin: 4px 0; }
+.dash .study-variable-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dash .study-variable-grid > .panel { margin: 0; }
+.dash .study-variable-grid > .panel h2 { font: 500 19px/1.2 var(--serif); }
+.dash .not-reported { background: var(--soft); color: var(--muted); border-radius: 10px; padding: 14px; }
+.dash .international-study { border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 12px; }
 @media (max-width: 700px) {
   .dash .map-layout { grid-template-columns: 1fr; gap: 8px; }
   .dash .metric-row { grid-template-columns: minmax(80px, 1fr) minmax(35px, 1fr) minmax(48px, auto); }
   .dash .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash .study-variable-grid { grid-template-columns: 1fr; }
 }
