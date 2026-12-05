@@ -399,3 +399,46 @@
   .dash .comparison-topic-detailed .comparison-bar-track { grid-column: 1 / -1; grid-row: 2; }
   .dash .comparison-topic-detailed .comparison-bar > strong { grid-column: 2; grid-row: 1; }
 }
+
+.dash .neighborhood-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.dash .neighborhood-indicators > div { background: var(--soft); border-radius: 8px; padding: 12px; }
+.dash .neighborhood-indicators dt { font-size: 13px; }
+.dash .neighborhood-indicators dd { margin: 2px 0 0; font: 500 26px/1.2 var(--serif); }
+.dash .proteinuria-studies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 395px), 1fr));
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.dash .proteinuria-study { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.dash .proteinuria-study h4 { font-size: 15px; margin: 0; }
+.dash .proteinuria-study p { margin: 1px 0 10px; }
+.dash .proteinuria-study .metric-row { grid-template-columns: minmax(0,1.5fr) minmax(28px,1fr) auto; }
+.dash .proteinuria-study .metric-row strong { text-align: right; }
+.dash .care-use-group { margin-top: 18px; }
+.dash .care-use-group h4 { font-size: 16px; margin: 0 0 5px; }
+.dash .care-use-group .table-wrap { overflow-x: auto; }
+.dash .care-use-group table { table-layout: fixed; width: 100%; margin: 0; }
+.dash .care-use-group :is(th,td) {
+  padding: 8px 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.dash .care-use-group :is(th,td):not(:first-child) { text-align: right; }
+.dash .care-use-group th:first-child { width: 29%; }
+.dash .care-use-group thead th { letter-spacing: 0; text-transform: none; }
+.dash .care-use-group tbody tr:nth-child(even) { background: var(--soft); }
+.dash .care-use-group td small { margin-top: 2px; font-variant-numeric: tabular-nums; }
+@container (max-width: 530px) {
+  .dash .proteinuria-study .metric-row { grid-template-columns: minmax(0,1fr) auto; gap: 3px 8px; }
+  .dash .proteinuria-study .metric-track { grid-column: 1 / -1; grid-row: 2; height: 9px; }
+  .dash .proteinuria-study .metric-row strong { grid-column: 2; grid-row: 1; }
+  .dash .care-use-group :is(th,td) { padding: 7px 4px; font-size: 11px; }
+  .dash .care-use-group td small { font-size: 10px; }
+}
