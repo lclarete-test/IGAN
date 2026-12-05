@@ -265,19 +265,21 @@
 
   function mountGeography(root) {
     const cohorts = data.cohorts.filter(c=>c.regions);
+    const arkana = data.cohorts.find(c=>c.coverage);
     const regions = data.regions.map(([name])=>[name,name]);
     const frame = document.createElement('div');
     frame.className = 'dash';
     let selected = 'South';
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
-      <p>Compare every variable reported in the available U.S. studies, with each study’s own sample size, period, case definition and data source. Missing values mean the publication did not report that variable.</p>
-      <h2>Regional distribution</h2><p>Maps are available only for studies that published Census-region counts. Use the shared selector to compare the same region across studies.</p>
+      <p>Compare the patient profiles and geography reported across the available studies. Study samples and definitions remain visible so unlike populations are not treated as one estimate.</p>
+      <div class="study-overview"><strong>Study overview</strong>${data.cohorts.map(c=>`<span title="${escape(c.period)}">${escape(c.name)}</span>`).join('')}</div>
+      <h2>Maps</h2><p>Choose a Census region to highlight it across studies. Arkana’s map shows laboratory coverage, not patient residence.</p>
       <div class="tabs" aria-label="Compare a Census region" data-region-picker>${buttons(regions,'comparison-region',selected)}</div>
-      <div class="legend" aria-label="Shared map color scale">${['Under 10%','10% to under 20%','20% to under 30%','30% to under 40%','40% or higher'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
-      <p class="muted">Color shows each cohort’s share of patients (or episodes where specified) in a Census region. States within a region share one color. Region is not patient residence in Arkana’s laboratory coverage data; that network map is excluded here. Counts and denominators remain specific to each study.</p>
+      <div class="legend map-scale" aria-label="Regional share scale"><span>Regional share</span>${['0–9%','10–19%','20–29%','30–39%','40%+'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
       <div class="region-comparison">${cohorts.map(c=>mapMarkup(c.mapTitle ?? c.name,
-        `${c.period}. ${c.note} ${source(c.source,c.citation ?? 'Study results')}.`,
-        `<p><a href="?cohort=${c.id}#epidemiology">View patient profile</a></p>`)).join('')}</div>`;
+        `${c.period} · ${fmt(c.n)} people in the study. Counts are assigned to Census regions.`,
+        `<a href="?cohort=${c.id}#epidemiology">Patient profile</a>`)).join('')}${arkana ? mapMarkup('Arkana laboratory network',`${arkana.period} · states served by the biopsy laboratory network. These locations are not patient residence.`) : ''}</div>
+      <h2 class="distribution-title">Study distributions</h2><p class="muted">Each category groups the study bars on one shared scale. Missing bars mean the study did not report that category.</p>`;
     root.prepend(frame);
     const picker = frame.querySelector('[data-region-picker]');
     const selectRegion = key => {
@@ -285,9 +287,11 @@
       maps.forEach(show=>show(key));
       picker.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.comparisonRegion===key));
     };
-    const maps = [...frame.querySelectorAll('.region-comparison > .panel')].map((panel,i)=>
+    const panels=[...frame.querySelectorAll('.region-comparison > .panel')];
+    const maps=panels.slice(0,cohorts.length).map((panel,i)=>
       mountRegionalMap(panel,cohorts[i],regionOptions(cohorts[i]),selected,selectRegion,false)
     );
+    if(arkana)mountCoverageMap(panels.at(-1),arkana.coverage);
     picker.onclick = event => {
       const button = event.target.closest('[data-comparison-region]');
       if (button) selectRegion(button.dataset.comparisonRegion);
@@ -339,21 +343,26 @@
 
   function comparisonBarGraph(title, rows, caption, max=100, format=value=>pct(value)) {
     if (!rows.length) return '';
-    const colors=['#2767b2','#167c72','#aa6546','#7059a7','#c58b19','#337a9f','#a4455a','#61823d','#525f78','#bf6c28','#3b7795','#94656d'];
-    const body=rows.map(row=>{
-      const width=Math.max(0,Math.min(100,100*row.value/max));
-      const color=colors[(row.studyIndex ?? 0)%colors.length];
-      return `<div class="comparison-row"><span class="comparison-label"><strong>${escape(row.study)}</strong><small>${escape(row.category)}</small></span><span class="metric-track" aria-hidden="true"><i class="metric-fill" style="width:${width}%;background:${color}"></i></span><strong class="comparison-value">${escape(format(row.value))}${row.detail ? `<small>${escape(row.detail)}</small>` : ''}${row.citation?`<small>${row.citation}</small>`:''}</strong></div>`;
+    const colors=['#2767b2','#167c72','#aa6546','#7059a7','#c58b19','#337a9f','#a4455a','#61823d','#525f78','#bf6c28','#3b7795','#94656d','#74583e'];
+    const studies=[...new Set(rows.map(row=>row.study))];
+    const colorFor=row=>colors[Math.max(0,Number.isInteger(row.studyIndex)?row.studyIndex:studies.indexOf(row.study))%colors.length];
+    const categories=[...new Set(rows.map(row=>row.category))];
+    const body=categories.map(category=>{
+      const categoryRows=rows.filter(row=>row.category===category).sort((a,b)=>studies.indexOf(a.study)-studies.indexOf(b.study));
+      return `<section class="comparison-category"><h4>${escape(category)}</h4><div class="comparison-bars">${categoryRows.map(row=>{
+        const width=Math.max(0,Math.min(100,100*row.value/max));
+        const color=colorFor(row);
+        return `<div class="comparison-bar" title="${escape(row.study)} · ${escape(format(row.value))}${row.detail ? ' · '+escape(row.detail) : ''}"><span class="comparison-bar-study"><i style="background:${color}"></i>${escape(row.study)}</span><span class="comparison-bar-track"><i style="width:${width}%;background:${color}"></i></span><strong>${escape(format(row.value))}${row.detail ? `<small>${escape(row.detail)}</small>` : ''}</strong></div>`;
+      }).join('')}</div></section>`;
     }).join('');
-    return `<article class="panel comparison-chart"><h3>${escape(title)}</h3><figure aria-label="${escape(title)}">${body}<figcaption>${caption}</figcaption></figure></article>`;
+    return `<article class="panel comparison-chart"><h3>${escape(title)}</h3><div class="comparison-axis"><span></span><span>0</span><span>${escape(format(max))}</span></div><figure aria-label="${escape(title)}">${body}<figcaption>${caption}</figcaption></figure></article>`;
   }
 
   function mountCohortComparison(frame) {
     const groups=[['demographic','Demographics'],['coverage','Coverage and social factors'],['clinical','Clinical profile'],['treatment','Treatment, outcomes and costs']];
     const panel=document.createElement('section');
     panel.className='cohort-explorer';
-    panel.innerHTML=`<h2>Compare the same variable across studies</h2>
-      <p class="muted">Each chart gathers that measure from every study that reported it. Bars are labeled by study; the study’s sample size, measure denominator, period, and source stay attached to the result. Age bands, race/ethnicity definitions, and payer coding vary by source.</p>
+    panel.innerHTML=`<h2>Compare across studies</h2>
       <div class="tabs" aria-label="Compare variables by topic">${buttons(groups,'variable-group','demographic')}</div><div data-variable-charts></div>`;
     frame.append(panel);
     const getStudyIndex=c=>data.cohorts.indexOf(c);
@@ -366,7 +375,7 @@
         graphs.push(comparisonBarGraph('Age distribution reported by each study',age,'Each study uses its published age bands; cut points differ. Percentages use the cohort denominator.'));
         const ageStats=data.cohorts.flatMap(c=>(c.ageStats??[]).filter(([label,value])=>/mean|median/i.test(label)&&!/interquartile|standard deviation/i.test(label)).map(([label,value])=>{
           const numeric=Number(String(value).match(/[0-9]+(?:\.[0-9]+)?/)?.[0]);
-          return Number.isFinite(numeric)?{study:c.name,studyIndex:getStudyIndex(c),category:label,value:numeric,detail:value}:null;
+          return Number.isFinite(numeric)?{study:c.name,studyIndex:getStudyIndex(c),category:label,value:numeric,detail:value,citation:citationFor(c)}:null;
         }).filter(Boolean));
         graphs.push(comparisonBarGraph('Mean or median age',ageStats,'The chart preserves whether each study reported a mean or median. Values are years; study age definitions and reference dates differ.',90,value=>Number(value).toFixed(1)+' years'));
         const sex=data.cohorts.filter(c=>c.sex).flatMap(c=>percentageRows(c,c.sex));
@@ -380,21 +389,21 @@
         const payer=[];
         for(const c of data.cohorts){
           if(c.insurance) payer.push(...percentageRows(c,c.insurance));
-          for(const ch of c.charts??[]) if(/insurance payer at treatment initiation/i.test(ch.title)) payer.push(...ch.rates.map(([label,value,count])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:count===undefined?'published rate':fmt(count)+' · published rate'})));
+          for(const ch of c.charts??[]) if(/insurance payer at treatment initiation/i.test(ch.title)) payer.push(...ch.rates.map(([label,value,count])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:count===undefined?'published rate':fmt(count)+' · published rate',citation:citationFor(c)})));
         }
         graphs.push(comparisonBarGraph('Insurance or payer distribution',payer,'Bars show each published payer category. Denominators and payer reference periods vary. Some registry payer categories overlap, as noted by the source.'));
-        const medicaid=data.cohorts.filter(c=>c.coverageStudies).flatMap(c=>c.coverageStudies.flatMap(study=>study.rows.map(([label,count,denom])=>({study:study.title,studyIndex:getStudyIndex(c),category:label,value:100*count/denom,detail:fmt(count)+' / '+fmt(denom)}))));
+        const medicaid=data.cohorts.filter(c=>c.coverageStudies).flatMap(c=>c.coverageStudies.flatMap(study=>study.rows.map(([label,count,denom])=>({study:study.title,studyIndex:Math.max(0,data.cohorts.findIndex(row=>row.source===study.source)),category:label,value:100*count/denom,detail:fmt(count)+' / '+fmt(denom),citation:source(study.source,study.citation)}))));
         graphs.push(comparisonBarGraph('Medicaid share among published IgAN cohorts',medicaid,'The Komodo/Norstella denominator includes only patients with payer known. Cohorts, subgroups, payer definitions, and years differ; the bars are not national coverage estimates and must not be added.'));
         const neighborhood=[];
-        for(const c of data.cohorts) if(c.neighborhood) neighborhood.push(...c.neighborhood.map(([label,value])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:'mean neighborhood share'})));
+        for(const c of data.cohorts) if(c.neighborhood) neighborhood.push(...c.neighborhood.map(([label,value])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:'mean neighborhood share',citation:citationFor(c)})));
         graphs.push(comparisonBarGraph('Neighborhood socioeconomic indicators',neighborhood,'These describe patient neighborhoods in the historical USRDS study, not individual education or income. Percentages are neighborhood averages.'));
-        graphs.push(`<article class="panel comparison-chart"><h3>Educational attainment</h3><p class="muted">U.S. patient-level education was not published in these cohorts. The available measure is from a separate Swedish register cohort (n=3,882, 1974–2015), shown as international context.</p>${profileChart('Swedish biopsy cohort',data.schooling,3882,'Not included in U.S. cohort comparisons. '+source('schooling','Swedish register study, Table 1')+'.')}</article>`);
+        graphs.push(`<article class="panel comparison-chart"><h3>Educational attainment</h3><p class="muted">U.S. patient-level education was not published in these cohorts. The available measure is from a separate Swedish register cohort (n=3,882, 1974–2015), shown as international context.</p>${profileChart('Swedish biopsy cohort',data.schooling,3882,'Not included in U.S. cohort comparisons.')}</article>`);
       }
       if(key==='clinical'){
         const conditions=new Map();
         const add=(label,c,count,denom=c.n,rate=null)=>{
           const key=label.toLowerCase().includes('hypertension')?'Hypertension':label.toLowerCase().includes('diabet')?'Diabetes':label.toLowerCase().includes('hematuria')?'Hematuria':label;
-          const row={study:c.name,studyIndex:getStudyIndex(c),category:key,value:rate===null?100*count/denom:rate,detail:count===null?'Published rate':'n='+fmt(count)+' / '+fmt(denom)};
+          const row={study:c.name,studyIndex:getStudyIndex(c),category:key,value:rate===null?100*count/denom:rate,detail:count===null?'published rate · n='+fmt(denom):'n='+fmt(count)+' / '+fmt(denom),citation:citationFor(c)};
           conditions.set(key,[...(conditions.get(key)??[]),row]);
         };
         for(const c of data.cohorts){
@@ -410,18 +419,18 @@
         if(other.length) graphs.push(comparisonBarGraph('Other reported conditions',other.flatMap(([,rows])=>rows),'Only conditions named in each study’s published tables are included. Definitions and ascertainment differ.'));
         const egfr=[];
         for(const c of data.cohorts){
-          if(c.clinical?.egfr) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Median eGFR at biopsy',value:c.clinical.egfr.median,detail:'n='+fmt(c.clinical.egfr.n)+' · mL/min/1.73 m²'});
-          if(c.egfr!==undefined) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Median eGFR at kidney-failure registration',value:c.egfr,detail:'mL/min/1.73 m²'});
-          for(const [label,value] of c.clinicalSummary??[]) if(/egfr/i.test(label)) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:label,value:Number(String(value).match(/[0-9]+(?:\.[0-9]+)?/)?.[0]),detail:value});
+          if(c.clinical?.egfr) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Median eGFR at biopsy',value:c.clinical.egfr.median,detail:'n='+fmt(c.clinical.egfr.n)+' · mL/min/1.73 m²',citation:citationFor(c)});
+          if(c.egfr!==undefined) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Median eGFR at kidney-failure registration',value:c.egfr,detail:'mL/min/1.73 m²',citation:citationFor(c)});
+          for(const [label,value] of c.clinicalSummary??[]) if(/egfr/i.test(label)) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:label,value:Number(String(value).match(/[0-9]+(?:\.[0-9]+)?/)?.[0]),detail:value,citation:citationFor(c)});
           for(const chart of c.charts??[]) if(/recorded clinical characteristics/i.test(chart.title)&&chart.caption?.match(/eGFR/i)){
-            const value=Number(chart.caption.match(/(?:Mean )?eGFR was ([0-9.]+)/i)?.[1]);if(Number.isFinite(value))egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Mean eGFR with measurement available',value,detail:chart.caption.match(/among ([0-9,]+) patients/)?.[1]+' patients · mL/min/1.73 m²'});
+            const value=Number(chart.caption.match(/(?:Mean )?eGFR was ([0-9.]+)/i)?.[1]);if(Number.isFinite(value))egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Mean eGFR with measurement available',value,detail:chart.caption.match(/among ([0-9,]+) patients/)?.[1]+' patients · mL/min/1.73 m²',citation:citationFor(c)});
           }
         }
         graphs.push(comparisonBarGraph('eGFR values reported',egfr,'Means and medians, biopsy and kidney-failure measurements, and patient subsets are labeled separately; they are not the same estimand.',90,value=>Number(value).toFixed(1)+' mL/min/1.73 m²'));
         const proteinuria=[];
         for(const c of data.cohorts){
           if(c.clinical?.proteinuria) proteinuria.push(...percentageRows(c,c.clinical.proteinuria.bands,c.clinical.proteinuria.n));
-          for(const chart of c.charts??[]) if(/time-averaged proteinuria/i.test(chart.title)) proteinuria.push(...percentageRows(c,chart.rows,c.n));
+          for(const chart of c.charts??[]) if(/time-averaged proteinuria/i.test(chart.title)&&chart.rows) proteinuria.push(...percentageRows(c,chart.rows,c.n));
         }
         graphs.push(comparisonBarGraph('Proteinuria categories',proteinuria,'Arkana values are measured at biopsy; Komodo/Norstella values are time-averaged proteinuria. Units, thresholds, and available-measurement denominators differ.'));
         const stages=[];for(const c of data.cohorts) if(c.clinical?.ckd) stages.push(...percentageRows(c,c.clinical.ckd,c.clinical.egfr.n));
@@ -467,6 +476,22 @@
       draw();
     };
     draw();
+    const sources=new Map();
+    const addSource=(name,period,n,sourceKey,citation)=>{
+      if(!sourceKey||!data.sources[sourceKey])return;
+      const key=[sourceKey,citation].join('|');
+      const description=[period,n ? 'n='+fmt(n) : ''].filter(Boolean).join(' · ');
+      if(!sources.has(key))sources.set(key,{name,description,sourceKey,citation});
+    };
+    for(const c of data.cohorts){
+      addSource(c.name,c.period,c.n,c.source,c.citation);
+      for(const study of c.coverageStudies??[])addSource(study.title,study.note,null,study.source,study.citation);
+    }
+    addSource('Swedish register cohort','1974–2015',3882,'schooling','NDT Table 1');
+    const sourcePanel=document.createElement('section');
+    sourcePanel.className='comparison-sources';
+    sourcePanel.innerHTML=`<h2>Sources and study definitions</h2><ol>${[...sources.values()].map(item=>`<li><strong>${escape(item.name)}</strong>${item.description?' · '+escape(item.description):''} · ${source(item.sourceKey,item.citation)}</li>`).join('')}</ol>`;
+    frame.append(sourcePanel);
   }
 
   function mountEpidemiology(root) {
