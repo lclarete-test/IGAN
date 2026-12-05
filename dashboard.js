@@ -347,7 +347,7 @@
     return {demographic,coverage,clinical,treatment};
   }
 
-  function comparisonBarGraph(title, rows, caption, max=100, format=value=>pct(value)) {
+  function comparisonBarGraph(title, rows, caption, max=100, format=value=>pct(value), detailed=false) {
     if (!rows.length) return '';
     const colors=['#2767b2','#167c72','#aa6546','#7059a7','#c58b19','#337a9f','#a4455a','#61823d','#525f78','#bf6c28','#3b7795','#94656d','#74583e'];
     const studies=[...new Set(rows.map(row=>row.study))];
@@ -365,14 +365,17 @@
     if(/sex distribution/i.test(title))categories.sort((a,b)=>['Male','Female'].indexOf(a)-['Male','Female'].indexOf(b));
     const body=categories.map(category=>{
       const categoryRows=rows.filter(row=>row.category===category).sort((a,b)=>studies.indexOf(a.study)-studies.indexOf(b.study));
-      return `<section class="comparison-category"><h4>${escape(category)}</h4><div class="comparison-bars">${categoryRows.map(row=>{
+      const duplicateHeading = detailed && categories.length === 1 && category === title;
+      const tag = duplicateHeading ? 'div' : 'section';
+      const heading = duplicateHeading ? '' : `<h4>${escape(category)}</h4>`;
+      return `<${tag} class="comparison-category">${heading}<div class="comparison-bars">${categoryRows.map(row=>{
         const width=Math.max(0,Math.min(100,100*row.value/max));
         const color=colorFor(row);
         return `<div class="comparison-bar" title="${escape(shortStudyName(row.study))} · ${escape(format(row.value))}${row.detail ? ' · '+escape(row.detail) : ''}"><span class="comparison-bar-study"><i style="background:${color}"></i>${escape(shortStudyName(row.study))}</span><span class="comparison-bar-track"><i style="width:${width}%;background:${color}"></i></span><strong>${escape(format(row.value))}</strong></div>`;
-      }).join('')}</div></section>`;
+      }).join('')}</div></${tag}>`;
     }).join('');
     const wide=/age distribution|race or race\/ethnicity|clinical conditions|health care use/i.test(title);
-    return `<article class="panel comparison-chart${wide?' comparison-chart-wide':''}"><h3>${escape(title)}</h3><figure aria-label="${escape(title)}"><div class="comparison-categories">${body}</div>${caption?`<figcaption>${caption}</figcaption>`:''}</figure></article>`;
+    return `<article class="panel comparison-chart${wide?' comparison-chart-wide':''}"><h3>${escape(title)}</h3><figure aria-label="${escape(title)}"><div class="comparison-categories${detailed && categories.length === 1 ? ' comparison-categories-single' : ''}">${body}</div>${caption?`<figcaption>${caption}</figcaption>`:''}</figure></article>`;
   }
 
   function sexDistributionByStudy(cohorts) {
@@ -562,6 +565,9 @@
     const percentageRows=(c,items,denom=c.n,labelOf=x=>x[0],countOf=x=>x[1])=>items.map(item=>({study:c.name,studyIndex:getStudyIndex(c),category:labelOf(item),value:100*countOf(item)/denom,detail:fmt(countOf(item))+' / '+fmt(denom),citation:citationFor(c)}));
     const sectionMarkup=key=>{
       const graphs=[];
+      const detailed = key === 'clinical' || key === 'treatment';
+      const plot = (title, rows, caption, max, format) =>
+        comparisonBarGraph(title, rows, caption, max, format, detailed);
       if(key==='demographic'){
         graphs.push(ageDistributionSection(data.cohorts));
         graphs.push(sexDistributionByStudy(data.cohorts));
@@ -573,7 +579,7 @@
         graphs.push(insuranceDistributionChart(data.cohorts));
         const neighborhood=[];
         for(const c of data.cohorts) if(c.neighborhood) neighborhood.push(...c.neighborhood.map(([label,value])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:'mean neighborhood share',citation:citationFor(c)})));
-        graphs.push(comparisonBarGraph('Neighborhood socioeconomic indicators',neighborhood,'Neighborhood averages, not individual income or education.'));
+        graphs.push(plot('Neighborhood socioeconomic indicators',neighborhood,'Neighborhood averages, not individual income or education.'));
         graphs.push(`<article class="panel comparison-chart"><h3>Educational attainment</h3><p class="muted">U.S. patient-level education was not published in these cohorts. The available measure is from a separate Swedish register cohort (n=3,882, 1974–2015), shown as international context.</p>${profileChart('Swedish biopsy cohort',data.schooling,3882,'Not included in U.S. cohort comparisons.')}</article>`);
       }
       if(key==='clinical'){
@@ -591,9 +597,9 @@
             if(/clinical profile at baseline|conditions recorded|recorded clinical characteristics/i.test(chart.title)) for(const [label,count] of chart.rows??[]) if(!/measurement available/i.test(label)) add(label,c,count,c.n);
           }
         }
-        for(const name of ['Hypertension','Diabetes','Hematuria']) graphs.push(comparisonBarGraph(name,conditions.get(name)??[],'Definitions differ across studies.'));
+        for(const name of ['Hypertension','Diabetes','Hematuria']) graphs.push(plot(name,conditions.get(name)??[],'Definitions differ across studies.'));
         const other=[...conditions.entries()].filter(([name])=>!['Hypertension','Diabetes','Hematuria'].includes(name));
-        if(other.length) graphs.push(comparisonBarGraph('Other reported conditions',other.flatMap(([,rows])=>rows),'Reported categories only; definitions differ.'));
+        if(other.length) graphs.push(plot('Other reported conditions',other.flatMap(([,rows])=>rows),'Reported categories only; definitions differ.'));
         const egfr=[];
         for(const c of data.cohorts){
           if(c.clinical?.egfr) egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Median eGFR at biopsy',value:c.clinical.egfr.median,detail:'n='+fmt(c.clinical.egfr.n)+' · mL/min/1.73 m²',citation:citationFor(c)});
@@ -603,41 +609,41 @@
             const value=Number(chart.caption.match(/(?:Mean )?eGFR was ([0-9.]+)/i)?.[1]);if(Number.isFinite(value))egfr.push({study:c.name,studyIndex:getStudyIndex(c),category:'Mean eGFR with measurement available',value,detail:chart.caption.match(/among ([0-9,]+) patients/)?.[1]+' patients · mL/min/1.73 m²',citation:citationFor(c)});
           }
         }
-        graphs.push(comparisonBarGraph('eGFR values',egfr,'Mean and median values use different clinical contexts.',90,value=>Number(value).toFixed(1)+' mL/min/1.73 m²'));
+        graphs.push(plot('eGFR values',egfr,'Mean and median values use different clinical contexts.',90,value=>Number(value).toFixed(1)+' mL/min/1.73 m²'));
         const proteinuria=[];
         for(const c of data.cohorts){
           if(c.clinical?.proteinuria) proteinuria.push(...percentageRows(c,c.clinical.proteinuria.bands,c.clinical.proteinuria.n));
           for(const chart of c.charts??[]) if(/time-averaged proteinuria/i.test(chart.title)&&chart.rows) proteinuria.push(...percentageRows(c,chart.rows,c.n));
         }
-        graphs.push(comparisonBarGraph('Proteinuria categories',proteinuria,'Measurement times and category thresholds differ.'));
+        graphs.push(plot('Proteinuria categories',proteinuria,'Measurement times and category thresholds differ.'));
         const stages=[];for(const c of data.cohorts) if(c.clinical?.ckd) stages.push(...percentageRows(c,c.clinical.ckd,c.clinical.egfr.n));
-        graphs.push(comparisonBarGraph('CKD stage at biopsy',stages,'Arkana biopsy subset with available creatinine.'));
+        graphs.push(plot('CKD stage at biopsy',stages,'Arkana biopsy subset with available creatinine.'));
       }
       if(key==='treatment'){
         const meds=[];
         for(const c of data.cohorts) for(const chart of c.charts??[]) if(/medication use|selected medications/i.test(chart.title)) meds.push(...percentageRows(c,chart.rows,c.n));
-        graphs.push(comparisonBarGraph('Medication use',meds,'Baseline periods differ; this is not a treatment comparison.'));
+        graphs.push(plot('Medication use',meds,'Baseline periods differ; this is not a treatment comparison.'));
         const modality=[];for(const c of data.cohorts)for(const chart of c.charts??[])if(/treatment modality/i.test(chart.title))modality.push(...chart.rates.map(([label,value,count])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:fmt(count)+' patients'})));
-        graphs.push(comparisonBarGraph('Kidney-failure treatment modality',modality,'USRDS historical cohort, 1996–2011.'));
+        graphs.push(plot('Kidney-failure treatment modality',modality,'USRDS historical cohort, 1996–2011.'));
         const utilization=[];
         const medicareIndex=data.cohorts.findIndex(c=>c.id==='medicare');
         for(const [cohortLabel,rows,use] of data.medicare){const base=rows[0][1];for(const [service,count,rate] of use)utilization.push({study:cohortLabel,studyIndex:medicareIndex,category:service,value:rate,detail:fmt(count)+' / '+fmt(base)});}
         const optumIndex=data.cohorts.findIndex(c=>c.id==='optum');
         for(const [groupName,rows] of data.optum)for(const row of rows)for(let i=0;i<4;i++)utilization.push({study:'Optum · '+groupName,studyIndex:optumIndex,category:row[0]+' · '+['inpatient','outpatient','emergency','pharmacy'][i],value:100*row[i+7]/row[1],detail:fmt(row[i+7])+' / '+fmt(row[1])});
         for(const c of data.cohorts)if(c.careUse)utilization.push({study:c.name,studyIndex:getStudyIndex(c),category:'Hospitalization · 12-month baseline',value:100*c.careUse.hospitalizations/c.n,detail:fmt(c.careUse.hospitalizations)+' / '+fmt(c.n)});
-        graphs.push(comparisonBarGraph('Health care use by service',utilization,'Observation periods and denominators differ.'));
+        graphs.push(plot('Health care use by service',utilization,'Observation periods and denominators differ.'));
         const visitCounts=data.cohorts.filter(c=>c.careUse).map(c=>({study:c.name,studyIndex:getStudyIndex(c),category:'Median outpatient visits in 12 months',value:c.careUse.medianOutpatientVisits,detail:'IQR '+c.careUse.outpatientIqr+' · n='+fmt(c.n),citation:citationFor(c)}));
-        graphs.push(comparisonBarGraph('Outpatient visits',visitCounts,'CURE-CKD baseline median; IQR shown on hover.',30,value=>Number(value).toFixed(0)+' visits'));
+        graphs.push(plot('Outpatient visits',visitCounts,'CURE-CKD baseline median; IQR shown on hover.',30,value=>Number(value).toFixed(0)+' visits'));
         const monthlyCosts=[];
         for(const [label,rows] of data.medicare){const r=rows[0];monthlyCosts.push({study:label,studyIndex:medicareIndex,category:'Overall · all-cause total',value:r[2],detail:'n='+fmt(r[1])+' · 2020 USD per patient-month'});}
         for(const [group,rows] of data.optum)for(const r of rows)monthlyCosts.push({study:'Optum · '+group,studyIndex:optumIndex,category:r[0],value:r[2],detail:'n='+fmt(r[1])+' · 2020 USD per patient-month'});
-        graphs.push(comparisonBarGraph('All-cause cost per patient-month',monthlyCosts,'Mean claims cost, 2020 USD. Payer cohorts differ.',Math.max(1,...monthlyCosts.map(row=>row.value)),value=>usd(value)));
+        graphs.push(plot('All-cause cost per patient-month',monthlyCosts,'Mean claims cost, 2020 USD. Payer cohorts differ.',Math.max(1,...monthlyCosts.map(row=>row.value)),value=>usd(value)));
         const outcome=[],hazard=[];for(const c of data.cohorts)for(const chart of c.charts??[])if(/outcome|risk|predictor/i.test(chart.title)){
           if(chart.rates) outcome.push(...chart.rates.map(([label,value,count])=>({study:c.name,studyIndex:getStudyIndex(c),category:chart.title+' · '+label,value,detail:count===undefined?'published rate':fmt(count)+' events',citation:citationFor(c)})));
           if(chart.values) hazard.push(...chart.values.map(([label,value,ci])=>({study:c.name,studyIndex:getStudyIndex(c),category:chart.title+' · '+label,value,detail:ci,citation:citationFor(c)})));
         }
-        graphs.push(comparisonBarGraph('Kidney outcome rates',outcome,'Definitions and follow-up differ.',100,value=>Number(value).toFixed(1)+'%'));
-        graphs.push(comparisonBarGraph('Adjusted hazard ratios',hazard,'Models and reference groups differ.',Math.max(1,...hazard.map(row=>row.value)),value=>'HR '+Number(value).toFixed(2)));
+        graphs.push(plot('Kidney outcome rates',outcome,'Definitions and follow-up differ.',100,value=>Number(value).toFixed(1)+'%'));
+        graphs.push(plot('Adjusted hazard ratios',hazard,'Models and reference groups differ.',Math.max(1,...hazard.map(row=>row.value)),value=>'HR '+Number(value).toFixed(2)));
         graphs.push(`<article class="panel comparison-chart"><h3>Detailed costs and care use</h3><p>Open the source-specific dashboards for service-level costs and use. Medicare separates inpatient, outpatient, emergency, home health, skilled nursing, hospice, and pharmacy. Optum separates inpatient, outpatient, emergency, and pharmacy costs by CKD stage and proteinuria.</p><p><a href="?cost=medicare#healthcare">Medicare cost and service-use dashboard</a> · <a href="?cost=optum#healthcare">Optum costs by stage and proteinuria</a></p></article>`);
       }
       return graphs.join('')||'<p class="not-reported">No published variable in this topic is available in the included cohorts.</p>';
@@ -645,7 +651,7 @@
     const panel = document.createElement('div');
     panel.className = 'cohort-explorer';
     panel.innerHTML = groups.map(([key, title]) => `
-      <section class="comparison-topic" data-comparison-topic="${key}" aria-labelledby="compare-${key}">
+      <section class="comparison-topic${key === 'clinical' || key === 'treatment' ? ' comparison-topic-detailed' : ''}" data-comparison-topic="${key}" aria-labelledby="compare-${key}">
         <h2 id="compare-${key}">${escape(title)}</h2>
         <div data-variable-charts>${sectionMarkup(key)}</div>
       </section>`).join('');

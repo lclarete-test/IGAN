@@ -340,3 +340,62 @@
 .dash .comparison-topic { margin-block: 28px 34px; scroll-margin-top: 85px; }
 .dash .comparison-topic + .comparison-topic { border-top: 1px solid var(--line); padding-top: 24px; }
 .dash .comparison-topic > h2 { margin-bottom: 12px; }
+
+/* Readable comparisons for clinical measures, treatment, outcomes and costs. */
+.dash .comparison-topic-detailed { container-type: inline-size; }
+.dash .comparison-topic-detailed [data-variable-charts] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.dash .comparison-topic-detailed .comparison-chart { padding: clamp(14px, 2vw, 24px); }
+.dash .comparison-topic-detailed .comparison-chart > h3 {
+  font-size: clamp(20px, 1.6vw, 25px);
+  margin-bottom: 12px;
+}
+.dash .comparison-topic-detailed .comparison-chart .comparison-categories {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 24px;
+}
+.dash .comparison-topic-detailed .comparison-category {
+  border: 0;
+  padding: 0;
+}
+.dash .comparison-topic-detailed .comparison-category h4 {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+.dash .comparison-topic-detailed .comparison-bar {
+  grid-template-columns: minmax(130px, .9fr) minmax(0, 3fr) minmax(54px, max-content);
+  gap: 10px;
+  min-height: 28px;
+  margin: 3px 0;
+}
+.dash .comparison-topic-detailed .comparison-bar-study {
+  font-size: 13px;
+  gap: 7px;
+}
+.dash .comparison-topic-detailed .comparison-bar-study i { width: 8px; height: 8px; flex-basis: 8px; }
+.dash .comparison-topic-detailed .comparison-bar-track { height: 10px; }
+.dash .comparison-topic-detailed .comparison-bar > strong { font-size: 13px; }
+.dash .comparison-topic-detailed .comparison-chart figcaption { font-size: 12px; }
+@container (min-width: 780px) {
+  .dash .comparison-topic-detailed .comparison-chart .comparison-categories:not(.comparison-categories-single) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 530px) {
+  .dash .comparison-topic-detailed .comparison-chart .comparison-category + .comparison-category {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+  .dash .comparison-topic-detailed .comparison-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    margin: 0;
+    padding-block: 5px;
+  }
+  .dash .comparison-topic-detailed .comparison-bar-study { overflow-wrap: anywhere; }
+  .dash .comparison-topic-detailed .comparison-bar-track { grid-column: 1 / -1; grid-row: 2; }
+  .dash .comparison-topic-detailed .comparison-bar > strong { grid-column: 2; grid-row: 1; }
+}
