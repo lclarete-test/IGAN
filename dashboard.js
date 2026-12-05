@@ -537,7 +537,7 @@
     frame.append(sourcePanel);
   }
 
-  function mountEpidemiology(root) {
+  function mountEpidemiology(root, title) {
     let selected = 'Northeast';
     const frame = document.createElement('div');
     frame.className = 'dash';
@@ -545,7 +545,7 @@
     const arkana = data.cohorts.find(cohort=>cohort.id==='arkana');
     const draw = (cohortIndex, focus) => {
       const c = data.cohorts[cohortIndex];
-      frame.innerHTML = `<h1>IgAN epidemiology</h1>
+      frame.innerHTML = `<h1>${title}</h1>
         <article class="panel"><h2>Estimated U.S. prevalence</h2>
         ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
         <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>
@@ -676,7 +676,7 @@
 
   window.mountIganDashboard = (id, root) => {
     if (['healthcare','analytics','costs-detail'].includes(id)) mountCosts(root);
-    if (['epidemiology','epi-profile','patients/profile'].includes(id)) mountEpidemiology(root);
+    if (['epidemiology','epi-profile','patients/profile'].includes(id)) mountEpidemiology(root, id === 'patients/profile' ? 'IgAN epidemiology' : 'U.S. Patients');
     if (id==='epidemiology/geography') mountGeography(root);
   };
 })();
