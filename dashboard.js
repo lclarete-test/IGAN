@@ -142,13 +142,24 @@
         key:name, states, count:c.regions[i], color:palette[Math.min(4,Math.floor(10*c.regions[i]/c.n))],
         button:name+' · '+pct(100*c.regions[i]/c.n), label:name+' · '+fmt(c.regions[i])+' patients'
       })) : [];
-      frame.innerHTML = `<h1>IgAN epidemiology</h1><div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)}</div>
-        <p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,'Cohort source')}.</p>
-        ${opts.length ? mapMarkup('Where patients live','Census region share of the selected cohort. State outlines show regional boundaries. These samples do not provide state counts or population prevalence.') : '<article class="panel"><h2>Where patients live</h2><p>Regional residence counts are unavailable for this cohort. Use the cohort selector to see the residence map.</p></article>'}
+      frame.innerHTML = `<h1>IgAN epidemiology</h1>
+        <article class="panel"><h2>Estimated U.S. prevalence</h2>
+        ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
+        <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>
+        <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)}</div>
+        <p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,'Cohort source')}${c.n===9984 ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>
+        ${opts.length ? mapMarkup('Where patients were recorded','Census region share of the selected cohort. State outlines show regional boundaries. These samples do not provide state counts or population prevalence.') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort. Use the cohort selector to see the map.</p></article>'}
         <div class="grid g2">${profileChart('Age bands',c.age,c.n)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
-        <div class="grid g2">${profileChart('Race and ethnicity, as recorded',c.race,c.n)}<article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article></div>
+        <div class="grid g2">${profileChart(c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded',c.race,c.n)}
+        ${c.ethnicity ? profileChart('Hispanic ethnicity, as recorded',c.ethnicity,c.n) : ''}
+        ${c.insurance ? profileChart('Insurance at baseline',c.insurance,c.n) : ''}
+        <article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article></div>
         <article class="panel"><h2>Clinical profile at biopsy</h2><figure aria-label="Findings in a separate US adult biopsy cohort">${metrics([['Hematuria',93.3,'(2,761 / 2,958)'],['Hypertension',88.3,'(2,852 / 3,230)'],['CKD stage 3+',74.6,'(of 3,828)']],100,pct)}
-        <figcaption>Separate U.S. adult biopsy cohort, 2016–2020, n=4,375. Each bar uses patients with the corresponding measurement. ${source('biopsy','Bobart et al., Table 1')}.</figcaption></figure></article>`;
+        <figcaption>Separate U.S. adult biopsy cohort, 2016–2020, n=4,375. Each bar uses patients with the corresponding measurement. ${source('biopsy','Bobart et al., Table 1')}.</figcaption></figure></article>
+        <article class="panel"><h2>Where to obtain more detailed data</h2>
+        <p><strong>All-payer claims:</strong> Request a de-identified extract or aggregate state counts from a commercial data provider, such as Komodo. The published national estimate gives aggregate results and its underlying claims require separate access. ${source('komodo','Komodo research data inquiries')}.</p>
+        <p><strong>Medicare and Medicaid:</strong> Eligible research projects can request claims through CMS and ResDAC, subject to application, fees and a data use agreement. ${source('cmsResearch','CMS research data access')}.</p>
+        <p><strong>Biopsy-linked cohort:</strong> NIDDK accepts requests for the CureGN IgA research dataset. ${source('curegn','CureGN data and documentation')}.</p></article>`;
       frame.querySelector('select').onchange = event => draw(Number(event.target.value),'profile-cohort');
       if (opts.length) {
         const marks = Object.fromEntries(opts.flatMap(row=>row.states.split(' ').map(id=>[id,row])));
@@ -161,7 +172,7 @@
           frame.querySelectorAll('[data-place]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.place===name));
           frame.querySelectorAll('path[data-key]').forEach(path=>path.classList.toggle('is-selected',path.dataset.key===name));
         };
-        renderMap(frame,marks,opts,selected,selectRegion,'United States map of patient residence by Census region');
+        renderMap(frame,marks,opts,selected,selectRegion,'United States map of patients by recorded Census region');
         selectRegion(selected);
       }
       if (focus) frame.querySelector('#'+focus).focus();
