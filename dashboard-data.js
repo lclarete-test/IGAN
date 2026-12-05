@@ -18,10 +18,16 @@ window.iganDashboardData = {
     cureCkd: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11978333/',
     komodoNorstella: 'https://link.springer.com/content/pdf/10.1007/s44531-026-00004-4.pdf#page=5',
     usrdsHistorical: 'https://doi.org/10.1093/ndt/gfv386',
+    cedarsSinai: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12664044/',
+    kaiserSouthernCalifornia: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13252823/',
+    kaiserNorthernCalifornia: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13099337/',
+    uncBiopsy: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5383393/',
+    usrdsIncident: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4491300/',
+    usrdsTransplant: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5280017/',
+    komodoBiopsy: 'https://www.ispor.org/conferences-education/conferences/past-conferences/ispor-2026/program/program/presentation/ispor-2026/poster-session-2-4/real-world-rw-disease-progression-and-healthcare-resource-utilization-hcru-among-patients-with-iga-nephropathy-igan-in-the-united-states-us',
     sdud: 'https://data.medicaid.gov/dataset/158a1baa-5506-400a-8ec3-97756f0b0536',
     partD: 'https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug',
     partB: 'https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-geography-and-service',
-    schooling: 'https://academic.oup.com/ndt/article/37/4/749/6426120',
     kdigo: 'https://kdigo.org/guidelines/iga-nephropathy/'
   },
   medicareServices: [
@@ -61,7 +67,6 @@ window.iganDashboardData = {
     ]]
   ],
   optumCostGeography: [['Northeast',208],['Midwest',326],['South',124],['West',121],['Other or unknown',34]],
-  schooling: [['Compulsory school (≤9 years)',844],['Upper secondary school',1716],['University level',1228],['Unknown',94]],
   // 2024 CMS national file. Representative billing settings, not combined across settings.
   partB: [
     ['99214','Established-patient office or outpatient visit','Nonfacility',95439230.1,119.71,83.75],
@@ -208,6 +213,87 @@ window.iganDashboardData = {
       ageStats:[['Median age at diagnosis','37 years'],['Interquartile range','29–48 years']], ethnicity:[['Hispanic ethnicity',21]],
       sex:[['Female',92],['Male',73]], race:[['White',122],['Asian',14],['Black',11],['American Indian / Alaska Native',2],['Multiple races',6],['Unknown',10]],
       regions:[25,30,75,33], other:['Unknown region',2], note:'Volunteer cohort with confirmed IgAN in medical records and a nephrology visit. Median age at diagnosis was 37 (IQR 29–48). Age bands were unavailable. Hispanic ethnicity was reported separately (21).'},
+    {
+      id:'cedars-sinai', name:'Cedars-Sinai · 5,719', n:5719,
+      period:'1993–2022 · Southwestern U.S. kidney biopsy referrals', source:'cedarsSinai', citation:'Takahashi et al., Tables 2–3 and Figure 2',
+      note:'Native kidney biopsies referred to Cedars-Sinai. Figure 2 plots age distributions; Table 3 reports the mean and standard deviation for IgAN. The referral registry was concentrated in Southern California.',
+      studyArea:{states:'CA',label:'Referral center · California'},
+      ageStats:[['Mean age at biopsy','43.0 years'],['Standard deviation','17.1 years']],
+      sex:[['Male',3321],['Female',2398]],
+      race:[['White',2749],['Black',238],['Latino',1087],['Asian',1258],['Other',387]]
+    },
+    {
+      id:'kaiser-southern-california', name:'Kaiser Southern California · 612', n:612,
+      period:'2000–2021 · adults with biopsy-confirmed primary IgAN', source:'kaiserSouthernCalifornia', citation:'Cannizzaro et al., Table 1',
+      note:'Adults with primary IgAN and CKD stages G1–G4 at biopsy in Kaiser Permanente Southern California.',
+      studyArea:{states:'CA',label:'Health system · Southern California'},
+      age:[['18–29',90],['30–44',229],['45–64',221],['65+',72]],
+      sex:[['Female',292],['Male',320]],
+      race:[['Asian/Pacific Islander',189],['Black',20],['Hispanic',243],['White',145],['Other or unknown',15]],
+      clinicalSummary:[['Median eGFR at baseline','53.6 mL/min/1.73 m² (IQR 36.5–79.1)']],
+      charts:[
+        {title:'Clinical profile at baseline',rows:[['Hypertension',391],['Diabetes',81],['Hematuria',306]]},
+        {title:'Baseline UPCR',rows:[['Below 0.5 g/g',79],['0.5 to less than 1 g/g',75],['1–2 g/g',173],['Above 2 g/g',252],['Unknown',33]]},
+        {title:'CKD stage at biopsy',rows:[['Stage 1',110],['Stage 2',152],['Stage 3',258],['Stage 4',92]]}
+      ]
+    },
+    {
+      id:'kaiser-northern-california', name:'Kaiser Northern California · 1,651', n:1651,
+      period:'2010–2020 · adults with biopsy-confirmed IgAN', source:'kaiserNorthernCalifornia', citation:'Go et al., Table 1, full IgAN cohort',
+      note:'Adult Kaiser Permanente Northern California members. Table 1 also reports a smaller matched IgAN subgroup of 1,267; the profile uses the full cohort.',
+      studyArea:{states:'CA',label:'Health system · Northern California'},
+      ageStats:[['Median age','40.8 years'],['Interquartile range','31.6–52.6 years']],
+      sex:[['Female',790],['Male',861]],
+      race:[['American Indian or Alaska Native',5],['Asian American or Pacific Islander',677],['Black or African American',55],['Multiple races',94],['White',533],['Unknown',287]],
+      ethnicity:[['Hispanic ethnicity',302]],
+      charts:[{title:'Clinical profile at baseline',rows:[['Hypertension',702],['Diabetes',158]]}]
+    },
+    {
+      id:'unc-biopsy', name:'UNC Nephropathology · 2,191', n:2191,
+      period:'1986–2015 · Southeastern U.S. kidney biopsy referrals', source:'uncBiopsy', citation:'O’Shaughnessy et al., Table 3',
+      note:'UNC referrals came predominantly from North Carolina and neighboring states. The race and ethnicity denominator is 1,846 records with reported values.',
+      studyArea:{states:'NC VA WV TN SC GA',label:'Referral area · Southeast'},
+      ageStats:[['Mean age at biopsy','40.7 years'],['Standard deviation','17.4 years']],
+      sex:[['Male',1383],['Female',808]],
+      race:[['White',1504],['Black',157],['Latino',76],['Asian',72],['Other',37]], raceN:1846
+    },
+    {
+      id:'usrds-incident', name:'USRDS kidney failure onset · 13,012', n:13012,
+      period:'1996–2011 · U.S. kidney failure treatment initiation', source:'usrdsIncident', citation:'O’Shaughnessy et al., Table 1',
+      note:'Incident treated kidney failure attributed to IgAN. This study overlaps with the historical USRDS analysis of 12,178 patients. Profile percentages are reported directly in Table 1.',
+      demographicsAsRates:true,
+      ageStats:[['Median age at treatment initiation','44 years'],['Interquartile range','33–57 years']],
+      sex:[['Male',67.6],['Female',32.4]],
+      race:[['White',75.1],['Black',6.6],['Asian',15.4],['Other',2.9]],
+      ethnicity:[['Hispanic ethnicity',12.4]],
+      regionRates:[19.6,23.0,30.3,26.6], other:['Missing region',0.5],
+      singlePayer:['Medicaid',13.4],
+      clinicalRates:[['Hypertension',79.1],['Diabetes',9.3]]
+    },
+    {
+      id:'usrds-transplant', name:'USRDS first transplant · 7,379', n:7379,
+      period:'1996–2011 · U.S. adult first kidney transplant recipients', source:'usrdsTransplant', citation:'O’Shaughnessy et al., Table 1',
+      note:'Adult first kidney transplant recipients with kidney failure attributed to IgAN. Age, education, payer and geographic region describe patients at transplantation.',
+      age:[['Under 40',3457],['40–59',3223],['60–69',578],['70+',121]],
+      sex:[['Male',5003],['Female',2376]],
+      race:[['White',5580],['Black',392],['Asian',1219],['Other',188]],
+      ethnicity:[['Hispanic ethnicity',810],['Unknown',123]],
+      regions:[1398,1838,2177,1966],
+      education:[['Completed college',3573],['Did not complete college',2599],['Unknown',1207]],
+      insurance:[['Private',4476],['Medicare',2496],['Medicaid',243],['Veterans Affairs',44],['Other payer',98]],
+      insuranceTitle:'Insurance at first transplant',
+      charts:[{title:'Clinical profile at baseline',rows:[['Hypertension',5729],['Diabetes',273]],caption:'Comorbidities at first transplant.'}]
+    },
+    {
+      id:'komodo-biopsy', name:'Komodo biopsy claims · 5,850', n:5850,
+      period:'2020–2024 · U.S. claims and laboratory results', source:'komodoBiopsy', citation:'Paul et al., ISPOR 2026 abstract',
+      note:'Adults with at least one IgAN diagnosis and a kidney biopsy procedure recorded in claims. The public abstract reports rounded percentages.',
+      demographicsAsRates:true,
+      ageStats:[['Mean age at index','47 years'],['Standard deviation','16 years']],
+      sex:[['Male',57],['Female',43]],
+      singlePayer:['Commercial',68],
+      clinicalRates:[['Hypertension',73]]
+    },
     {id:'usrds-kidney-failure', name:'USRDS treated kidney failure · 10,101', period:'2008–2018 · IgAN-attributed', n:10101, source:'usrds', citation:'Bensink et al., Table 1',
       ageStats:[['Median age at registration','47 years']],
       sex:[['Male',6650],['Female, by difference',3451]],

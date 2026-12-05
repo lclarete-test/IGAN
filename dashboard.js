@@ -169,22 +169,31 @@
   }
 
   function cohortProfile(c, isArkana) {
-    const heading = `<p><strong>${fmt(c.n)} patients</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,c.citation ?? 'Cohort source')}${c.id==='optum' ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>`;
+    const heading = `<p><strong>n=${fmt(c.n)}</strong> · ${c.period}</p><p class="muted">${c.note} ${source(c.source,c.citation ?? 'Cohort source')}${c.id==='optum' ? ' · <a href="./data/optum-igan-profile.csv" download>Download Optum profile (CSV)</a>' : ''}.</p>`;
     if (c.id==='medicare') return heading + medicareProfile(c);
 
     const ageCaption = isArkana ? 'Share of all '+fmt(c.n)+' patients. '+source('arkanaSupplement','Supplementary Table S3')+'.' : c.ageCaption;
     const raceCaption = c.raceN ? 'Share of '+fmt(c.raceN)+' patients with a race or ethnicity recorded. '+fmt(c.n-c.raceN)+' patients had no value.' : isArkana ? 'Share of all '+fmt(c.n)+' patients. The unknown category includes 1,377 patients.' : undefined;
     const raceTitle = c.raceTitle ?? (c.ethnicity ? 'Race, as recorded' : 'Race and ethnicity, as recorded');
-    const schooling = c.neighborhood
-      ? publishedRatesChart('Neighborhood socioeconomic indicators',c.neighborhood,'Mean neighborhood shares around treatment initiation. Average neighborhood median household income was '+usd(c.neighborhoodIncome)+'. These measures describe the neighborhoods where patients lived.')
-      : `<article class="panel"><h2>Educational attainment</h2><p class="muted"><strong>Sweden only</strong> · 3,882 biopsy-verified IgAN patients, 1974–2015. U.S. individual schooling data were unavailable for the cohorts shown.</p><figure aria-label="Educational attainment in the Swedish biopsy cohort">${metrics(data.schooling.map(([label,n])=>[label,100*n/3882,'('+fmt(n)+')']),100,pct)}<figcaption>${source('schooling','Swedish register study, Table 1')}.</figcaption></figure></article>`;
+    const schooling = c.education
+      ? profileChart('Education at first transplant',c.education,c.n)
+      : c.neighborhood
+        ? publishedRatesChart('Neighborhood socioeconomic indicators',c.neighborhood,'Mean neighborhood shares around treatment initiation. Average neighborhood median household income was '+usd(c.neighborhoodIncome)+'. These measures describe the neighborhoods where patients lived.')
+        : '';
+    const demographicsChart = (title, rows, n=c.n, caption) => {
+      if (!rows) return '';
+      return c.demographicsAsRates
+        ? publishedRatesChart(title,rows,'Share of the full cohort (published percentages).')
+        : profileChart(title,rows,n,caption);
+    };
 
     return heading + `
-      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions ? mapMarkup('Where '+(c.geoUnit ?? 'patients')+' were recorded','Share of '+(c.geoUnit ?? 'patients')+' in each Census region. All states in a region share one color. State counts and population prevalence are unavailable in these samples.') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort.</p><a href="#epidemiology/geography">Compare cohorts with regional data</a></article>'}
-      <div class="grid g2">${c.ageStats ? `<article class="panel"><h2>Age at treatment initiation</h2>${summary(c.ageStats)}<p class="muted">The study did not publish age-band counts.</p></article>` : profileChart('Age bands',c.age,c.n,ageCaption)}${profileChart('Sex, as recorded',c.sex,c.n)}</div>
-      <div class="grid g2">${profileChart(raceTitle,c.race,c.raceN ?? c.n,raceCaption)}
-      ${c.ethnicity ? profileChart('Hispanic ethnicity, as recorded',c.ethnicity,c.n) : ''}
+      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions || c.regionRates ? mapMarkup('Where '+(c.geoUnit ?? 'patients')+' were recorded','Share of '+(c.geoUnit ?? 'patients')+' in each Census region. All states in a region share one color. State counts and population prevalence are unavailable in these samples.') : c.studyArea ? mapMarkup(c.studyArea.label,'Study location') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort.</p><a href="#epidemiology/geography">Compare cohorts with regional data</a></article>'}
+      <div class="grid g2">${c.age ? profileChart('Age bands',c.age,c.n,ageCaption) : c.ageStats ? `<article class="panel"><h2>Age summary</h2>${summary(c.ageStats)}</article>` : ''}${demographicsChart('Sex, as recorded',c.sex)}</div>
+      <div class="grid g2">${demographicsChart(raceTitle,c.race,c.raceN ?? c.n,raceCaption)}
+      ${demographicsChart('Hispanic ethnicity, as recorded',c.ethnicity)}
       ${c.insurance ? profileChart(c.insuranceTitle ?? 'Insurance at baseline',c.insurance,c.n,c.insuranceCaption) : ''}
+      ${c.singlePayer ? publishedRatesChart('Published insurance share',[c.singlePayer],'Share of the full cohort.') : ''}
       ${c.charts ? c.charts.map(chart=>chart.rates
         ? publishedRatesChart(chart.title,chart.rates,chart.caption)
         : profileChart(chart.title,chart.rows,c.n,chart.caption)).join('') : ''}
@@ -231,11 +240,11 @@
   function regionOptions(cohort) {
     const unit = cohort.geoUnit ?? 'patients';
     return data.regions.map(([name,states],i) => {
-      const count = cohort.regions[i];
-      const share = 100*count/cohort.n;
+      const count = cohort.regions?.[i];
+      const share = cohort.regionRates?.[i] ?? 100*count/cohort.n;
       return {
         key:name, states, count, share, color:palette[Math.min(4,Math.floor(share/10))],
-        button:name+' · '+pct(share), label:name+' · '+pct(share)+' · '+fmt(count)+' '+unit
+        button:name+' · '+pct(share), label:name+' · '+pct(share)+(count === undefined ? '' : ' · '+fmt(count)+' '+unit)
       };
     });
   }
@@ -247,7 +256,7 @@
       const region = opts.find(row=>row.key===key);
       frame.querySelector('[data-map]').dataset.region = key;
       frame.querySelector('[data-map-detail]').innerHTML =
-        `<h3>${region.key}</h3><div class="map-stat">${pct(region.share)}</div><p>${fmt(region.count)} ${unit} of ${fmt(cohort.n)}</p>${cohort.other ? `<p class="muted">${cohort.other[0]} · ${fmt(cohort.other[1])}</p>` : ''}`;
+        `<h3>${region.key}</h3><div class="map-stat">${pct(region.share)}</div><p>${region.count === undefined ? 'Published share · n='+fmt(cohort.n) : fmt(region.count)+' '+unit+' of '+fmt(cohort.n)}</p>${cohort.other ? `<p class="muted">${cohort.other[0]} · ${cohort.regionRates ? pct(cohort.other[1]) : fmt(cohort.other[1])}</p>` : ''}`;
       frame.querySelectorAll('[data-place]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.place===key));
       frame.querySelectorAll('path[data-key]').forEach(path=>path.classList.toggle('is-selected',path.dataset.key===key));
     };
@@ -261,11 +270,20 @@
     return showRegion;
   }
 
+  function mountStudyAreaMap(frame, cohort) {
+    const {states,label} = cohort.studyArea;
+    const marks = Object.fromEntries(states.split(' ').map(state => [state, {key:state, label:state+' · '+label, color:'#4e7d72'}]));
+    renderMap(frame,marks,[],null,()=>{},shortStudyName(cohort.name)+' · '+label);
+  }
+
   const cohortLabels={
     optum:'Optum Market Clarity', arkana:'Arkana', 'pathologist-survey':'Pathologist survey',
     'optum-linked-claims':'Optum claims', 'sentinel-original':'FDA Sentinel',
-    'sentinel-expanded':'Sentinel expanded', 'cure-ckd':'CURE-CKD',
+    'sentinel-expanded':'FDA Sentinel Expanded', 'cure-ckd':'CURE-CKD',
     'komodo-norstella':'Komodo + Norstella', 'usrds-historical':'USRDS historical',
+    'cedars-sinai':'Cedars-Sinai', 'unc-biopsy':'UNC Nephropathology',
+    'kaiser-southern-california':'Kaiser Southern California', 'kaiser-northern-california':'Kaiser Northern California',
+    'usrds-incident':'USRDS kidney failure onset', 'usrds-transplant':'USRDS first transplant', 'komodo-biopsy':'Komodo biopsy claims',
     picnichealth:'PicnicHealth', 'usrds-kidney-failure':'USRDS kidney failure',
     medicare:'Medicare subgroup', medicaid:'Medicaid cohorts'
   };
@@ -280,7 +298,8 @@
   }
 
   function mountGeography(root) {
-    const cohorts = data.cohorts.filter(c=>c.regions);
+    const cohorts = data.cohorts.filter(c=>c.regions || c.regionRates);
+    const studyAreas = data.cohorts.filter(c=>c.studyArea);
     const frame = document.createElement('div');
     frame.className = 'dash';
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
@@ -288,13 +307,17 @@
       <div class="legend map-scale" aria-label="Regional share scale"><span>Regional share</span>${['0–9%','10–19%','20–29%','30–39%','40%+'].map((label,i)=>`<span><i style="background:${palette[i]}"></i>${label}</span>`).join('')}</div>
       <div class="region-comparison">${cohorts.map(c=>mapMarkup(shortStudyName(c.name),
         `Sample · n=${fmt(c.n)}`,
-        '')).join('')}</div>`;
+        '')).join('')}</div>
+      <h3>Study locations</h3>
+      <div class="region-comparison" data-study-areas>${studyAreas.map(c=>mapMarkup(shortStudyName(c.name),
+        `Sample · n=${fmt(c.n)} · ${escape(c.studyArea.label)}`)).join('')}</div>`;
     root.prepend(frame);
-    const panels = [...frame.querySelectorAll('.region-comparison > .panel')];
+    const panels = [...frame.querySelectorAll('.region-comparison:not([data-study-areas]) > .panel')];
     const selectRegion = key => maps.forEach(show => show(key));
     const maps = panels.map((panel, index) =>
       mountRegionalMap(panel, cohorts[index], regionOptions(cohorts[index]), null, selectRegion, false)
     );
+    frame.querySelectorAll('[data-study-areas] > .panel').forEach((panel,index) => mountStudyAreaMap(panel,studyAreas[index]));
     mountCohortComparison(frame);
     const requestedTopic = new URLSearchParams(location.search).get('compare');
     const target = [...frame.querySelectorAll('[data-comparison-topic]')]
@@ -387,7 +410,7 @@
       if(!n)return [];
       const years=[...new Set((c.period.match(/\b(?:19|20)\d{2}\b/g)??[]))];
       const period=years.length>1?years[0]+'–'+years[years.length-1]:(years[0]??'');
-      return [{name:shortStudyName(c.name),n,period,male:100*male/n,female:100*female/n}];
+      return [{name:shortStudyName(c.name),n:c.demographicsAsRates ? c.n : n,period,male:100*male/n,female:100*female/n}];
     });
     const axis=`<div class="sex-study-axis"><span></span><div><span>0</span><span>50</span><span>100%</span></div></div>`;
     return `<article class="panel comparison-chart comparison-chart-wide sex-study-panel"><h3>Sex distribution</h3><figure aria-label="Sex distribution by study"><div class="sex-study-chart">${axis}${rows.map(row=>`<div class="sex-study-row" aria-label="${escape(row.name)} · n=${fmt(row.n)} · ${escape(row.period)} · Male ${row.male.toFixed(1)}% · Female ${row.female.toFixed(1)}%"><div class="sex-study-meta"><strong>${escape(row.name)}</strong><small>n=${fmt(row.n)} · ${escape(row.period)}</small></div><div class="sex-study-bar" role="img" aria-label="Male ${row.male.toFixed(1)}%, Female ${row.female.toFixed(1)}%"><span class="sex-study-male" style="width:${row.male.toFixed(3)}%">Male ${row.male.toFixed(1)}%</span><span class="sex-study-female" style="width:${row.female.toFixed(3)}%">Female ${row.female.toFixed(1)}%</span></div></div>`).join('')}</div></figure></article>`;
@@ -433,11 +456,13 @@
         if (category) counts[category]+=count;
         else excluded+=count;
       }
-      excluded+=Math.max(0,c.n-reported);
+      const denominator=c.demographicsAsRates ? 100 : c.n;
+      const partialEthnicity=field==='ethnicity' && counts['Not Hispanic']===0 && reported<denominator;
+      if (!partialEthnicity) excluded+=Math.max(0,denominator-reported);
       const known=Object.values(counts).reduce((sum,count)=>sum+count,0);
       const years=[...new Set((c.period?.match(/\b(?:19|20)\d{2}\b/g)??[]))];
       const period=years.length>1?years[0]+'–'+years[years.length-1]:(years[0]??'');
-      return {name:shortStudyName(c.name),n:c.n,period,counts,known,excluded};
+      return {name:shortStudyName(c.name),n:c.n,period,counts,known,excluded,denominator,partialEthnicity};
     });
     const legend=categories.map(([label,color])=>'<span><i style="background:'+color+'"></i>'+escape(label)+'</span>').join('');
     const content=rows.map(row=>{
@@ -445,17 +470,19 @@
       const segments=categories.map(([label,color])=>{
         const count=row.counts[label];
         if (!count || !row.known) return '';
-        const share=100*count/row.known;
+        const share=100*count/(row.partialEthnicity ? row.denominator : row.known);
         const start=cursor; cursor+=share;
-        return '<span class="ethnicity-segment" style="left:'+start.toFixed(4)+'%;width:'+share.toFixed(4)+'%;background:'+color+'" title="'+escape(label)+' · '+share.toFixed(1)+'% of identified records">'+(share>=7.2?'<b>'+share.toFixed(0)+'%</b>':'')+'</span>';
+        return '<span class="ethnicity-segment" style="left:'+start.toFixed(4)+'%;width:'+share.toFixed(4)+'%;background:'+color+'" title="'+escape(label)+' · '+share.toFixed(1)+(row.partialEthnicity?'% of the full sample':'% of identified records')+'">'+(share>=7.2?'<b>'+share.toFixed(0)+'%</b>':'')+'</span>';
       }).join('');
-      const outside=100*row.excluded/row.n;
+      const outside=100*row.excluded/row.denominator;
+      const trackLabel=row.partialEthnicity ? '; Hispanic share of the full sample' : '; known category mix totals 100 percent';
+      const outsideLabel=row.partialEthnicity ? '—' : outside.toFixed(1)+'%';
       const label=row.name+' · n='+fmt(row.n)+(row.period?' · '+row.period:'');
-      return '<div class="ethnicity-row"><div class="ethnicity-meta"><strong>'+escape(row.name)+'</strong><small>n='+fmt(row.n)+(row.period?' · '+escape(row.period):'')+'</small></div><div class="ethnicity-track" role="img" aria-label="'+escape(label)+'; known category mix totals 100 percent">'+segments+'</div><strong class="ethnicity-excluded" title="Other, missing, unknown, or unreported share of the full sample">'+outside.toFixed(1)+'%</strong></div>';
+      return '<div class="ethnicity-row"><div class="ethnicity-meta"><strong>'+escape(row.name)+'</strong><small>n='+fmt(row.n)+(row.period?' · '+escape(row.period):'')+'</small></div><div class="ethnicity-track" role="img" aria-label="'+escape(label+trackLabel)+'">'+segments+'</div><strong class="ethnicity-excluded" title="'+(row.partialEthnicity ? 'Complete ethnicity distribution unavailable' : 'Other, missing, unknown, or unreported share of the full sample')+'">'+outsideLabel+'</strong></div>';
     }).join('');
     const note=field==='race'
       ? 'Each bar shows the mix of identified race / ethnicity categories, re-scaled to 100%. Other, missing, unknown, and unreported values are combined at right as a share of the full sample. *The pathologist survey allowed multiple selections.'
-      : 'Each bar shows the mix of reported ethnicity values, re-scaled to 100%. Unknown and unreported values are combined at right as a share of the full study sample. Ethnicity was not reported separately in every cohort.';
+      : 'Complete distributions use known values. When only the Hispanic share is available, the filled bar shows that share of the full sample.';
     return '<article class="panel ethnicity-panel"><h3>'+escape(title)+'</h3><figure aria-label="'+escape(title)+'"><div class="ethnicity-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Other / miss. / unk.</strong></div><div class="ethnicity-rows">'+content+'</div><div class="ethnicity-legend">'+legend+'</div><figcaption>'+note+'</figcaption></figure></article>';
   }
 
@@ -503,14 +530,14 @@
     const summary=summaryRows.length?'<div class="age-summary"><h3>Studies reporting mean or median only</h3><div class="age-summary-axis"><span>Study · statistic</span><div><span>0</span><span>50</span><span>100 years</span></div><span></span></div>'+summaryRows.map(row=>{
       const width=Math.max(0,Math.min(100,row.numeric));
       return '<div class="age-summary-row"><div class="age-meta"><strong>'+escape(row.study)+'</strong><small>n='+fmt(row.n)+(row.period?' · '+escape(row.period):'')+' · '+escape(row.label)+(row.detail?' · '+escape(row.detail):'')+'</small></div><div class="age-summary-track" role="img" aria-label="'+escape(row.study)+' · '+escape(row.label)+' '+row.numeric+' years"><i style="left:'+width+'%"></i></div><strong>'+row.numeric.toFixed(1)+' years</strong></div>';
-    }).join('')+'<p class="muted">These studies did not publish age-band counts, so the reported summary is shown without inferring a distribution.</p></div>':'';
+    }).join('')+'<p class="muted">Age summaries are shown where exact band counts are unavailable.</p></div>':'';
     return '<section class="age-comparison-section"><div class="age-distribution"><h3>Age distribution by study</h3><figure aria-label="Age distribution by study"><div class="age-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Unknown / unreported</strong></div>'+rows+'<div class="age-color-key"><span>Younger</span><i></i><span>Older</span></div><figcaption>Each bar shows the published age bands in their original boundaries, ordered youngest to oldest and re-scaled to 100% among patients with age reported. Unknown or unreported age is outside the bar as a share of the full cohort.</figcaption></figure></div>'+summary+'</section>';
   }
 
 
   function insuranceDistributionChart(cohorts) {
     const categories = [
-      ['Commercial', '#315f91'],
+      ['Commercial / private', '#315f91'],
       ['Medicare', '#11756d'],
       ['Medicaid', '#ab4e1f'],
       ['Other payer', '#6a5a91'],
@@ -518,6 +545,8 @@
     ];
     const rows = cohorts.filter(cohort => cohort.insurance?.length).map(cohort => {
       const counts = new Map(cohort.insurance);
+      counts.set('Commercial / private',(counts.get('Commercial') ?? 0)+(counts.get('Private') ?? 0));
+      counts.set('Other payer',(counts.get('Other payer') ?? 0)+(counts.get('Veterans Affairs') ?? 0));
       const known = categories.reduce((total, [label]) => total + (counts.get(label) ?? 0), 0);
       const unknown = cohort.n - known;
       const name = shortStudyName(cohort.name);
@@ -548,7 +577,7 @@
         <div class="ethnicity-axis"><span>Study · sample · period</span><div><span>0%</span><span>50%</span><span>100%</span></div><strong>Unknown / unreported</strong></div>
         ${rows}
         <div class="ethnicity-legend">${legend}</div>
-        <figcaption>Bars show the share of patients with known insurance status. The last column uses the full cohort. Insurance was measured at baseline in Optum, as primary coverage in CURE-CKD, and at the index date in Komodo + Norstella.</figcaption>
+        <figcaption>Bars use known insurance values. The last column uses the full cohort. The USRDS row measures insurance at first transplant.</figcaption>
       </figure>
     </article>`;
   }
@@ -574,9 +603,11 @@
       const name = shortStudyName(cohort.name);
       const biopsy = cohort.clinical?.proteinuria;
       const baseline = cohort.charts?.find(chart => chart.title === 'Baseline time-averaged proteinuria' && chart.rows?.length);
+      const upcr = cohort.charts?.find(chart => chart.title === 'Baseline UPCR' && chart.rows?.length);
       const distributions = [
         ...(biopsy ? [{measurement:'At biopsy', bands:biopsy.bands, n:biopsy.n}] : []),
-        ...(baseline ? [{measurement:'Time-averaged at baseline', bands:baseline.rows, n:cohort.n}] : [])
+        ...(baseline ? [{measurement:'Time-averaged at baseline · g/day', bands:baseline.rows, n:cohort.n}] : []),
+        ...(upcr ? [{measurement:'Baseline urine protein-to-creatinine ratio · g/g', bands:upcr.rows, n:cohort.n}] : [])
       ];
       return distributions.map(({measurement, bands, n}) => `<section class="proteinuria-study">
         <h4>${escape(name)}</h4><p class="muted">${measurement} · n=${fmt(n)}</p>
@@ -587,7 +618,7 @@
     return `<article class="panel comparison-chart comparison-chart-wide">
       <h3>Proteinuria distribution by study</h3>
       <div class="proteinuria-studies">${panels.join('')}</div>
-      <p class="muted">Each panel uses the study’s published ranges in g/day, ordered from lowest to highest. The studies used different cutoffs and measurement periods.</p>
+      <p class="muted">Ranges follow each study’s units, cutoffs and measurement periods.</p>
     </article>`;
   }
 
@@ -654,6 +685,14 @@
       }
       if(key==='coverage'){
         graphs.push(insuranceDistributionChart(data.cohorts));
+        const singlePayerRows = data.cohorts.filter(c => c.singlePayer).map(c => ({
+          study:c.name, studyIndex:getStudyIndex(c), category:c.singlePayer[0], value:c.singlePayer[1], detail:'n='+fmt(c.n)
+        }));
+        graphs.push(plot('Insurance shares reported individually',singlePayerRows,'Percent of each study cohort.'));
+        const transplant = data.cohorts.find(c => c.education);
+        if (transplant) graphs.push(publishedRatesChart('Education at first transplant',
+          transplant.education.map(([label,count]) => [label,100*count/transplant.n,count]),
+          shortStudyName(transplant.name)+' · '+fmt(transplant.n)+' recipients · 1996–2011.'));
         graphs.push(neighborhoodComparison(data.cohorts));
       }
       if(key==='clinical'){
@@ -685,8 +724,12 @@
         }
         graphs.push(plot('eGFR values',egfr,'Mean and median values use different clinical contexts.',90,value=>Number(value).toFixed(1)+' mL/min/1.73 m²'));
         graphs.push(proteinuriaComparison(data.cohorts));
-        const stages=[];for(const c of data.cohorts) if(c.clinical?.ckd) stages.push(...percentageRows(c,c.clinical.ckd,c.clinical.egfr.n));
-        graphs.push(plot('CKD stage at biopsy',stages,'Arkana biopsy subset with available creatinine.'));
+        const stages=[];
+        for (const c of data.cohorts) {
+          if (c.clinical?.ckd) stages.push(...percentageRows(c,c.clinical.ckd,c.clinical.egfr.n));
+          for (const chart of c.charts ?? []) if (chart.title==='CKD stage at biopsy') stages.push(...percentageRows(c,chart.rows));
+        }
+        graphs.push(plot('CKD stage at biopsy',stages,'Stage categories and eligibility differ by study.'));
       }
       if(key==='treatment'){
         const meds=[];
@@ -720,19 +763,19 @@
       </section>`).join('');
     frame.append(panel);
     const sources=new Map();
-    const addSource=(name,period,n,sourceKey,citation)=>{
+    const addSource=(name,period,n,sourceKey,citation,note)=>{
       if(!sourceKey||!data.sources[sourceKey])return;
       const key=[sourceKey,citation].join('|');
       const description=[period,n ? 'n='+fmt(n) : ''].filter(Boolean).join(' · ');
-      if(!sources.has(key))sources.set(key,{name,description,sourceKey,citation});
+      if(!sources.has(key))sources.set(key,{name,description,sourceKey,citation,note});
     };
     for(const c of data.cohorts){
-      addSource(c.name,c.period,c.n,c.source,c.citation);
+      addSource(shortStudyName(c.name),c.period,c.n,c.source,c.citation,c.note);
       for(const study of c.coverageStudies??[])addSource(study.title,study.note,null,study.source,study.citation);
     }
     const sourcePanel=document.createElement('section');
     sourcePanel.className='comparison-sources';
-    sourcePanel.innerHTML=`<h2>Sources and study definitions</h2><ol>${[...sources.values()].map(item=>`<li><strong>${escape(item.name)}</strong>${item.description?' · '+escape(item.description):''} · ${source(item.sourceKey,item.citation)}</li>`).join('')}</ol><p class="muted">Arkana reports laboratory coverage by state, not patient residence; therefore its network map is not included as a patient-distribution map.</p>`;
+    sourcePanel.innerHTML=`<h2>Sources and study definitions</h2><ol>${[...sources.values()].map(item=>`<li><strong>${escape(item.name)}</strong>${item.description?' · '+escape(item.description):''} · ${source(item.sourceKey,item.citation)}${item.note ? ' <small>'+escape(item.note)+'</small>' : ''}</li>`).join('')}</ol><p class="muted">Arkana reports laboratory coverage by state, not patient residence; therefore its network map is not included as a patient-distribution map.</p>`;
     frame.append(sourcePanel);
   }
 
@@ -758,7 +801,8 @@
       const arkanaButton = frame.querySelector('[data-arkana]');
       if (arkanaButton) arkanaButton.onclick = () => draw(data.cohorts.indexOf(arkana),'profile-cohort');
       if (c.coverage) mountCoverageMap(frame,c.coverage);
-      if (c.regions) mountRegionalMap(frame,c,regionOptions(c),selected,key=>{selected=key;});
+      if (c.regions || c.regionRates) mountRegionalMap(frame,c,regionOptions(c),selected,key=>{selected=key;});
+      if (c.studyArea) mountStudyAreaMap(frame,c);
       if (focus) frame.querySelector('#'+focus).focus();
     };
     const cohortId = new URLSearchParams(location.search).get('cohort');
