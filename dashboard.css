@@ -178,3 +178,41 @@
   .dash .sex-study-axis > span { display:none; }
   .dash .sex-study-axis > div { padding-left:0; }
 }
+
+
+/* Compact, normalized ethnicity comparison across study cohorts. */
+.dash .ethnicity-panel { background:var(--paper); }
+.dash .ethnicity-panel > h3 { font:500 22px/1.2 var(--serif); margin:0 0 6px; }
+.dash .ethnicity-axis,
+.dash .ethnicity-row {
+  display:grid;
+  grid-template-columns:minmax(190px,.85fr) minmax(0,2.35fr) minmax(78px,.36fr);
+  gap:12px;
+  align-items:center;
+}
+.dash .ethnicity-axis { margin:8px 0 5px; color:var(--muted); font-size:10px; }
+.dash .ethnicity-axis > div { display:flex; justify-content:space-between; padding:0 2px; }
+.dash .ethnicity-axis strong { font-size:9px; line-height:1.15; text-align:right; }
+.dash .ethnicity-row { padding:7px 0; border-top:1px solid var(--line); }
+.dash .ethnicity-meta { min-width:0; }
+.dash .ethnicity-meta strong { display:block; color:var(--ink); font-size:12px; line-height:1.2; }
+.dash .ethnicity-meta small { display:block; margin-top:3px; color:var(--muted); font-size:10px; line-height:1.2; }
+.dash .ethnicity-track { position:relative; display:block; height:23px; overflow:hidden; border:1px solid var(--line); border-radius:3px; background:var(--soft); }
+.dash .ethnicity-segment { position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:center; border-right:1px solid var(--paper); color:#fff; font-size:10px; }
+.dash .ethnicity-segment b { font-weight:700; white-space:nowrap; }
+.dash .ethnicity-excluded { color:var(--muted); text-align:right; font-size:11px; font-variant-numeric:tabular-nums; }
+.dash .ethnicity-legend { display:flex; flex-wrap:wrap; gap:7px 17px; margin:13px 0 8px; }
+.dash .ethnicity-legend span { display:inline-flex; align-items:center; gap:6px; color:var(--ink); font-size:11px; line-height:1.3; }
+.dash .ethnicity-legend i { display:inline-block; width:12px; height:12px; flex:0 0 12px; border-radius:2px; }
+.dash .ethnicity-panel figcaption { margin-top:10px; }
+@media (max-width:700px) {
+  .dash .ethnicity-axis,
+  .dash .ethnicity-row { grid-template-columns:minmax(0,1fr) minmax(70px,.35fr); gap:7px 9px; }
+  .dash .ethnicity-axis > span { grid-column:1; }
+  .dash .ethnicity-axis > div { grid-column:1; grid-row:2; }
+  .dash .ethnicity-axis > strong { grid-column:2; grid-row:1; }
+  .dash .ethnicity-meta { grid-column:1; }
+  .dash .ethnicity-track { grid-column:1 / -1; grid-row:2; }
+  .dash .ethnicity-excluded { grid-column:2; grid-row:1; }
+  .dash .ethnicity-legend { gap:7px 12px; }
+}
