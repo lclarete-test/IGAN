@@ -103,17 +103,17 @@ window.iganDashboardData = {
         findings: [['Hypertension',2852,3230],['Hematuria',2761,2958]]
       }
     },
-    {id:'pathologist-survey', name:'Biopsy-confirmed patient charts · 378', period:'2021 pathologist survey', n:378, source:'ali',
+    {id:'pathologist-survey', name:'Biopsy-confirmed patient charts · 378', period:'2021 pathologist survey', n:378, source:'ali', citation:'DeCongelio et al., Table 2',
       age:[['Under 18',28],['18–24',47],['25–34',65],['35–44',81],['45–54',60],['55+',97]],
       sex:[['Male',238],['Female',136],['Other',4]],
       race:[['White',159],['Black',73],['Asian',59],['Hispanic / Latino',47],['American Indian',8],['Other',3],['Unknown',37]],
       regions:[124,78,105,71], note:'Convenience sample of biopsy-confirmed patient charts supplied by pathologists. Race and ethnicity allowed multiple selections.'},
-    {id:'optum-linked-claims', name:'Optum linked-claims cost cohort · 813', period:'2007–2020 identification · adult claims cohort', n:813, source:'optumArticle',
+    {id:'optum-linked-claims', name:'Optum linked-claims cost cohort · 813', period:'2007–2020 identification · adult claims cohort', n:813, source:'optumArticle', citation:'Lerma et al., Table 1',
       age:[['18–45',350],['46–65',393],['Over 65',70]],
       sex:[['Female',303],['Male',510]],
       race:[['White',609],['Asian',82],['Black',32],['Other or unknown',90]],
       regions:[208,326,124,121], other:['Other or unknown',34], note:'Parent cohort for the costs dashboard. Insurance at baseline included commercial coverage (554), Medicare (146) and Medicaid (92). Hispanic ethnicity was reported separately (57).'},
-    {id:'sentinel-original', name:'FDA Sentinel claims cohort · 7,568', period:'2016–2019 · claims algorithm, Definition B', n:7568, source:'sentinel',
+    {id:'sentinel-original', name:'FDA Sentinel claims cohort · 7,568', period:'2016–2019 · claims algorithm, Definition B', n:7568, source:'sentinel', citation:'FDA Sentinel, Table 1',
       age:[['0–19',222],['20–29',410],['30–39',670],['40–49',966],['50–59',1214],['60–69',1843],['70+',2243]],
       sex:[['Female',3435],['Male',4133]],
       race:[['White',3680],['Black',1254],['Asian',194],['AI/AN or NH/PI',59],['Unknown',2381]],
@@ -141,16 +141,21 @@ window.iganDashboardData = {
       n:2571, source:'cureCkd', citation:'Tuttle et al., Table 1',
       note:'Adults from Providence and UCLA Health with coded IgAN. The study excluded baseline kidney failure and missing eGFR. The table reports health system affiliation and does not publish patients’ region or state of residence.',
       age:[['18–39',461],['40–59',870],['60–79',978],['80+',262]],
+      ageStats:[['Mean age at baseline','58 years'],['Standard deviation','18 years']],
       sex:[['Women',1277],['Men',1294]],
       race:[['White',1669],['Asian',325],['Hispanic or Latino',99],['Black',83],['American Indian or Alaska Native',33],['Native Hawaiian or Pacific Islander',18],['Other or missing',344]],
       insurance:[['Commercial',1354],['Medicare',929],['Medicaid',236],['Unknown',51]],
       insuranceTitle:'Primary health insurance',
       insuranceCaption:'Counts follow the published table. The reported categories account for 2,570 of 2,571 patients.',
+      clinicalSummary:[['Mean eGFR at baseline','78 ± 27 mL/min/1.73 m²'],['Median UACR · n=669','166 mg/g (IQR 25–795)'],['Median UPCR · n=669','0.7 g/g (IQR 0.2–1.8)']],
+      careUse:{hospitalizations:646,medianOutpatientVisits:15,outpatientIqr:'7–29'},
       charts:[
         {title:'Health system', rows:[['Providence',1905],['UCLA Health',666]], caption:'Share of the cohort by treating health system.'},
         {title:'Clinical profile at baseline', rows:[['Hypertension',1919],['Diabetes',708],['Urine albumin or protein measurement available',669]], caption:'Mean eGFR was 78 mL/min/1.73 m² at baseline.'},
         {title:'Medication use', rows:[['ACE inhibitor or ARB',1250],['Corticosteroids',1006],['Other immunomodulators',77],['SGLT2 inhibitors',42]]},
-        {title:'MAKE-36 kidney outcome at 3 years', rates:[['Composite outcome',22,536]], caption:'536 patients met the MAKE-36 outcome (reported as 22%). Published components: eGFR decline (327), kidney failure (108), dialysis (23), transplant (17), all-cause death (61). These component counts should not be added.'}
+        {title:'MAKE-36 kidney outcome at 3 years', rates:[['Composite outcome',22,536]], caption:'536 of 2,571 patients met the MAKE-36 outcome by 3 years (reported as 22%).'},
+        {title:'MAKE-36 components among patients with an event', rates:[['≥40% eGFR decline',61,327],['eGFR <15 / kidney failure',20,108],['Dialysis',4,23],['Kidney transplant',3,17],['All-cause death',11,61]], caption:'Published component percentages and counts among 536 patients who experienced a MAKE. Components follow the publication’s outcome definitions.'},
+        {title:'Adjusted predictors of MAKE outcome', values:[['Baseline hospitalization',2.59,'95% CI 2.14–3.12'],['Other immunomodulators',1.59,'95% CI 1.09–2.30'],['Noncommercial insurance',1.46,'95% CI 1.19–1.80'],['Diabetes',1.30,'95% CI 1.07–1.57'],['Lower eGFR, per 10 mL/min/1.73 m²',1.28,'95% CI 1.24–1.33'],['ACE inhibitor or ARB',1.26,'95% CI 1.04–1.53'],['Outpatient visits',1.01,'95% CI 1.00–1.03']], caption:'Adjusted hazard ratios from the full-cohort Cox model. Values above 1 indicate higher hazard. Hospitalization was reported for 646 patients; median outpatient encounters were 15 (IQR 7–29) in the 12-month baseline.'}
       ]
     },
     {
@@ -160,16 +165,21 @@ window.iganDashboardData = {
       note:'Adults with documented IgAN and at least three proteinuria measurements. The study excluded kidney failure before the index date. Region of residence and payer were recorded at the index date.',
       age:[['18–24',118],['25–34',311],['35–44',421],['45–54',404],['55–64',308],['65–74',173],['75–84',80],['85+',5]],
       ageCaption:'Age at first recorded IgAN diagnosis, among 1,820 adults.',
+      ageStats:[['Median age at diagnosis','46.8 years'],['Mean age','46.8 years'],['Standard deviation','15.3 years']],
       sex:[['Male',935],['Female',875],['Unknown',10]],
       race:[['White',950],['Asian or Pacific Islander',450],['Hispanic or Latino',160],['Black or African American',93],['Other',58]],
       raceN:1711,
+      clinicalSummary:[['Mean baseline Charlson score','1.0 ± 1.2'],['Median Charlson score','1.0'],['Mean follow-up','33.2 months'],['Deaths during follow-up','10 (0.5%)']],
       insurance:[['Commercial',985],['Medicare',214],['Medicaid',86],['Unknown',535]],
       insuranceTitle:'Insurance at the index date',
       regions:[467,141,559,653],
       charts:[
-        {title:'Baseline time-averaged proteinuria', rows:[['Below 0.5 g/day',979],['0.5 to less than 1.0 g/day',297],['1.0 to less than 1.5 g/day',180],['1.5 g/day or higher',164]]},
+        {title:'Baseline time-averaged proteinuria', rows:[['Below 0.5 g/day',979],['0.5 to less than 1.0 g/day',499],['1.0 to less than 1.5 g/day',178],['1.5 g/day or higher',164]], caption:'All 1,820 patients are represented. Source categories are <0.5, 0.5–1.0, 1.0–1.5, and ≥1.5 g/day.'},
         {title:'Recorded clinical characteristics', rows:[['Hematuria',1104],['Hypertension',1004],['Diabetes',333]], caption:'Mean eGFR was 64.4 mL/min/1.73 m² among 1,506 patients with measurements.'},
-        {title:'Selected medications recorded at baseline', rows:[['ACE inhibitors',507],['ARBs',445],['Statins',410],['Diuretics',233],['SGLT2 inhibitors',118],['GLP-1 receptor agonists',53],['Mineralocorticoid receptor antagonists',50],['Tarpeyo',20],['Budesonide without Tarpeyo',16],['Filspari',8]], caption:'Medication records from the six months before the index date.'}
+        {title:'Selected medications recorded at baseline', rows:[['ACE inhibitors',507],['ARBs',445],['Statins',410],['Diuretics',233],['SGLT2 inhibitors',118],['GLP-1 receptor agonists',53],['Mineralocorticoid receptor antagonists',50],['Tarpeyo',20],['Budesonide without Tarpeyo',16],['Filspari',8]], caption:'Medication records from the six months before the index date.'},
+        {title:'Adjusted kidney failure risk by time-averaged proteinuria', values:[['0.5–<1.0 vs <0.5 g/day',1.83,'95% CI 1.38–2.41'],['1.0–<1.5 vs <0.5 g/day',2.16,'95% CI 1.44–3.22'],['≥1.5 vs <0.5 g/day',3.14,'95% CI 2.16–4.56']], caption:'Adjusted hazard ratios. Reference group: time-averaged proteinuria <0.5 g/day.'},
+        {title:'Predicted kidney failure by time-averaged proteinuria · 36 months', rates:[['<0.5 g/day',9.5],['0.5–<1.0 g/day',16.7],['1.0–<1.5 g/day',19.4],['≥1.5 g/day',27.0]], caption:'Adjusted predicted cumulative incidence at 36 months.'},
+        {title:'Predicted kidney failure by time-averaged proteinuria · 84 months', rates:[['<0.5 g/day',22.2],['0.5–<1.0 g/day',36.8],['1.0–<1.5 g/day',41.8],['≥1.5 g/day',54.6]], caption:'Adjusted predicted cumulative incidence at 84 months.'}
       ]
     },
     {
@@ -184,15 +194,15 @@ window.iganDashboardData = {
       charts:[
         {title:'Insurance payer at treatment initiation', rates:[['Employer group',54.2,6547],['Other',18.5,2232],['Medicare',16.3,1968],['Medicaid',13.6,1644],['Veterans',1.5,178]], caption:'Published counts and percentages. Reported insurance percentages sum to more than 100%.'},
         {title:'Employment and ethnicity at treatment initiation', rates:[['Employed',42.8,5176],['Hispanic ethnicity',13.0,1527]], caption:'Published counts and percentages for each available measure.'},
-        {title:'Kidney failure treatment modality', rates:[['Hemodialysis',69.8,8390],['Peritoneal dialysis',17.5,2107],['Kidney transplant',12.5,1523]], caption:'Treatment modality at initiation. Counts sum to more than the cohort because records with missing modality are reported separately.'}
+        {title:'Kidney failure treatment modality', rates:[['Hemodialysis',69.8,8390],['Peritoneal dialysis',17.5,2107],['Kidney transplant',12.5,1523]], caption:'Published counts cover 12,020 of the 12,178 patients; modality was unreported for 158.'}
       ],
       neighborhood:[['Below the poverty line',11.7],['Less than high school',19.5],['Unemployment',5.8]],
       neighborhoodIncome:45741
     },
-    {id:'picnichealth', name:'PicnicHealth participants · 165', period:'2022–2023 · enrolled participants', n:165, source:'picnic',
+    {id:'picnichealth', name:'PicnicHealth participants · 165', period:'2022–2023 · enrolled participants', n:165, source:'picnic', citation:'PicnicHealth, 2024 poster',
       sex:[['Female',92],['Male',73]], race:[['White',122],['Asian',14],['Black',11],['American Indian / Alaska Native',2],['Multiple races',6],['Unknown',10]],
       regions:[25,30,75,33], other:['Unknown region',2], note:'Volunteer cohort with confirmed IgAN in medical records and a nephrology visit. Median age at diagnosis was 37 (IQR 29–48). Age bands were unavailable. Hispanic ethnicity was reported separately (21).'},
-    {id:'usrds-kidney-failure', name:'USRDS treated kidney failure · 10,101', period:'2008–2018 · IgAN-attributed', n:10101, source:'usrds',
+    {id:'usrds-kidney-failure', name:'USRDS treated kidney failure · 10,101', period:'2008–2018 · IgAN-attributed', n:10101, source:'usrds', citation:'Bensink et al., Table 1',
       sex:[['Male',6650],['Female, by difference',3451]],
       race:[['White',7661],['Asian',1446],['Black',644],['Native Hawaiian / Pacific Islander',168],['Other',182]],
       note:'Registry of patients with kidney failure treated by dialysis or transplant. Median age at registration was 47. Residence and age-band counts for these patients were unavailable in the main table.'},
@@ -201,7 +211,7 @@ window.iganDashboardData = {
       name: 'Medicare · USRDS kidney failure · 1,696',
       period: '2008–2018 · U.S. treated kidney failure attributed to IgAN',
       n: 1696,
-      source: 'usrdsProfile',
+      source: 'usrdsProfile', citation: 'Bensink et al., Table 1',
       note: 'Patients had continuous Medicare Parts A and B for one year from the first dialysis or transplant, or until death if earlier. This is the same subgroup used in Costs and care use.',
       ageStats: [['Median age','65 years'],['Mean age','59.7 years'],['Standard deviation','17.1 years']],
       sex: [['Male',1130],['Female, by difference',566]],
@@ -229,10 +239,10 @@ window.iganDashboardData = {
         },
         {
           title: 'Komodo + Norstella',
-          note: 'Payer was recorded at cohort entry. The denominator includes 535 people with unknown payer.',
+          note: 'Payer was recorded at cohort entry. This denominator includes only 1,285 patients with a recorded payer; another 535 had unknown payer.',
           source: 'komodoNorstella',
           citation: 'Shah et al., Table 1',
-          rows: [['Adults with serial proteinuria measurements',86,1820]]
+          rows: [['Adults with serial proteinuria measurements and known payer',86,1285]]
         },
         {
           title: 'USRDS kidney failure registry',

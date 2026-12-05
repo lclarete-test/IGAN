@@ -138,6 +138,14 @@
       <figcaption>${caption}</figcaption></figure></article>`;
   }
 
+  function comparisonChart(chart,c) {
+    if (chart.values) {
+      const max=Math.max(...chart.values.map(([,value])=>value));
+      return `<article class="panel"><h2>${escape(chart.title)}</h2><figure aria-label="${escape(chart.title)}">${metrics(chart.values,max,value=>Number(value).toFixed(2))}<figcaption>${chart.caption ?? ''}</figcaption></figure></article>`;
+    }
+    return chart.rates ? publishedRatesChart(chart.title,chart.rates,chart.caption) : profileChart(chart.title,chart.rows,c.n,chart.caption);
+  }
+
   const payerDownload = '<a href="./data/igan-payer-profile.csv" download>Download Medicare and Medicaid aggregates (CSV)</a>';
 
   function medicaidCoverage(studies) {
@@ -307,6 +315,7 @@
     if (c.id==='usrds-historical') for(const chart of c.charts ?? []) if(/insurance payer|employment and ethnicity/i.test(chart.title)) coverage.push(publishedRatesChart(chart.title,chart.rates,chart.caption));
 
     const clinical = [];
+    if (c.clinicalSummary) clinical.push(`<article class="panel"><h3>Baseline laboratory and comorbidity measures</h3>${summary(c.clinicalSummary)}</article>`);
     if (c.clinical) {
       const x=c.clinical;
       clinical.push(`<article class="panel"><h3>Kidney function and presentation</h3>${summary([['Median eGFR · n='+fmt(x.egfr.n),x.egfr.median+' mL/min/1.73 m²'],['Median proteinuria · n='+fmt(x.proteinuria.n),x.proteinuria.median.toFixed(1)+' g/day']])}</article>`);
@@ -317,11 +326,12 @@
     if (c.comorbidities) clinical.push(profileChart('Comorbidities at registration',c.comorbidities,c.n,'Median eGFR: '+c.egfr+' mL/min/1.73 m².'));
     for (const chart of c.charts ?? []) {
       const title=chart.title.toLowerCase();
-      if (/condition|clinical|proteinuria|kidney|baseline/.test(title) && !/medication/.test(title)) clinical.push(chart.rates ? publishedRatesChart(chart.title,chart.rates,chart.caption) : profileChart(chart.title,chart.rows,c.n,chart.caption));
+      if (/condition|clinical|proteinuria|kidney|baseline/.test(title) && !/medication|outcome|risk/.test(title)) clinical.push(comparisonChart(chart,c));
     }
 
     const treatment = [];
-    for (const chart of c.charts ?? []) if (/medication|treatment|dialysis|transplant|outcome|make-36|care use/i.test(chart.title)) treatment.push(chart.rates ? publishedRatesChart(chart.title,chart.rates,chart.caption) : profileChart(chart.title,chart.rows,c.n,chart.caption));
+    for (const chart of c.charts ?? []) if (/medication|treatment|dialysis|transplant|outcome|make-36|care use|adjusted kidney failure risk/i.test(chart.title)) treatment.push(comparisonChart(chart,c));
+    if (c.careUse) treatment.push(publishedRatesChart('Health care use in the 12-month baseline',[['Hospitalization',100*c.careUse.hospitalizations/c.n,c.careUse.hospitalizations]],'Median outpatient visits: '+c.careUse.medianOutpatientVisits+' (IQR '+c.careUse.outpatientIqr+').'));
     if (c.id==='medicare') treatment.push('<article class="panel"><h3>Medical and pharmacy costs</h3><p>Medicare cost and service-use breakdown is available in the linked dashboard, including inpatient, outpatient, emergency, home health and pharmacy categories.</p><a href="?cost=medicare#healthcare">Open Medicare costs and care use</a></article>');
     if (c.source==='optumArticle' && (c.n===813 || c.id==='optum')) treatment.push('<article class="panel"><h3>All-cause costs by CKD stage and proteinuria</h3><p>Open the linked analysis for total and service-specific cost, including inpatient, outpatient, emergency and pharmacy claims.</p><a href="?cost=optum#healthcare">Open Optum costs and care use</a></article>');
     return {demographic,coverage,clinical,treatment};
