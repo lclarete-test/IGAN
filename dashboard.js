@@ -27,7 +27,6 @@
   const cell = (amount, max, format=usd) => `<strong>${format(amount)}</strong>${amount > 0 ? `<i class="mini-bar" aria-hidden="true" style="width:${100 * amount / max}%"></i>` : ''}`;
   const summary = items => `<div class="summary">${items.map(([label,value]) => `<div><strong>${value}</strong>${label}</div>`).join('')}</div>`;
 
-  const costTabs = [['medicare','Medicare kidney failure'],['optum','CKD stage and proteinuria'],['drugs','Medication spending'],['procedures','Procedure payments']];
   const palette = ['#b8def7','#76b8eb','#4496d8','#286eb9','#175496'];
   const MAP_MISSING = '#899bae';
   let mapRequest;
@@ -60,8 +59,7 @@
     const [label,rows] = data.optum[group];
     const services = ['Inpatient','Outpatient','Emergency department','Pharmacy'];
     const max = Math.max(...rows.map(row => row[2]));
-    return `<div class="controls">${choices(data.optum.map(([name],i)=>[i,name]),'optum-group','Group by',group)}</div>
-      <article class="panel"><h2>Total spending by ${label.toLowerCase()}</h2>
+    return `<article class="panel"><h2>Total spending by ${label.toLowerCase()}</h2>
       <figure aria-label="Total cost by cohort">${metrics(rows.map(row=>[row[0],row[2],'n='+fmt(row[1])]),max,usd)}
       <figcaption>Standardized all-cause claims costs per patient per month in 2020 USD. Optum Market Clarity, 2007–2020. ${source('optum','Lerma et al., Tables S2 and S4')}.</figcaption></figure></article>
       <article class="panel"><h2>Costs and use by service</h2>
@@ -70,9 +68,9 @@
         return [name,...rows.map(row=>cell(row[i+3],maxService)+`<small>${fmt(row[i+7])} of ${fmt(row[1])} used · ${pct(100*row[i+7]/row[1])}</small>`)];
       }))}
       <p class="muted">Each row uses the patients who used that service for the displayed cost. Utilization uses everyone in the corresponding group. The dollar rows have different denominators and cannot be added to reconstruct the total. The source groups consultations, tests and other outpatient services together and pools pharmacy claims across products.</p></article>
-      <article class="panel"><h2>Where the 813 patients in the parent claims cohort were recorded</h2>
+      ${group === data.optum.length - 1 ? `<article class="panel"><h2>Where the 813 patients in the parent claims cohort were recorded</h2>
       <figure aria-label="Region of the Optum cost cohort">${metrics(data.optumCostGeography.map(([name,n])=>[name,100*n/813,'('+fmt(n)+')']),100,pct)}
-      <figcaption>Region at baseline for the parent cohort. State-level counts and region by stage or proteinuria were unavailable. ${source('optumArticle','Lerma et al., Table 1')}.</figcaption></figure></article>`;
+      <figcaption>Region at baseline for the parent cohort. State-level counts and region by stage or proteinuria were unavailable. ${source('optumArticle','Lerma et al., Table 1')}.</figcaption></figure></article>` : ''}`;
   }
 
   function procedureView() {
@@ -675,31 +673,38 @@
 
   function mountCosts(root) {
     const frame = document.createElement('div');
-    frame.className = 'dash';
-    frame.innerHTML = '<h1>Costs and care use</h1><div class="tabs" aria-label="Cost data sources"></div><div data-cost-panel></div>';
+    frame.className = 'dash cost-story';
+    frame.innerHTML = `<h1>Costs and care use</h1>
+      <section id="cost-optum"><h2>What care costs as kidney disease progresses</h2>
+      <p>In the Optum IgAN cohort, monthly all-cause spending averaged $3,388 at stage 3, $5,373 at stage 4 and $10,703 at stage 5 or kidney failure. Patients with baseline proteinuria of at least 1 g/day also had higher average spending.</p>
+      ${data.optum.map((_,i)=>optumView(i)).join('')}</section>
+      <section id="cost-medicare"><h2>Care after kidney failure</h2>
+      <p>Among 1,696 Medicare patients with IgAN and kidney failure, care averaged $6,293 per patient per month in the first year after registration. The breakdown shows how much went to each service and how many patients used it.</p>
+      <div data-medicare></div></section>
+      <section id="cost-procedures"><h2>What Medicare pays per procedure</h2>
+      <p>Individual service payments give a different view of cost. These national benchmarks cover procedures used in kidney care across all diagnoses.</p>${procedureView()}</section>
+      <section id="cost-drugs"><h2>Medication spending and Medicaid coverage</h2>
+      <p>Medicare Part D reports gross spending by product. Medicaid reports pharmacy reimbursements nationally and by state. Both sources include all indications for each drug.</p>
+      <p>Medicaid expansion extends coverage to eligible low-income adults in participating states. Eligibility varies by state, and the spending records below combine eligibility groups. <a href="https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels">CMS eligibility levels by state</a>.</p>
+      <div data-pharmacy><p role="status">Loading CMS pharmacy data…</p></div></section>`;
     root.prepend(frame);
-    const tabs = frame.querySelector('.tabs');
-    const panel = frame.querySelector('[data-cost-panel]');
-    const initialTab = new URLSearchParams(location.search).get('cost');
-    let view = costTabs.some(([id])=>id===initialTab) ? initialTab : 'medicare';
-    let cohort = 0;
-    let optum = 0;
+    const medicare = frame.querySelector('[data-medicare]');
+    medicare.innerHTML = medicareView(0);
+    medicare.onchange = event => {
+      medicare.innerHTML = medicareView(Number(event.target.value));
+      medicare.querySelector('select').focus();
+    };
+    const panel = frame.querySelector('[data-pharmacy]');
     let drug = 'Tarpeyo';
     let plan = 'both';
     let state = '';
-    const draw = () => {
-      tabs.innerHTML = buttons(costTabs,'cost-tab',view);
-      if (view === 'medicare') panel.innerHTML = medicareView(cohort);
-      if (view === 'optum') panel.innerHTML = optumView(optum);
-      if (view === 'procedures') panel.innerHTML = procedureView();
-      if (view === 'drugs') {
-        panel.innerHTML = '<p role="status">Loading CMS pharmacy data…</p>';
+    const draw = (focusId) => {
         drugRequest ??= fetch('./data/cms-drug-spending.json').then(response=>{
           if (!response.ok) throw Error('Drug dataset unavailable');
           return response.json();
         }).catch(error=>{drugRequest=null; throw error;});
         drugRequest.then(records=>{
-          if (!panel.isConnected || view!=='drugs') return;
+          if (!panel.isConnected) return;
           const {marks,states,ranks,first} = medicationView(panel,records,drug,plan,state);
           const selectState = key => {
             state = key;
@@ -715,27 +720,22 @@
           };
           renderMap(panel,marks,ranks.slice(0,5).map(([key])=>({...marks[key],button:key+' · '+usd(states[key][1])})),first,selectState,'United States map of disclosed Medicaid drug reimbursement');
           selectState(first);
-        }).catch(()=>{ if (panel.isConnected && view==='drugs') panel.textContent='CMS pharmacy data could not be loaded. Switch tabs to retry.'; });
-      }
-    };
-    tabs.onclick = event => {
-      const button = event.target.closest('[data-cost-tab]');
-      if (!button || button.dataset.costTab===view) return;
-      view = button.dataset.costTab;
-      draw();
-      tabs.querySelector('[aria-pressed=true]').focus();
+          if (focusId) panel.querySelector('#'+focusId)?.focus({preventScroll:true});
+        }).catch(()=>{
+          if (!panel.isConnected) return;
+          panel.innerHTML = '<p>CMS pharmacy data could not be loaded. <button type="button">Retry</button></p>';
+          panel.querySelector('button').onclick = () => draw();
+        });
     };
     panel.onchange = event => {
       const {id,value} = event.target;
-      if (id==='medicare-cohort') cohort=Number(value);
-      if (id==='optum-group') optum=Number(value);
       if (id==='map-drug') { drug=value; state=''; }
       if (id==='map-plan') { plan=value; state=''; }
       if (id==='map-state') state=value;
-      draw();
-      if (view==='drugs') drugRequest.then(()=>panel.querySelector('#'+id)?.focus()).catch(()=>{});
-      else panel.querySelector('#'+id)?.focus();
+      draw(id);
     };
+    const section = new URLSearchParams(location.search).get('cost');
+    if (section) requestAnimationFrame(()=>document.getElementById('cost-'+section)?.scrollIntoView());
     draw();
   }
 

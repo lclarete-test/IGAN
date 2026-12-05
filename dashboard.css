@@ -243,3 +243,11 @@
   border-top:1px solid var(--line);
   padding-top:20px;
 }
+
+.cost-story > section { margin: 32px 0; scroll-margin-top: 85px; min-width: 0; }
+.cost-story > section > h2 { border-bottom: 2px solid var(--accent); padding-bottom: 8px; }
+.cost-story > section > p { margin: 10px 0 16px; }
+.cost-story .panel { border: 0; padding: 12px 0; margin: 0; background: transparent; }
+.cost-story .panel h2 { font-size: 21px; }
+.cost-story .table-wrap { max-width: 100%; overflow-x: auto; }
+.cost-story select { max-width: 100%; }
