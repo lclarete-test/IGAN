@@ -188,7 +188,7 @@
     };
 
     return heading + `
-      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions || c.regionRates ? mapMarkup('Where '+(c.geoUnit ?? 'patients')+' were recorded','Share of '+(c.geoUnit ?? 'patients')+' in each Census region. All states in a region share one color. State counts and population prevalence are unavailable in these samples.') : c.studyArea ? mapMarkup(c.studyArea.label,'Study location') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort.</p><a href="#epidemiology/geography">Compare cohorts with regional data</a></article>'}
+      ${c.coverage ? mapMarkup('Arkana laboratory network coverage','The map shows the states of institutions served by Arkana. Patient residence and state patient counts were not published. '+source('arkanaSupplement','Supplementary Table S1')+'.') : c.regions || c.regionRates ? mapMarkup('Where '+(c.geoUnit ?? 'patients')+' were recorded','Share of '+(c.geoUnit ?? 'patients')+' in each Census region. All states in a region share one color. State counts and population prevalence are unavailable in these samples.') : c.studyArea ? mapMarkup(c.studyArea.label,'Study location') : '<article class="panel"><h2>Where patients were recorded</h2><p>Regional counts are unavailable for this cohort.</p><a href="./#epidemiology">Compare cohorts with regional data</a></article>'}
       <div class="grid g2">${c.age ? profileChart('Age bands',c.age,c.n,ageCaption) : c.ageStats ? `<article class="panel"><h2>Age summary</h2>${summary(c.ageStats)}</article>` : ''}${demographicsChart('Sex, as recorded',c.sex)}</div>
       <div class="grid g2">${demographicsChart(raceTitle,c.race,c.raceN ?? c.n,raceCaption)}
       ${demographicsChart('Hispanic ethnicity, as recorded',c.ethnicity)}
@@ -394,10 +394,17 @@
     }).catch(() => { surface.textContent = 'Map unavailable.'; });
   }
 
-  function mountGeography(root) {
+  function estimatedPrevalencePanel() {
+    return `<article class="panel"><h2>Estimated U.S. prevalence</h2>
+      ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
+      <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>`;
+  }
+
+  function mountPatientComparison(root, title) {
     const frame = document.createElement('div');
     frame.className = 'dash';
-    frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
+    frame.innerHTML = `<h1>${escape(title)}</h1>
+      ${estimatedPrevalencePanel()}
       <section class="panel study-map"><h2>Study geography</h2>
         <div class="study-map-layout"><figure><div class="map-surface" data-comparison-map>Loading map…</div>
           <figcaption>Darker blue shows more reported records. The totals add patients or episodes as reported by each study. Study samples can overlap.</figcaption></figure>
@@ -826,7 +833,7 @@
     frame.append(sourcePanel);
   }
 
-  function mountEpidemiology(root, title) {
+  function mountIndividualCohort(root, title, initialIndex) {
     let selected = 'Northeast';
     const frame = document.createElement('div');
     frame.className = 'dash';
@@ -834,11 +841,9 @@
     const arkana = data.cohorts.find(cohort=>cohort.id==='arkana');
     const draw = (cohortIndex, focus) => {
       const c = data.cohorts[cohortIndex];
-      frame.innerHTML = `<h1>${title}</h1>
-        <article class="panel"><h2>Estimated U.S. prevalence</h2>
-        ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
-        <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>
-        <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)} <a href="#epidemiology/geography">Compare regional maps</a></div>
+      frame.innerHTML = `<h1>${escape(title)}</h1>
+        ${estimatedPrevalencePanel()}
+        <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)} <a href="./#epidemiology">Compare research cohorts</a></div>
         ${c.coverageStudies ? medicaidCoverage(c.coverageStudies) : cohortProfile(c, c===arkana)}
         <article class="panel"><h2>Where to obtain more detailed data</h2>
         <p><strong>All-payer claims:</strong> Request a de-identified extract or aggregate state counts from a commercial data provider, such as Komodo. The published national estimate gives aggregate results and its underlying claims require separate access. ${source('komodo','Komodo research data inquiries')}.</p>
@@ -852,9 +857,7 @@
       if (c.studyArea) mountStudyAreaMap(frame,c);
       if (focus) frame.querySelector('#'+focus).focus();
     };
-    const cohortId = new URLSearchParams(location.search).get('cohort');
-    const initialIndex = data.cohorts.findIndex(cohort=>cohort.id===cohortId);
-    draw(Math.max(0,initialIndex));
+    draw(initialIndex);
   }
 
   function medicationView(container, records, selectedDrug, selectedType, selectedState) {
@@ -966,9 +969,13 @@
     draw();
   }
 
-  window.mountIganDashboard = (id, root) => {
-    if (['healthcare','analytics','costs-detail'].includes(id)) mountCosts(root);
-    if (['epidemiology','epi-profile','patients/profile'].includes(id)) mountEpidemiology(root, id === 'patients/profile' ? 'IgAN epidemiology' : 'U.S. Patients');
-    if (id==='epidemiology/geography') mountGeography(root);
+  window.mountIganDashboard = (id, root, title) => {
+    if (id === 'healthcare') mountCosts(root);
+    if (id === 'epidemiology') {
+      const cohortId = new URLSearchParams(location.search).get('cohort');
+      const cohortIndex = data.cohorts.findIndex(cohort => cohort.id === cohortId);
+      if (cohortIndex >= 0) mountIndividualCohort(root,title,cohortIndex);
+      else mountPatientComparison(root,title);
+    }
   };
 })();
