@@ -300,24 +300,21 @@
     const surface = frame.querySelector('[data-comparison-map]');
     const detail = frame.querySelector('[data-region-studies]');
     const overviewButton = frame.querySelector('[data-region-overview]');
-    const studyPicker = frame.querySelector('[data-map-study]');
-    const legend = frame.querySelector('[data-map-legend]');
     const distributions = data.cohorts.filter(c => c.regions || c.regionRates).map(c => ({cohort:c, regions:regionOptions(c)}));
+    const countStudies = distributions.filter(({cohort}) => cohort.regions);
     const studyAreas = data.cohorts.filter(c => c.studyArea || c.coverage);
     const labelPositions = {Northeast:[1027,270],Midwest:[737,299],South:[807,484],West:[419,305]};
-    // Keep patient counts from one cohort instead of summing overlapping samples.
-    let current = distributions.find(({cohort}) => cohort.id === 'optum');
-    const studyLeaders = current.regions.map(({key}) => ({key,studies:distributions.filter(({regions}) => {
-      const share = regions.find(row => row.key === key).share;
-      return regions.every(row => row.key === key || row.share < share);
-    }).length})).sort((a,b) => b.studies - a.studies);
-    const leadingRegion = studyLeaders[0];
+    const reportedRegions = data.regions.map(([name,states],index) => {
+      const rows = distributions.map(({cohort,regions}) => ({cohort,...regions[index]}));
+      const reportedCounts = rows.filter(row => row.count !== undefined).sort((a,b) => b.count - a.count);
+      const total = reportedCounts.reduce((sum,row) => sum + row.count,0);
+      return {name,states,total,reportedCounts,publishedShares:rows.filter(row => row.count === undefined)};
+    });
+    const ranked = [...reportedRegions].sort((a,b) => b.total - a.total);
+    const regionalTotal = ranked.reduce((sum,row) => sum + row.total,0);
+    const sampleTotal = countStudies.reduce((sum,{cohort}) => sum + cohort.n,0);
     let selected = null;
     let outsideSelection;
-    let mapShapes;
-
-    studyPicker.innerHTML = choices(distributions.map(({cohort}) => [cohort.id,shortStudyName(cohort.name)]),
-      'map-study','Study shown on map',current.cohort.id);
 
     const updateSelection = name => {
       outsideSelection?.abort();
@@ -338,22 +335,11 @@
       window.addEventListener('hashchange', () => outsideSelection.abort(), {once:true,signal});
     };
 
-    const regionValue = ({count,share}) => count === undefined ? pct(share) : fmt(count);
-
     const showOverview = () => {
       updateSelection(null);
-      const {cohort,regions} = current;
-      const unit = cohort.geoUnit ?? 'patients';
-      const ranked = [...regions].sort((a,b) => b.share - a.share);
-      const total = fmt(cohort.n)+' '+unit;
-      const regionalCount = regions.reduce((sum,row) => sum + (row.count ?? 0),0);
-      const reconciliation = cohort.regionRates
-        ? `Published percentages · study total: ${total}${cohort.other ? ` · ${pct(cohort.other[1])} with missing region` : ''}.`
-        : `${fmt(regionalCount)} across the four regions${cohort.n > regionalCount ? ` + ${fmt(cohort.n - regionalCount)} other or unknown region` : ''} = ${total}.`;
-      detail.innerHTML = `<h3>${cohort.regionRates ? 'Share by region' : unit === 'episodes' ? 'Episodes recorded by region' : 'Patients recorded by region'}</h3><p class="muted">${escape(shortStudyName(cohort.name))}</p>
-        <ul class="region-overview">${ranked.map((row,index) => `<li${index === 0 ? ' class="region-largest"' : ''}><span>${escape(row.key)}</span><strong>${regionValue(row)}</strong></li>`).join('')}</ul>
-        <p class="muted">${escape(reconciliation)}</p>
-        <p class="region-study-peak"><strong>${escape(leadingRegion.key)} led in ${fmt(leadingRegion.studies)} of ${fmt(distributions.length)} study samples.</strong></p>`;
+      detail.innerHTML = `<h3>Reported records by region</h3><p class="muted">${fmt(countStudies.length)} studies with regional counts</p>
+        <ul class="region-overview">${ranked.map(({name,total},index) => `<li${index === 0 ? ' class="region-largest"' : ''}><span>${escape(name)}</span><strong>${fmt(total)}</strong></li>`).join('')}</ul>
+        <p class="muted">${fmt(regionalTotal)} in the four regions + ${fmt(sampleTotal - regionalTotal)} other or unknown = ${fmt(sampleTotal)} study records.</p>`;
     };
 
     const select = name => {
@@ -361,55 +347,28 @@
         showOverview();
         return;
       }
-      const definition = data.regions.find(([region]) => region === name);
-      if (!definition) return;
+      const region = reportedRegions.find(row => row.name === name);
+      if (!region) return;
       updateSelection(name);
-      const regions = new Set(definition[1].split(' '));
-      const rows = distributions.map(({cohort,regions}) => ({cohort,...regions.find(row => row.key === name)}))
-        .sort((a,b) => b.share - a.share);
+      const statesInRegion = new Set(region.states.split(' '));
       const locations = studyAreas.flatMap(c => {
-        const states = (c.studyArea?.states ?? c.coverage).split(' ').filter(state => regions.has(state));
-        return states.length ? [{name:shortStudyName(c.name),label:c.studyArea ? c.studyArea.label.split(' · ')[0] : 'Laboratory network'}] : [];
+        const isInRegion = (c.studyArea?.states ?? c.coverage).split(' ').some(state => statesInRegion.has(state));
+        return isInRegion ? [{name:shortStudyName(c.name),label:c.studyArea ? c.studyArea.label.split(' · ')[0] : 'Laboratory network'}] : [];
       });
-      detail.innerHTML = `<h3>${escape(name)}</h3><p class="muted">Share of each study recorded in this region</p>
-        <ul class="region-shares">${rows.map(({cohort,count,share}) => {
+      detail.innerHTML = `<h3>${escape(name)}</h3><p class="region-total"><strong>${fmt(region.total)}</strong> study records</p>
+        <ul class="region-shares">${region.reportedCounts.map(({cohort,count,share}) => {
           const unit = cohort.geoUnit ?? 'patients';
-          const total = fmt(cohort.n)+' '+unit;
-          const basis = count === undefined ? 'Study total: '+total+' · published %' : fmt(count)+' of '+total;
-          return `<li><span class="region-study-name">${escape(shortStudyName(cohort.name))}</span><span class="region-denominator">${escape(basis)}</span><strong>${pct(share)}</strong></li>`;
+          return `<li><span class="region-study-name">${escape(shortStudyName(cohort.name))}</span><span class="region-denominator">${pct(share)} of ${fmt(cohort.n)} ${escape(unit)}</span><strong>${fmt(count)} <small>${escape(unit)}</small></strong></li>`;
         }).join('')}</ul>
+        ${region.publishedShares.length ? `<h4>Published percentages only</h4><ul class="region-shares">${region.publishedShares.map(({cohort,share}) => `<li><span class="region-study-name">${escape(shortStudyName(cohort.name))}</span><span class="region-denominator">${fmt(cohort.n)} in study · regional count unavailable</span><strong>${pct(share)}</strong></li>`).join('')}</ul>` : ''}
         ${locations.length ? `<h4>Study locations without regional counts</h4><ul class="region-locations">${locations.map(row => `<li>${escape(row.name)} <small>${escape(row.label)}</small></li>`).join('')}</ul>` : ''}`;
     };
 
-    const drawMap = () => {
-      const {cohort,regions} = current;
-      const unit = cohort.geoUnit ?? 'patients';
-      legend.textContent = cohort.regionRates ? 'Darker blue means a larger share of the selected study.' : 'Darker blue means more '+unit+' in the selected study.';
-      if (!mapShapes) return;
-      const largestShare = Math.max(...regions.map(row => row.share));
-      surface.innerHTML = `<svg viewBox="174 100 959 593" role="group" aria-label="U.S. regions in IgAN studies">${data.regions.map(([region,states]) => {
-        const [x,y] = labelPositions[region];
-        const row = regions.find(row => row.key === region);
-        const value = regionValue(row);
-        return `<g role="button" tabindex="0" aria-label="${region}" aria-describedby="regional-value-${region}" aria-pressed="${region === selected}" data-region-choice="${region}" style="--region-weight:${largestShare ? row.share / largestShare : 0}">
-          <desc id="regional-value-${region}">${value}${row.count === undefined ? ' of the study' : ' '+unit} · ${escape(shortStudyName(cohort.name))}</desc>
-          ${states.split(' ').map(state => `<path d="${escape(mapShapes.get(state))}"></path>`).join('')}
-          <text x="${x}" y="${y}" text-anchor="middle" aria-hidden="true">${region}<tspan x="${x}" dy="1.05em">${value}</tspan></text>
-        </g>`;
-      }).join('')}</svg>`;
-    };
-
     showOverview();
-    drawMap();
     overviewButton.onclick = () => {
       const previous = [...surface.querySelectorAll('[data-region-choice]')].find(group => group.dataset.regionChoice === selected);
       showOverview();
       previous?.focus();
-    };
-    studyPicker.onchange = event => {
-      current = distributions.find(({cohort}) => cohort.id === event.target.value) ?? current;
-      showOverview();
-      drawMap();
     };
     surface.onclick = event => select(event.target.closest('[data-region-choice]')?.dataset.regionChoice);
     surface.onkeydown = event => {
@@ -420,8 +379,15 @@
     };
     loadMap().then(paths => {
       if (!surface.isConnected) return;
-      mapShapes = new Map(paths);
-      drawMap();
+      const mapShapes = new Map(paths);
+      const highestCount = ranked[0].total;
+      surface.innerHTML = `<svg viewBox="174 100 959 593" role="group" aria-label="U.S. regions in IgAN studies">${reportedRegions.map(({name,states,total}) => {
+        const [x,y] = labelPositions[name];
+        return `<g role="button" tabindex="0" aria-label="${name}" aria-pressed="${name === selected}" data-region-choice="${name}" style="--region-weight:${highestCount ? total / highestCount : 0}">
+          ${states.split(' ').map(state => `<path d="${escape(mapShapes.get(state))}"></path>`).join('')}
+          <text x="${x}" y="${y}" text-anchor="middle" aria-hidden="true">${name}</text>
+        </g>`;
+      }).join('')}</svg>`;
     }).catch(() => { surface.textContent = 'Map unavailable.'; });
   }
 
@@ -429,9 +395,9 @@
     const frame = document.createElement('div');
     frame.className = 'dash';
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
-      <section class="panel study-map"><div class="study-map-header"><h2>Study geography</h2><div data-map-study></div></div>
+      <section class="panel study-map"><h2>Study geography</h2>
         <div class="study-map-layout"><figure><div class="map-surface" data-comparison-map>Loading map…</div>
-          <figcaption><strong data-map-legend></strong> The map shows one study at a time because samples can overlap.</figcaption></figure>
+          <figcaption>Darker blue shows more reported records. The totals add patients or episodes as reported by each study. Study samples can overlap.</figcaption></figure>
           <div class="region-detail"><button type="button" data-region-overview hidden>All regions</button><div data-region-studies aria-live="polite"></div></div>
         </div>
       </section>`;
