@@ -430,21 +430,26 @@
 /* One map and a regional breakdown for the cohort comparison. */
 .dash .study-map-layout { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(225px, 1fr); align-items:start; gap:clamp(16px, 3vw, 32px); }
 .dash .study-map-layout figure { margin:0; }
-.dash .study-map .map-surface { background:#fff; border-color:var(--line); }
+.dash .study-map .map-surface { background:#fff; border-color:var(--line); --region-pale:#eef5fa; --region-deep:#72a8d4; }
 .dash .study-map [data-region-choice] { cursor:pointer; }
-.dash .study-map [data-region-choice] path { fill:#d6e2ed; stroke:#718699; stroke-width:1; }
+.dash .study-map [data-region-choice] path { fill:color-mix(in srgb, var(--region-deep) calc(var(--region-weight) * 100%), var(--region-pale)); stroke:#718699; stroke-width:1; }
 .dash .study-map [data-region-choice]:hover path,
-.dash .study-map [data-region-choice]:focus-visible path { fill:#b6cfe6; }
-.dash .study-map [data-region-choice][aria-pressed=true] path { fill:#91badb; stroke:#335f82; }
+.dash .study-map [data-region-choice]:focus-visible path,
+.dash .study-map [data-region-choice][aria-pressed=true] path { stroke:var(--ink); stroke-width:2; }
 .dash .study-map [data-region-choice]:focus-visible { outline:none; }
 .dash .study-map [data-region-choice]:focus-visible text { text-decoration:underline; }
 .dash .study-map [data-region-choice] text { font:700 27px var(--sans); fill:#17344c; paint-order:stroke; stroke:#fff; stroke-width:5; stroke-linejoin:round; }
-.dash .study-map [data-region-choice] .study-footprint { fill:none; stroke:#874a9c; stroke-width:3; stroke-dasharray:5 3; pointer-events:none; }
-.dash .study-map figcaption { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:7px; font-size:12px; }
-.dash .study-footprint-key::before { content:''; display:inline-block; width:13px; margin-right:5px; vertical-align:middle; border-top:2px dashed #874a9c; }
+.dash .study-map [data-region-choice] tspan { font-size:1.15em; }
+.dash .study-map figcaption { margin-top:7px; font-size:12px; }
 .dash .region-detail h3 { font-size:19px; margin:0 0 2px; }
 .dash .region-detail p { margin:0 0 5px; }
 .dash .region-detail h4 { margin:12px 0 3px; font-size:12px; }
+.dash [data-region-overview] { float:right; margin-left:8px; padding:3px 8px; border:1px solid var(--line); border-radius:5px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; cursor:pointer; }
+.dash .region-overview { list-style:none; margin:8px 0 6px; padding:0; }
+.dash .region-overview li { display:flex; justify-content:space-between; gap:12px; padding:5px 8px; border-bottom:1px solid var(--line); }
+.dash .region-overview strong { font-variant-numeric:tabular-nums; }
+.dash .region-overview .region-largest { font-weight:700; background:var(--soft); }
+.dash .region-detail .region-study-peak { margin-top:13px; font-size:13px; }
 .dash .region-shares, .dash .region-locations { list-style:none; margin:0; padding:0; }
 .dash .region-shares li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:8px; padding:4px 0; border-bottom:1px solid var(--line); font-size:12px; line-height:1.3; }
 .dash .region-study-name { grid-column:1; font-weight:600; }
@@ -452,14 +457,8 @@
 .dash .region-shares strong { grid-column:2; grid-row:1 / span 2; text-align:right; font-variant-numeric:tabular-nums; }
 .dash .region-locations li { display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:12px; }
 .dash .region-locations small { color:var(--muted); text-align:right; }
-[data-theme=dark] .dash .study-map .map-surface { background:#000; }
-[data-theme=dark] .dash .study-map [data-region-choice] path { fill:#252e38; stroke:#718699; }
-[data-theme=dark] .dash .study-map [data-region-choice]:hover path,
-[data-theme=dark] .dash .study-map [data-region-choice]:focus-visible path { fill:#36506a; }
-[data-theme=dark] .dash .study-map [data-region-choice][aria-pressed=true] path { fill:#436d90; stroke:#9fbed8; }
+[data-theme=dark] .dash .study-map .map-surface { background:#000; --region-pale:#19222e; --region-deep:#4f7fa8; }
 [data-theme=dark] .dash .study-map [data-region-choice] text { fill:#fff; stroke:#111a23; }
-[data-theme=dark] .dash .study-map [data-region-choice] .study-footprint,
-[data-theme=dark] .dash .study-footprint-key::before { stroke:#e7aef5; border-color:#e7aef5; }
 @media (max-width: 740px) {
   .dash .study-map-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
 }

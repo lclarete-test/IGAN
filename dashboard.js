@@ -299,19 +299,41 @@
   function mountComparisonMap(frame) {
     const surface = frame.querySelector('[data-comparison-map]');
     const detail = frame.querySelector('[data-region-studies]');
+    const overviewButton = frame.querySelector('[data-region-overview]');
     const distributions = data.cohorts.filter(c => c.regions || c.regionRates).map(c => ({cohort:c, regions:regionOptions(c)}));
     const studyAreas = data.cohorts.filter(c => c.studyArea || c.coverage);
-    const footprints = new Set(studyAreas.flatMap(c => c.studyArea?.states.split(' ') ?? []));
     const labelPositions = {Northeast:[1027,270],Midwest:[737,299],South:[807,484],West:[419,305]};
-    let selected = 'South';
+    // Keep patient counts from one cohort instead of summing overlapping samples.
+    const baseline = distributions.find(({cohort}) => cohort.id === 'optum');
+    const rankedRegions = [...baseline.regions].sort((a,b) => b.count - a.count);
+    const largest = rankedRegions[0];
+    const studyLeaders = rankedRegions.map(({key}) => ({key,studies:distributions.filter(({regions}) => {
+      const share = regions.find(row => row.key === key).share;
+      return regions.every(row => row.key === key || row.share < share);
+    }).length})).sort((a,b) => b.studies - a.studies);
+    const leadingRegion = studyLeaders[0];
+    let selected = null;
 
-    const select = name => {
-      const definition = data.regions.find(([region]) => region === name);
-      if (!definition) return;
+    const updateSelection = name => {
       selected = name;
       for (const group of surface.querySelectorAll('[data-region-choice]')) {
         group.setAttribute('aria-pressed',String(group.dataset.regionChoice === selected));
       }
+      overviewButton.hidden = name === null;
+    };
+
+    const showOverview = () => {
+      updateSelection(null);
+      detail.innerHTML = `<h3>Patients recorded by region</h3><p class="muted">${shortStudyName(baseline.cohort.name)} · ${fmt(baseline.cohort.n)} patients</p>
+        <ul class="region-overview">${rankedRegions.map(row => `<li${row === largest ? ' class="region-largest"' : ''}><span>${escape(row.key)}</span><strong>${fmt(row.count)}</strong></li>`).join('')}</ul>
+        <p class="muted">${escape(baseline.cohort.other[0])} region: ${fmt(baseline.cohort.other[1])}.</p>
+        <p class="region-study-peak"><strong>${escape(leadingRegion.key)} led in ${fmt(leadingRegion.studies)} of ${fmt(distributions.length)} study samples.</strong></p>`;
+    };
+
+    const select = name => {
+      const definition = data.regions.find(([region]) => region === name);
+      if (!definition) return;
+      updateSelection(name);
       const regions = new Set(definition[1].split(' '));
       const rows = distributions.map(({cohort,regions}) => ({cohort,...regions.find(row => row.key === name)}))
         .sort((a,b) => b.share - a.share);
@@ -329,17 +351,22 @@
         ${locations.length ? `<h4>Study locations without regional counts</h4><ul class="region-locations">${locations.map(row => `<li>${escape(row.name)} <small>${escape(row.label)}</small></li>`).join('')}</ul>` : ''}`;
     };
 
-    select(selected);
+    showOverview();
+    overviewButton.onclick = () => {
+      const previous = [...surface.querySelectorAll('[data-region-choice]')].find(group => group.dataset.regionChoice === selected);
+      showOverview();
+      previous?.focus();
+    };
     loadMap().then(paths => {
       if (!surface.isConnected) return;
       const shapes = new Map(paths);
       surface.innerHTML = `<svg viewBox="174 100 959 593" role="group" aria-label="U.S. regions in IgAN studies">${data.regions.map(([region,states]) => {
         const [x,y] = labelPositions[region];
-        const statesInRegion = states.split(' ');
-        return `<g role="button" tabindex="0" aria-label="${region}" aria-pressed="${region === selected}" data-region-choice="${region}">
-          ${statesInRegion.map(state => `<path d="${escape(shapes.get(state))}"></path>`).join('')}
-          ${statesInRegion.filter(state => footprints.has(state)).map(state => `<path d="${escape(shapes.get(state))}" class="study-footprint" aria-hidden="true"></path>`).join('')}
-          <text x="${x}" y="${y}" text-anchor="middle" aria-hidden="true">${region}</text>
+        const {count} = baseline.regions.find(row => row.key === region);
+        return `<g role="button" tabindex="0" aria-label="${region}" aria-describedby="optum-count-${region}" aria-pressed="${region === selected}" data-region-choice="${region}" style="--region-weight:${count / largest.count}">
+          <desc id="optum-count-${region}">${fmt(count)} patients in ${shortStudyName(baseline.cohort.name)}</desc>
+          ${states.split(' ').map(state => `<path d="${escape(shapes.get(state))}"></path>`).join('')}
+          <text x="${x}" y="${y}" text-anchor="middle" aria-hidden="true">${region}<tspan x="${x}" dy="1.05em">${fmt(count)}</tspan></text>
         </g>`;
       }).join('')}</svg>`;
       surface.onclick = event => select(event.target.closest('[data-region-choice]')?.dataset.regionChoice);
@@ -358,8 +385,8 @@
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
       <section class="panel study-map"><h2>Study geography</h2>
         <div class="study-map-layout"><figure><div class="map-surface" data-comparison-map>Loading map…</div>
-          <figcaption>Select a region to compare the count there with each study’s total. <span class="study-footprint-key">Study or referral area</span></figcaption></figure>
-          <div class="region-detail" data-region-studies aria-live="polite"></div>
+          <figcaption><strong>Darker blue means more patients in the Optum study.</strong> Select a region to compare studies.</figcaption></figure>
+          <div class="region-detail"><button type="button" data-region-overview hidden>All regions</button><div data-region-studies aria-live="polite"></div></div>
         </div>
       </section>`;
     root.prepend(frame);
