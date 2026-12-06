@@ -458,30 +458,63 @@
     return {demographic,coverage,clinical,treatment};
   }
 
+  function chartFrame(title, body, caption='') {
+    if (!body) return '';
+    return `<article class="panel comparison-chart"><h3>${escape(title)}</h3><figure aria-label="${escape(title)}">${body}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure></article>`;
+  }
+
+  function studyMeta(cohort) {
+    const years = studyYears(cohort);
+    const period = years.length > 1 ? years[0]+'–'+years.at(-1) : years[0];
+    return `<strong>${escape(shortStudyName(cohort.name))}</strong>${cohort.n ? `<small>n=${fmt(cohort.n)}${period ? ' · '+period : ''}</small>` : ''}`;
+  }
+
+  function scalarBar(label, value, max, formatted, detail, color = '#315f91') {
+    const width = Math.max(0,Math.min(100,100*value/max));
+    return `<div class="comparison-bar"${detail ? ` title="${escape(detail)}"` : ''}><span class="comparison-bar-study">${label}</span><span class="comparison-bar-track" aria-hidden="true"><i style="width:${width}%;background:${color}"></i></span><strong>${escape(formatted)}</strong></div>`;
+  }
+
+  function studyMeasureGroups(rows, max, format) {
+    const studies = new Map();
+    for (const row of [...rows].sort((a,b) => a.studyIndex-b.studyIndex)) {
+      const key = row.study;
+      if (!studies.has(key)) studies.set(key,[]);
+      studies.get(key).push(row);
+    }
+    if (!studies.size) return '';
+    return `<div class="profile-study-groups">${[...studies].map(([study,items]) => {
+      const cohort = comparisonCohorts[items[0].studyIndex];
+      const title = cohort?.name === study ? studyMeta(cohort) : escape(shortStudyName(study));
+      return `<section class="profile-study-group"><h4>${title}</h4>${items.map(row => scalarBar(escape(row.category),row.value,max,format(row.value),row.detail)).join('')}</section>`;
+    }).join('')}</div>`;
+  }
+
   function comparisonBarGraph(title, rows, caption, max=100, format=value=>pct(value)) {
-    if (!rows.length) return '';
-    const colors=['#2767b2','#167c72','#aa6546','#7059a7','#c58b19','#337a9f','#a4455a','#61823d','#525f78','#bf6c28','#3b7795','#94656d','#74583e'];
-    const colorFor=row=>colors[row.studyIndex%colors.length];
-    const categories=[...new Set(rows.map(row=>row.category))];
-    const body=categories.map(category=>{
-      const categoryRows=rows.filter(row=>row.category===category).sort((a,b)=>a.studyIndex-b.studyIndex);
-      const duplicateHeading = categories.length === 1 && category === title;
-      const tag = duplicateHeading ? 'div' : 'section';
-      const heading = duplicateHeading ? '' : `<h4>${escape(category)}</h4>`;
-      return `<${tag} class="comparison-category">${heading}<div class="comparison-bars">${categoryRows.map(row=>{
-        const width=Math.max(0,Math.min(100,100*row.value/max));
-        const color=colorFor(row);
-        return `<div class="comparison-bar" title="${escape(shortStudyName(row.study))} · ${escape(format(row.value))}${row.detail ? ' · '+escape(row.detail) : ''}"><span class="comparison-bar-study"><i style="background:${color}"></i>${escape(shortStudyName(row.study))}</span><span class="comparison-bar-track"><i style="width:${width}%;background:${color}"></i></span><strong>${escape(format(row.value))}</strong></div>`;
-      }).join('')}</div></${tag}>`;
+    const categories = new Map();
+    for (const row of rows) {
+      if (!categories.has(row.category)) categories.set(row.category,[]);
+      categories.get(row.category).push(row);
+    }
+    const unpaired = [];
+    const comparisons = [...categories].map(([category,items]) => {
+      if (new Set(items.map(row => row.studyIndex)).size < 2) {
+        unpaired.push(...items);
+        return '';
+      }
+      const aligned = [...items].sort((a,b) => a.studyIndex-b.studyIndex);
+      return `<section class="comparison-category">${category === title ? '' : `<h4>${escape(category)}</h4>`}
+        ${aligned.map(row => {
+          const cohort = comparisonCohorts[row.studyIndex];
+          const label = cohort?.name === row.study ? studyMeta(cohort) : escape(shortStudyName(row.study));
+          return scalarBar(label,row.value,max,format(row.value),row.detail);
+        }).join('')}</section>`;
     }).join('');
-    return `<article class="panel comparison-chart"><h3>${escape(title)}</h3><figure aria-label="${escape(title)}"><div class="comparison-categories">${body}</div>${caption?`<figcaption>${escape(caption)}</figcaption>`:''}</figure></article>`;
+    return chartFrame(title,comparisons+studyMeasureGroups(unpaired,max,format),caption);
   }
 
   function comparisonRow(cohort, graphic, extra = '') {
-    const years = studyYears(cohort);
-    const period = years.length > 1 ? years[0]+'–'+years.at(-1) : years[0];
     return `<div class="profile-chart-row" data-study="${escape(cohort.id)}">
-      <div class="profile-study"><strong>${escape(shortStudyName(cohort.name))}</strong><small>n=${fmt(cohort.n)}${period ? ' · '+period : ''}</small></div>
+      <div class="profile-study">${studyMeta(cohort)}</div>
       <div class="profile-chart-cell">${graphic}</div><div class="profile-chart-value">${extra}</div></div>`;
   }
 
@@ -509,8 +542,8 @@
     [...scaled].sort((a,b) => (b.tenths-b.rounded)-(a.tenths-a.rounded)).slice(0,remaining).forEach(segment => segment.rounded++);
     const description = segment => segment.label+' '+pct(segment.rounded/10);
     return `<div class="profile-track" role="img" aria-label="${escape(scaled.map(description).join(', '))}">
-      ${scaled.map(segment => `<span class="profile-segment${segment.pattern ? ' profile-segment-muted' : ''}" style="width:${segment.tenths/10}%;background-color:${segment.color};color:${segment.text ?? '#fff'}" title="${escape(description(segment))}">
-        ${segment.tenths>=105 && !segment.pattern ? showNames
+      ${scaled.map(segment => `<span class="profile-segment" style="width:${segment.tenths/10}%;background-color:${segment.color};color:${segment.text ?? '#fff'}" title="${escape(description(segment))}">
+        ${segment.tenths>=85 ? showNames
           ? `<b>${escape(segment.label)}${segment.tenths>=190 ? `<span class="profile-band-share"> · ${pct(segment.rounded/10)}</span>` : ''}</b>`
           : `<b>${pct(segment.rounded/10)}</b>` : ''}
       </span>`).join('')}
@@ -532,22 +565,14 @@
     return comparisonPanel('Sex distribution',rows,{legend,extraHeading:'Unclassified'});
   }
 
-  function ethnicityDistributionChart(cohorts, field, title) {
+  function raceDistributionChart(cohorts) {
     const raceCategories = [
       ['White','#315f91'], ['Black','#a83f70'], ['Asian (incl. Asian/PI)','#0e8b7d'], ['Hispanic / Latino','#ad582b'],
       ['American Indian / Alaska Native','#7250a3'], ['Native Hawaiian / Pacific Islander','#3686ad'],
       ['AI/AN or NH/PI (combined)','#88624f'], ['Multiple races','#547432']
     ];
-    const ethnicCategories = [['Hispanic / Latino','#ad582b'],['Not Hispanic','#315f91'],['Breakdown unavailable','#d2dbe1']];
-    const ethnicity = field === 'ethnicity';
-    const legend = ethnicity ? ethnicCategories : raceCategories;
     const classify = label => {
       const value = label.toLowerCase();
-      if (ethnicity) {
-        if (/not\s+hispanic|non[- ]?hispanic/.test(value)) return 'Not Hispanic';
-        if (/hispanic|latino/.test(value)) return 'Hispanic / Latino';
-        return null;
-      }
       if (/ai\/an or nh\/pi/.test(value)) return 'AI/AN or NH/PI (combined)';
       if (/native hawaiian/.test(value)) return 'Native Hawaiian / Pacific Islander';
       if (/american indian|alaska native/.test(value)) return 'American Indian / Alaska Native';
@@ -559,33 +584,46 @@
       return null;
     };
     const rows = cohorts.flatMap(cohort => {
-      if (!cohort[field]?.length) return [];
+      if (!cohort.race?.length) return [];
       const counts = new Map();
-      for (const [label,count] of cohort[field]) {
+      for (const [label,count] of cohort.race) {
         const category = classify(label);
         if (category) counts.set(category,(counts.get(category) ?? 0)+count);
       }
       const denominator = cohort.demographicsAsRates ? 100 : cohort.n;
-      const totalReported = cohort[field].reduce((sum,[,count]) => sum+count,0);
+      const totalReported = cohort.race.reduce((sum,[,count]) => sum+count,0);
       const known = [...counts.values()].reduce((sum,count) => sum+count,0);
-      const partial = ethnicity && !counts.has('Not Hispanic') && totalReported < denominator;
-      if (partial) counts.set('Breakdown unavailable',denominator-known);
-      const segments = legend.map(([label,color]) => ({label,color,count:counts.get(label) ?? 0,pattern:label==='Breakdown unavailable'}));
-      const outside = partial ? '—' : shareOutside(Math.max(totalReported,denominator)-known,denominator);
-      return [comparisonRow(cohort,comparisonStack(segments),outside)];
+      const segments = raceCategories.map(([label,color]) => ({label,color,count:counts.get(label) ?? 0}));
+      return [comparisonRow(cohort,comparisonStack(segments),shareOutside(Math.max(totalReported,denominator)-known,denominator))];
     });
-    return comparisonPanel(title,rows,{legend,extraHeading:'Unclassified'});
+    return comparisonPanel('Race distribution',rows,{legend:raceCategories,extraHeading:'Unclassified'});
+  }
+
+  function hispanicShareChart(cohorts) {
+    const rows = cohorts.flatMap(cohort => {
+      const reported = cohort.ethnicity?.filter(([label]) => /^(hispanic|latino)/i.test(label));
+      if (!reported?.length) return [];
+      const count = reported.reduce((sum,[,n]) => sum+n,0);
+      const rate = cohort.demographicsAsRates ? count : 100*count/cohort.n;
+      return [scalarBar(studyMeta(cohort),rate,100,pct(rate),cohort.demographicsAsRates ? 'Published percentage' : fmt(count)+' of '+fmt(cohort.n))];
+    });
+    return chartFrame('Hispanic or Latino',rows.join(''),'Share of the full study sample.');
   }
 
   function ageDistributionSection(cohorts) {
     const ageColor = lower => lower<20?'#d8e8ef':lower<30?'#bdd8e5':lower<40?'#98c4d8':lower<50?'#6fa8c2':lower<60?'#4b8ca9':lower<70?'#326f8e':'#1e526f';
     const ageLower = label => /under|below|less than/i.test(label) ? 0 : Number(label.match(/\d+/)?.[0]);
     const rows = cohorts.flatMap(cohort => {
-      if (cohort.age?.length) {
-        const bands = cohort.age.map(([label,count]) => ({label,count,lower:ageLower(label)})).filter(item => Number.isFinite(item.lower)).sort((a,b) => a.lower-b.lower);
-        const known = bands.reduce((sum,item) => sum+item.count,0);
-        return [comparisonRow(cohort,comparisonStack(bands.map(item => ({...item,color:ageColor(item.lower),text:item.lower<50?'#183239':'#fff'})),{showNames:true}),shareOutside(cohort.n-known,cohort.n))];
-      }
+      if (!cohort.age?.length) return [];
+      const bands = cohort.age.map(([label,count]) => ({label,count,lower:ageLower(label)})).filter(item => Number.isFinite(item.lower)).sort((a,b) => a.lower-b.lower);
+      const known = bands.reduce((sum,item) => sum+item.count,0);
+      return [comparisonRow(cohort,comparisonStack(bands.map(item => ({...item,color:ageColor(item.lower),text:item.lower<50?'#183239':'#fff'})),{showNames:true}),shareOutside(cohort.n-known,cohort.n))];
+    });
+    return comparisonPanel('Age distribution',rows,{extraHeading:'Unclassified'});
+  }
+
+  function ageSummarySection(cohorts) {
+    const rows = cohorts.flatMap(cohort => {
       const stats = cohort.ageStats?.filter(([label]) => /^(mean|median) age/i.test(label));
       if (!stats?.length) return [];
       const compact = stats.map(([label,value]) => {
@@ -595,7 +633,7 @@
       }).join('');
       return [comparisonRow(cohort,`<div class="profile-age-stats" title="${escape(cohort.ageStats.map(([label,value]) => label+' '+value).join(' · '))}">${compact}</div>`)];
     });
-    return comparisonPanel('Age by study',rows,{extraHeading:'Unclassified'});
+    return chartFrame('Mean and median age',rows.join(''));
   }
 
   function insuranceDistributionChart(cohorts) {
@@ -651,41 +689,26 @@
   }
 
   function careUseComparison(cohorts) {
-    const services = ['Inpatient', 'Outpatient', 'ED visits', 'Pharmacy'];
-    const rateCell = (rate, count, n) => rate == null
-      ? '<span class="muted">Suppressed</span>'
-      : `<strong>${pct(rate)}</strong><small aria-label="${fmt(count)} of ${fmt(n)} patients">${fmt(count)}/${fmt(n)}</small>`;
-    const optum = data.optum.map(([measure, rows]) => `
-      <section class="care-use-group">
-        <h4>Optum claims by ${escape(measure === 'CKD stage' ? measure : measure.toLowerCase())}</h4>
-        ${table([measure, ...services], rows.map(([label, n,,,,,, ...counts]) => {
-          const rowLabel = label + ' (n=' + fmt(n) + ')';
-          return [rowLabel, ...counts.slice(0, services.length).map(count => rateCell(100 * count / n, count, n))];
-        }))}
-      </section>`).join('');
-    const medicareGroups = data.medicare.map(([label, groups, use]) => ({label, n:groups[0][1], use}));
-    const medicareServices = [...new Set(medicareGroups.flatMap(group => group.use.map(([label]) => label)))];
-    const medicareRows = medicareServices.map(label => [label, ...medicareGroups.map(({use, n}) => {
-      const entry = use.find(([service]) => service === label);
-      return entry ? rateCell(entry[2], entry[1], n) : '<span class="muted">Unreported</span>';
-    })]);
-    const cohort = cohorts.find(study => study.careUse);
-    const clinic = cohort ? `<section class="care-use-group">
-        <h4>${escape(shortStudyName(cohort.name))} · 12-month baseline period</h4>
-        ${table(['Measure', 'Result'], [
-          ['Patients hospitalized', rateCell(100 * cohort.careUse.hospitalizations / cohort.n, cohort.careUse.hospitalizations, cohort.n)],
-          ['Outpatient visits per patient', '<strong>Median ' + fmt(cohort.careUse.medianOutpatientVisits) + '</strong><small>IQR ' + escape(cohort.careUse.outpatientIqr) + '</small>']
-        ])}
-      </section>` : '';
-    return `<article class="panel comparison-chart comparison-chart-wide care-use-comparison">
+    const services = ['Hospital admission','Outpatient','Emergency department','Pharmacy','Home health','Skilled nursing facility','Hospice'];
+    const rateCell = (count, n, rate) => count == null ? 'Suppressed' : `<strong>${pct(rate)}</strong><small>${fmt(count)}/${fmt(n)}</small>`;
+    const row = (label, n, values) => `<tr><th scope="row">${escape(label)} <small>n=${fmt(n)}</small></th>${services.map(service => `<td>${values.get(service) ?? '—'}</td>`).join('')}</tr>`;
+    const group = (title, rows) => `<tbody><tr class="care-use-source"><th scope="rowgroup" colspan="${services.length+1}">${escape(title)}</th></tr>${rows.join('')}</tbody>`;
+    const optum = data.optum.map(([measure, rows]) => group('Optum claims · '+measure,rows.map(([label,n,,,,,,...counts]) =>
+      row(label,n,new Map(counts.slice(0,4).map((count,i) => [services[i],rateCell(count,n,100*count/n)])))
+    ))).join('');
+    const medicare = group('Medicare · after dialysis or transplant registration',data.medicare.map(([label,groups,use]) => {
+      const n = groups[0][1];
+      return row(label,n,new Map(use.map(([service,count,rate]) => [service,rateCell(count,n,rate)])));
+    }));
+    const clinic = cohorts.find(study => study.careUse);
+    const cure = clinic ? group('CURE-CKD · 12-month baseline',[row('All patients',clinic.n,new Map([
+      ['Hospital admission',rateCell(clinic.careUse.hospitalizations,clinic.n,100*clinic.careUse.hospitalizations/clinic.n)]
+    ]))]) : '';
+    return `<article class="panel comparison-chart care-use-comparison">
       <h3>Health care use by service</h3>
-      <p class="muted">Patients with recorded use by service. ED = emergency department.</p>
-      ${clinic}
-      ${optum}
-      <section class="care-use-group">
-        <h4>Medicare after dialysis or transplant registration</h4>
-        ${table(['Service', ...medicareGroups.map(({label,n}) => label + ' (n=' + fmt(n) + ')')], medicareRows)}
-      </section>
+      <div class="care-use-table"><table aria-label="Health care use by service"><thead><tr><th scope="col">Patient group</th>${services.map(service => `<th scope="col">${escape(service)}</th>`).join('')}</tr></thead>${cure}${optum}${medicare}</table></div>
+      <p class="muted">Cells show the share of patients who used each service. — = share unavailable.</p>
+      ${clinic ? `<p class="muted">CURE-CKD recorded a median of ${fmt(clinic.careUse.medianOutpatientVisits)} outpatient visits per patient (IQR ${escape(clinic.careUse.outpatientIqr)}).</p>` : ''}
     </article>`;
   }
 
@@ -704,9 +727,10 @@
       const plot = comparisonBarGraph;
       if(key==='demographic'){
         graphs.push(ageDistributionSection(comparisonCohorts));
+        graphs.push(ageSummarySection(comparisonCohorts));
         graphs.push(sexDistributionByStudy(comparisonCohorts));
-        graphs.push(ethnicityDistributionChart(comparisonCohorts,'race','Race distribution'));
-        graphs.push(ethnicityDistributionChart(comparisonCohorts,'ethnicity','Ethnicity reported separately'));
+        graphs.push(raceDistributionChart(comparisonCohorts));
+        graphs.push(hispanicShareChart(comparisonCohorts));
       }
       if(key==='coverage'){
         graphs.push(insuranceDistributionChart(comparisonCohorts));
@@ -757,7 +781,7 @@
       if(key==='treatment'){
         const meds=[];
         for(const c of comparisonCohorts) for(const chart of c.charts??[]) if(/medication use|selected medications/i.test(chart.title)) meds.push(...percentageRows(c,chart.rows,c.n));
-        graphs.push(plot('Medication use',meds,''));
+        graphs.push(chartFrame('Medication use by study',studyMeasureGroups(meds,100,pct)));
         const modality=[];for(const c of comparisonCohorts)for(const chart of c.charts??[])if(/treatment modality/i.test(chart.title))modality.push(...chart.rates.map(([label,value,count])=>({study:c.name,studyIndex:getStudyIndex(c),category:label,value,detail:fmt(count)+' patients'})));
         graphs.push(plot('Kidney-failure treatment modality',modality,''));
         const medicareIndex = comparisonCohorts.findIndex(c => c.id === 'medicare');
@@ -798,7 +822,7 @@
     }
     const sourcePanel=document.createElement('section');
     sourcePanel.className='comparison-sources';
-    sourcePanel.innerHTML=`<h2>Sources and methods</h2><p class="muted">Studies are ordered by the latest year of data. The unclassified column shows the share outside the known categories. Gray bands show sample portions without a published ethnicity breakdown. Age bands follow each source’s cutoffs.</p><ol>${[...sources.values()].map(item=>`<li><strong>${escape(item.name)}</strong>${item.description?' · '+escape(item.description):''} · ${source(item.sourceKey,item.citation)}${item.note ? ' <small>'+escape(item.note)+'</small>' : ''}</li>`).join('')}</ol>`;
+    sourcePanel.innerHTML=`<h2>Sources and methods</h2><p class="muted">Studies are ordered by the latest year of data. The unclassified column shows the share outside the known categories. Age bands follow each source’s cutoffs.</p><ol>${[...sources.values()].map(item=>`<li><strong>${escape(item.name)}</strong>${item.description?' · '+escape(item.description):''} · ${source(item.sourceKey,item.citation)}${item.note ? ' <small>'+escape(item.note)+'</small>' : ''}</li>`).join('')}</ol>`;
     frame.append(sourcePanel);
   }
 
