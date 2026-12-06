@@ -42,180 +42,66 @@
 .dash .summary div { background: var(--soft); border-radius: 8px; padding: 12px; }
 .dash .summary strong { display: block; font: 500 clamp(19px, 3vw, 31px)/1.1 var(--serif); margin-bottom: 5px; }
 .dash .source { margin-top: 16px; }
-.dash .study-variable { border-top: 1px solid var(--line); padding: 22px 0; }
-.dash .study-variable > header { margin-bottom: 14px; }
-.dash .study-variable > header h3 { font: 500 21px/1.2 var(--serif); margin-bottom: 5px; }
-.dash .study-variable > header p { margin: 4px 0; }
-.dash .cohort-explorer [data-variable-charts] { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.dash .comparison-chart { margin: 0; }
-.dash .comparison-chart > h3 { font: 500 22px/1.2 var(--serif); margin: 0 0 8px; }
-.dash .comparison-chart figure { margin-top: 12px; }
-.dash .comparison-row { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(90px, 5fr) minmax(100px, 1.25fr); align-items: center; gap: 12px; margin: 8px 0; }
-.dash .comparison-label strong { display: block; font-size: 12px; line-height: 1.25; }
-.dash .comparison-label small, .dash .comparison-value small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.3; margin-top: 2px; }
-.dash .comparison-value { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
-.dash .comparison-value a { font-size: 11px; font-weight: 400; }
+
 @media (max-width: 700px) {
   .dash .map-layout { grid-template-columns: 1fr; gap: 8px; }
   .dash .metric-row { grid-template-columns: minmax(80px, 1fr) minmax(35px, 1fr) minmax(48px, auto); }
   .dash .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dash .comparison-row { grid-template-columns: minmax(105px, 1.3fr) minmax(45px, 2fr) minmax(75px, .9fr); gap: 7px; }
 }
 
-/* Cross-study comparison: keep maps first, then grouped horizontal bars. */
-.dash .study-overview { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:18px 0 30px; }
-.dash .study-overview > strong { font-size:12px; margin-right:4px; }
-.dash .study-overview > span { border:1px solid var(--line); border-radius:999px; padding:4px 9px; color:var(--muted); font-size:11px; line-height:1.35; }
-.dash .cohort-explorer [data-variable-charts] { display:grid; grid-template-columns:1fr; gap:12px; }
-.dash .comparison-chart { padding:clamp(16px, 2.4vw, 25px); }
-.dash .comparison-chart > h3 { font:500 21px/1.2 var(--serif); margin:0 0 14px; }
+/* All study charts share one grid so their tracks start at the same x-position. */
+.dash .cohort-explorer {
+  --study-cols: minmax(0, 215px) minmax(0, 1fr) 116px;
+  --study-gap: 14px;
+}
+.dash .comparison-topic { margin-block:26px 34px; scroll-margin-top:85px; }
+.dash .comparison-topic + .comparison-topic { border-top:1px solid var(--line); padding-top:22px; }
+.dash .comparison-topic > h2 { margin-bottom:12px; }
+.dash .cohort-explorer [data-variable-charts] { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.dash .cohort-explorer .comparison-chart { padding:15px 18px; margin:0; }
+.dash .comparison-chart > h3 { font:500 21px/1.2 var(--serif); margin:0 0 10px; }
 .dash .comparison-chart figure { margin:0; }
-.dash .comparison-axis { display:grid; grid-template-columns:minmax(150px, 1.2fr) minmax(0, 4fr) minmax(78px, .65fr); gap:10px; margin:0 0 -8px; color:var(--muted); font-size:10px; font-variant-numeric:tabular-nums; }
-.dash .comparison-axis span:nth-child(2) { text-align:left; }
-.dash .comparison-axis span:nth-child(3) { text-align:right; }
-.dash .comparison-category { border-top:1px solid var(--line); padding:13px 0 8px; }
-.dash .comparison-category h4 { margin:0 0 8px; font-size:13px; line-height:1.3; font-weight:750; }
-.dash .comparison-bar { display:grid; grid-template-columns:minmax(150px, 1.2fr) minmax(0, 4fr) minmax(78px, .65fr); align-items:center; gap:10px; min-height:27px; margin:3px 0; }
-.dash .comparison-bar-study { display:flex; align-items:center; gap:7px; min-width:0; color:var(--muted); font-size:11px; line-height:1.25; }
-.dash .comparison-bar-study i { width:8px; height:8px; flex:0 0 8px; border-radius:2px; }
-.dash .comparison-bar-track { display:block; height:12px; min-width:0; overflow:hidden; border-radius:2px; background-color:var(--soft); background-image:linear-gradient(to right, transparent calc(100% - 1px), var(--line) calc(100% - 1px)); background-size:25% 100%; }
-.dash .comparison-bar-track i { display:block; height:100%; min-width:0; border-radius:2px; }
-.dash .comparison-bar > strong { text-align:right; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.dash .comparison-bar > strong small { display:block; color:var(--muted); font-size:9px; font-weight:400; line-height:1.1; }
-.dash .comparison-chart figcaption { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; font-size:11px; }
-.dash .comparison-sources { border-top:2px solid var(--line); margin-top:36px; padding-top:24px; }
-.dash .comparison-sources h2 { font:500 24px/1.2 var(--serif); margin:0 0 12px; }
-.dash .comparison-sources ol { margin:0; padding-left:22px; columns:2; column-gap:36px; }
-.dash .comparison-sources li { break-inside:avoid; color:var(--muted); font-size:11px; line-height:1.5; padding:5px 0; }
+.dash .comparison-chart figcaption { font-size:11px; margin-top:8px; }
+.dash .profile-chart-row, .dash .comparison-bar {
+  display:grid; grid-template-columns:var(--study-cols); align-items:center;
+  column-gap:var(--study-gap); min-height:32px; padding:4px 0; border-top:1px solid var(--line);
+}
+.dash .profile-study, .dash .profile-chart-cell, .dash .comparison-bar-study { min-width:0; }
+.dash .profile-study strong { display:block; font-size:12px; line-height:1.2; }
+.dash .profile-study small { display:block; font-size:10px; line-height:1.2; color:var(--muted); }
+.dash .profile-axis { border-top:0; min-height:18px; padding:0 0 3px; color:var(--muted); font-size:10px; }
+.dash .profile-axis > div { display:flex; justify-content:space-between; }
+.dash .profile-axis > :last-child, .dash .profile-chart-value, .dash .comparison-bar > strong { text-align:right; }
+.dash .profile-chart-value, .dash .comparison-bar > strong { color:var(--ink); font-size:11px; font-variant-numeric:tabular-nums; line-height:1.2; }
+.dash .profile-track { display:flex; min-width:0; height:15px; border-radius:1px; overflow:hidden; background:var(--soft); }
+.dash .profile-segment { display:flex; flex:none; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap; font-size:9px; line-height:1; font-variant-numeric:tabular-nums; }
+.dash .profile-segment + .profile-segment { box-shadow:inset 1px 0 0 #ffffff75; }
+.dash .profile-segment-muted { background-image:repeating-linear-gradient(135deg, transparent 0 4px, #53667844 4px 5px); }
+.dash .profile-legend { display:flex; flex-wrap:wrap; gap:4px 13px; margin:0 0 7px; color:var(--muted); font-size:11px; }
+.dash .profile-legend span { display:inline-flex; align-items:center; gap:5px; }
+.dash .profile-legend i { width:9px; height:9px; border-radius:1px; }
+.dash .profile-age-stats { display:flex; flex-wrap:wrap; column-gap:12px; color:var(--muted); font-size:11px; line-height:1.25; }
+.dash .profile-age-stats strong { color:var(--ink); }
+.dash .comparison-category + .comparison-category { margin-top:12px; }
+.dash .comparison-category h4 { font-size:13px; margin:0 0 4px; }
+.dash .comparison-bar { min-height:24px; }
+.dash .comparison-bar-study { display:flex; align-items:center; gap:6px; font-size:11px; line-height:1.25; }
+.dash .comparison-bar-study i { width:7px; height:7px; flex:0 0 7px; border-radius:1px; }
+.dash .comparison-bar-track { display:block; min-width:0; height:9px; background:var(--soft); overflow:hidden; border-radius:1px; }
+.dash .comparison-bar-track i { display:block; height:100%; }
+.dash .comparison-sources { margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+.dash .comparison-sources h2 { font-size:20px; margin:0 0 8px; }
+.dash .comparison-sources ol { margin:0; padding-left:22px; }
+.dash .comparison-sources li { color:var(--muted); font-size:12px; line-height:1.45; padding:3px 0; }
 .dash .comparison-sources strong { color:var(--ink); }
-@media (max-width: 700px) {
-  .dash .comparison-axis, .dash .comparison-bar { grid-template-columns:minmax(90px, 1.15fr) minmax(0, 2fr) minmax(65px, .7fr); gap:6px; }
-  .dash .comparison-bar-study { font-size:10px; }
-  .dash .comparison-bar > strong { font-size:11px; }
-  .dash .comparison-sources ol { columns:1; }
-}
-
-/* Compact comparison charts. */
-.dash .cohort-explorer [data-variable-charts] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.dash .comparison-chart { padding:14px 16px; }
-.dash .comparison-chart > h3 { font-size:18px; margin-bottom:8px; }
-.dash .comparison-chart figure { margin:0; }
-.dash .comparison-chart-wide { grid-column:1/-1; }
-.dash .comparison-categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 18px; }
-.dash .comparison-chart-wide .comparison-categories { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px 14px; }
-.dash .comparison-category { border-top:0; border-bottom:1px solid var(--line); padding:7px 0 8px; min-width:0; }
-.dash .comparison-category h4 { font-size:12px; margin:0 0 5px; }
-.dash .comparison-bar { grid-template-columns:minmax(84px,1.05fr) minmax(28px,1.8fr) minmax(42px,.55fr); gap:6px; min-height:20px; margin:2px 0; }
-.dash .comparison-bar-study { font-size:9px; gap:4px; }
-.dash .comparison-bar-study i { width:6px; height:6px; flex-basis:6px; }
-.dash .comparison-bar-track { height:7px; background-size:25% 100%; }
-.dash .comparison-bar > strong { font-size:10px; }
-.dash .comparison-axis, .dash .comparison-bar > strong small { display:none; }
-.dash .comparison-chart figcaption { font-size:10px; line-height:1.35; padding-top:7px; margin-top:7px; }
-.dash .comparison-sources { margin-top:22px; padding-top:16px; }
-.dash .comparison-sources h2 { font-size:19px; }
-@media (max-width: 850px) {
-  .dash .comparison-chart-wide .comparison-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-@media (max-width: 620px) {
-  .dash .cohort-explorer [data-variable-charts] { grid-template-columns:1fr; }
-  .dash .comparison-chart-wide { grid-column:auto; }
-  .dash .comparison-chart-wide .comparison-categories, .dash .comparison-categories { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; }
-  .dash .comparison-bar { grid-template-columns:minmax(66px,1fr) minmax(22px,1.5fr) 38px; gap:4px; }
-  .dash .comparison-bar-study { font-size:8px; }
-}
-
-/* One compact 100% sex bar per cohort. */
-.dash .sex-study-panel figure { margin:0; }
-.dash .sex-study-chart { display:grid; gap:2px; }
-.dash .sex-study-axis, .dash .sex-study-row { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,2fr); gap:14px; align-items:center; }
-.dash .sex-study-axis { color:var(--muted); font-size:10px; font-variant-numeric:tabular-nums; padding:0 0 2px; }
-.dash .sex-study-axis > div { display:flex; justify-content:space-between; }
-.dash .sex-study-row { min-height:37px; padding:4px 0; border-bottom:1px solid var(--line); }
-.dash .sex-study-meta { display:flex; align-items:baseline; gap:9px; min-width:0; white-space:nowrap; }
-.dash .sex-study-meta strong { overflow:hidden; text-overflow:ellipsis; font-size:12px; }
-.dash .sex-study-meta small { color:var(--muted); font-size:10px; white-space:nowrap; }
-.dash .sex-study-bar { display:flex; min-width:0; height:27px; overflow:hidden; border-radius:5px; color:#fff; font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; }
-.dash .sex-study-bar > span { display:flex; align-items:center; justify-content:center; min-width:0; white-space:nowrap; overflow:hidden; }
-.dash .sex-study-male { background:#3569a8; }
-.dash .sex-study-female { background:#cf7937; }
-@media(max-width:850px) {
-  .dash .sex-study-axis, .dash .sex-study-row { grid-template-columns:minmax(230px,.9fr) minmax(0,1.5fr); gap:9px; }
-  .dash .sex-study-meta { gap:6px; }
-  .dash .sex-study-meta strong { font-size:11px; }
-  .dash .sex-study-meta small { font-size:9px; }
-  .dash .sex-study-bar { font-size:9px; }
-}
-@media(max-width:620px) {
-  .dash .sex-study-axis, .dash .sex-study-row { grid-template-columns:1fr; gap:3px; }
-  .dash .sex-study-meta { white-space:normal; flex-wrap:wrap; }
-  .dash .sex-study-axis > span { display:none; }
-  .dash .sex-study-axis > div { padding-left:0; }
-}
-
-
-/* Compact, normalized ethnicity comparison across study cohorts. */
-.dash .ethnicity-panel { background:var(--paper); }
-.dash .ethnicity-panel > h3 { font:500 22px/1.2 var(--serif); margin:0 0 6px; }
-.dash .ethnicity-axis,
-.dash .ethnicity-row {
-  display:grid;
-  grid-template-columns:minmax(190px,.85fr) minmax(0,2.35fr) minmax(78px,.36fr);
-  gap:12px;
-  align-items:center;
-}
-.dash .ethnicity-axis { margin:8px 0 5px; color:var(--muted); font-size:10px; }
-.dash .ethnicity-axis > div { display:flex; justify-content:space-between; padding:0 2px; }
-.dash .ethnicity-axis strong { font-size:9px; line-height:1.15; text-align:right; }
-.dash .ethnicity-row { padding:7px 0; border-top:1px solid var(--line); }
-.dash .ethnicity-meta { min-width:0; }
-.dash .ethnicity-meta strong { display:block; color:var(--ink); font-size:12px; line-height:1.2; }
-.dash .ethnicity-meta small { display:block; margin-top:3px; color:var(--muted); font-size:10px; line-height:1.2; }
-.dash .ethnicity-track { position:relative; display:block; height:23px; overflow:hidden; border:1px solid var(--line); border-radius:3px; background:var(--soft); }
-.dash .ethnicity-segment { position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:center; border-right:1px solid var(--paper); color:#fff; font-size:10px; }
-.dash .ethnicity-segment b { font-weight:700; white-space:nowrap; }
-.dash .ethnicity-excluded { color:var(--muted); text-align:right; font-size:11px; font-variant-numeric:tabular-nums; }
-.dash .ethnicity-legend { display:flex; flex-wrap:wrap; gap:7px 17px; margin:13px 0 8px; }
-.dash .ethnicity-legend span { display:inline-flex; align-items:center; gap:6px; color:var(--ink); font-size:11px; line-height:1.3; }
-.dash .ethnicity-legend i { display:inline-block; width:12px; height:12px; flex:0 0 12px; border-radius:2px; }
-.dash .ethnicity-panel figcaption { margin-top:10px; }
-@media (max-width:700px) {
-  .dash .ethnicity-axis,
-  .dash .ethnicity-row { grid-template-columns:minmax(0,1fr) minmax(70px,.35fr); gap:7px 9px; }
-  .dash .ethnicity-axis > span { grid-column:1; }
-  .dash .ethnicity-axis > div { grid-column:1; grid-row:2; }
-  .dash .ethnicity-axis > strong { grid-column:2; grid-row:1; }
-  .dash .ethnicity-meta { grid-column:1; }
-  .dash .ethnicity-track { grid-column:1 / -1; grid-row:2; }
-  .dash .ethnicity-excluded { grid-column:2; grid-row:1; }
-  .dash .ethnicity-legend { gap:7px 12px; }
-}
-
-.dash .ethnicity-comparison-section {
-  grid-column:1/-1;
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:12px;
-}
-.dash .ethnicity-comparison-section > .ethnicity-panel {
-  grid-column:1/-1;
-}
-
-.dash .ethnicity-comparison-section {
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:clamp(16px,2.6vw,27px);
-  background:var(--paper);
-}
-.dash .ethnicity-comparison-section > .ethnicity-panel {
-  border:0;
-  border-radius:0;
-  padding:0;
-  margin:0;
-}
-.dash .ethnicity-comparison-section > .ethnicity-panel + .ethnicity-panel {
-  border-top:1px solid var(--line);
-  padding-top:20px;
+@media (max-width:760px) {
+  .dash .cohort-explorer { --study-cols:minmax(0, 1fr) minmax(0, 1.7fr) 67px; --study-gap:8px; }
+  .dash .cohort-explorer .comparison-chart { padding:12px 10px; }
+  .dash .profile-study strong, .dash .comparison-bar-study { font-size:10px; overflow-wrap:anywhere; }
+  .dash .profile-study small { font-size:9px; }
+  .dash .profile-segment { font-size:8px; }
+  .dash .profile-band-share { display:none; }
+  .dash .profile-legend { font-size:10px; }
 }
 
 .cost-story > section { margin: 32px 0; scroll-margin-top: 85px; min-width: 0; }
@@ -227,163 +113,6 @@
 .cost-story select { max-width: 100%; }
 
 
-/* Age distributions: preserve the source's age bands and show missing age separately. */
-.dash .age-comparison-section {
-  grid-column:1/-1;
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:18px;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:clamp(16px,2.6vw,27px);
-  background:var(--paper);
-}
-.dash .age-distribution, .dash .age-summary { min-width:0; }
-.dash .age-distribution > h3, .dash .age-summary > h3 {
-  font:500 21px/1.2 var(--serif);
-  margin:0 0 12px;
-}
-.dash .age-distribution figure { margin:0; }
-.dash .age-axis, .dash .age-study-row {
-  display:grid;
-  grid-template-columns:minmax(205px,.82fr) minmax(0,2.35fr) minmax(105px,.38fr);
-  gap:12px;
-  align-items:center;
-}
-.dash .age-axis { margin:7px 0 5px; color:var(--muted); font-size:10px; }
-.dash .age-axis > div { display:flex; justify-content:space-between; padding:0 2px; }
-.dash .age-axis > strong { font-size:9px; line-height:1.2; text-align:right; }
-.dash .age-study-row { padding:7px 0; border-top:1px solid var(--line); }
-.dash .age-meta { min-width:0; }
-.dash .age-meta strong { display:block; color:var(--ink); font-size:12px; line-height:1.2; }
-.dash .age-meta small { display:block; margin-top:3px; color:var(--muted); font-size:10px; line-height:1.3; }
-.dash .age-track { position:relative; display:block; height:29px; overflow:hidden; border:1px solid var(--line); border-radius:3px; background:var(--soft); }
-.dash .age-segment { position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:center; overflow:hidden; border-right:1px solid var(--paper); font-size:10px; line-height:1; white-space:nowrap; }
-.dash .age-segment b { padding:0 2px; font-weight:700; }
-.dash .age-outside { color:var(--muted); text-align:right; font-size:11px; font-variant-numeric:tabular-nums; }
-.dash .age-color-key { display:flex; align-items:center; gap:8px; margin:12px 0 5px; color:var(--muted); font-size:10px; }
-.dash .age-color-key i { width:130px; height:8px; border-radius:99px; background:linear-gradient(90deg,#d8e8ef,#bdd8e5,#98c4d8,#6fa8c2,#4b8ca9,#326f8e,#1e526f); }
-.dash .age-summary { border-top:1px solid var(--line); padding-top:17px; }
-.dash .age-summary-axis, .dash .age-summary-row {
-  display:grid;
-  grid-template-columns:minmax(205px,.82fr) minmax(0,2.35fr) minmax(105px,.38fr);
-  gap:12px;
-  align-items:center;
-}
-.dash .age-summary-axis { color:var(--muted); font-size:10px; padding-bottom:4px; }
-.dash .age-summary-axis > div { display:flex; justify-content:space-between; padding:0 2px; }
-.dash .age-summary-row { border-top:1px solid var(--line); padding:7px 0; }
-.dash .age-summary-track { position:relative; height:18px; border-radius:3px; background:linear-gradient(to right,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px)),var(--soft); }
-.dash .age-summary-track i { position:absolute; top:50%; width:11px; height:11px; border:2px solid var(--paper); border-radius:50%; background:#286f93; transform:translate(-50%,-50%); box-shadow:0 0 0 1px #286f93; }
-.dash .age-summary-row > strong { color:var(--ink); text-align:right; font-size:11px; white-space:nowrap; }
-.dash .age-summary > p { margin:9px 0 0; }
-@media (max-width:700px) {
-  .dash .age-axis, .dash .age-study-row,
-  .dash .age-summary-axis, .dash .age-summary-row {
-    grid-template-columns:minmax(0,1fr) 76px;
-    gap:6px 9px;
-  }
-  .dash .age-axis > span, .dash .age-summary-axis > span:first-child { grid-column:1; }
-  .dash .age-axis > div, .dash .age-summary-axis > div { grid-column:1; grid-row:2; }
-  .dash .age-axis > strong { grid-column:2; grid-row:1; }
-  .dash .age-meta { grid-column:1; }
-  .dash .age-track, .dash .age-summary-track { grid-column:1/-1; grid-row:2; }
-  .dash .age-outside, .dash .age-summary-row > strong { grid-column:2; grid-row:1; }
-  .dash .age-summary-axis > span:last-child { grid-column:2; grid-row:1; }
-}
-
-.dash .insurance-panel .ethnicity-axis,
-.dash .insurance-panel .ethnicity-row {
-  grid-template-columns:minmax(190px, .85fr) minmax(0, 3fr) 108px;
-}
-.dash .insurance-track {
-  display:flex;
-  height:28px;
-}
-.dash .insurance-segment {
-  flex:none;
-  display:grid;
-  place-items:center;
-  min-width:0;
-  overflow:hidden;
-  color:#fff;
-  font-size:11px;
-  white-space:nowrap;
-}
-.dash .insurance-segment + .insurance-segment { box-shadow:inset 1px 0 0 #ffffff72; }
-@media (max-width:850px) {
-  .dash .insurance-panel .ethnicity-axis,
-  .dash .insurance-panel .ethnicity-row { grid-template-columns:minmax(0, 1fr) 90px; }
-  .dash .insurance-panel .ethnicity-axis > div { grid-column:1 / -1; grid-row:2; }
-  .dash .insurance-panel .ethnicity-track { grid-column:1 / -1; grid-row:2; }
-  .dash .insurance-panel .ethnicity-excluded,
-  .dash .insurance-panel .ethnicity-axis > strong { grid-column:2; grid-row:1; }
-  .dash .insurance-segment { font-size:10px; }
-}
-
-.dash .comparison-topic { margin-block: 28px 34px; scroll-margin-top: 85px; }
-.dash .comparison-topic + .comparison-topic { border-top: 1px solid var(--line); padding-top: 24px; }
-.dash .comparison-topic > h2 { margin-bottom: 12px; }
-
-/* Readable comparisons for clinical measures, treatment, outcomes and costs. */
-.dash .comparison-topic-detailed { container-type: inline-size; }
-.dash .comparison-topic-detailed [data-variable-charts] {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-}
-.dash .comparison-topic-detailed .comparison-chart { padding: clamp(14px, 2vw, 24px); }
-.dash .comparison-topic-detailed .comparison-chart > h3 {
-  font-size: clamp(20px, 1.6vw, 25px);
-  margin-bottom: 12px;
-}
-.dash .comparison-topic-detailed .comparison-chart .comparison-categories {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px 24px;
-}
-.dash .comparison-topic-detailed .comparison-category {
-  border: 0;
-  padding: 0;
-}
-.dash .comparison-topic-detailed .comparison-category h4 {
-  font-size: 14px;
-  line-height: 1.35;
-  margin: 0 0 6px;
-}
-.dash .comparison-topic-detailed .comparison-bar {
-  grid-template-columns: minmax(130px, .9fr) minmax(0, 3fr) minmax(54px, max-content);
-  gap: 10px;
-  min-height: 28px;
-  margin: 3px 0;
-}
-.dash .comparison-topic-detailed .comparison-bar-study {
-  font-size: 13px;
-  gap: 7px;
-}
-.dash .comparison-topic-detailed .comparison-bar-study i { width: 8px; height: 8px; flex-basis: 8px; }
-.dash .comparison-topic-detailed .comparison-bar-track { height: 10px; }
-.dash .comparison-topic-detailed .comparison-bar > strong { font-size: 13px; }
-.dash .comparison-topic-detailed .comparison-chart figcaption { font-size: 12px; }
-@container (min-width: 780px) {
-  .dash .comparison-topic-detailed .comparison-chart .comparison-categories:not(.comparison-categories-single) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@container (max-width: 530px) {
-  .dash .comparison-topic-detailed .comparison-chart .comparison-category + .comparison-category {
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
-  }
-  .dash .comparison-topic-detailed .comparison-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 10px;
-    margin: 0;
-    padding-block: 5px;
-  }
-  .dash .comparison-topic-detailed .comparison-bar-study { overflow-wrap: anywhere; }
-  .dash .comparison-topic-detailed .comparison-bar-track { grid-column: 1 / -1; grid-row: 2; }
-  .dash .comparison-topic-detailed .comparison-bar > strong { grid-column: 2; grid-row: 1; }
-}
-
 .dash .neighborhood-indicators {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
@@ -393,17 +122,6 @@
 .dash .neighborhood-indicators > div { background: var(--soft); border-radius: 8px; padding: 12px; }
 .dash .neighborhood-indicators dt { font-size: 13px; }
 .dash .neighborhood-indicators dd { margin: 2px 0 0; font: 500 26px/1.2 var(--serif); }
-.dash .proteinuria-studies {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 395px), 1fr));
-  gap: 14px;
-  margin-bottom: 12px;
-}
-.dash .proteinuria-study { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-.dash .proteinuria-study h4 { font-size: 15px; margin: 0; }
-.dash .proteinuria-study p { margin: 1px 0 10px; }
-.dash .proteinuria-study .metric-row { grid-template-columns: minmax(0,1.5fr) minmax(28px,1fr) auto; }
-.dash .proteinuria-study .metric-row strong { text-align: right; }
 .dash .care-use-group { margin-top: 18px; }
 .dash .care-use-group h4 { font-size: 16px; margin: 0 0 5px; }
 .dash .care-use-group .table-wrap { overflow-x: auto; }
@@ -419,10 +137,7 @@
 .dash .care-use-group thead th { letter-spacing: 0; text-transform: none; }
 .dash .care-use-group tbody tr:nth-child(even) { background: var(--soft); }
 .dash .care-use-group td small { margin-top: 2px; font-variant-numeric: tabular-nums; }
-@container (max-width: 530px) {
-  .dash .proteinuria-study .metric-row { grid-template-columns: minmax(0,1fr) auto; gap: 3px 8px; }
-  .dash .proteinuria-study .metric-track { grid-column: 1 / -1; grid-row: 2; height: 9px; }
-  .dash .proteinuria-study .metric-row strong { grid-column: 2; grid-row: 1; }
+@media (max-width: 650px) {
   .dash .care-use-group :is(th,td) { padding: 7px 4px; font-size: 11px; }
   .dash .care-use-group td small { font-size: 10px; }
 }
