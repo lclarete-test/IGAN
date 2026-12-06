@@ -63,7 +63,7 @@
 .dash .comparison-chart figcaption { font-size:11px; margin-top:8px; }
 .dash .profile-chart-row, .dash .comparison-bar {
   display:grid; grid-template-columns:var(--study-cols); align-items:center;
-  column-gap:var(--study-gap); min-height:27px; padding:2px 0;
+  column-gap:var(--study-gap); min-height:23px; padding:2px 0;
 }
 .dash .profile-study, .dash .profile-chart-cell, .dash .comparison-bar-study { min-width:0; }
 .dash .profile-study, .dash .comparison-bar-study, .dash .profile-study-group h4 { display:flex; align-items:baseline; flex-wrap:wrap; gap:1px 6px; }
@@ -73,12 +73,14 @@
 .dash .profile-axis > div { display:flex; justify-content:space-between; }
 .dash .profile-axis > :last-child, .dash .profile-chart-value { text-align:left; }
 .dash .profile-chart-value, .dash .comparison-bar > strong { color:var(--ink); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.2; }
-.dash .profile-track { display:flex; min-width:0; height:31px; border-radius:4px; overflow:hidden; }
+.dash .profile-track { display:flex; min-width:0; height:24px; border-radius:4px; overflow:hidden; }
 .dash .profile-segment { display:flex; flex:none; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap; font-size:12px; line-height:1.1; font-variant-numeric:tabular-nums; container-type:inline-size; }
-.dash .profile-band-label { display:grid; gap:2px; text-align:center; }
-.dash .profile-band-share { font-size:10px; font-weight:600; }
+.dash .profile-band-label { text-align:center; font-size:11px; }
 @container (max-width: 35px) {
   .dash .profile-segment-label { visibility:hidden; }
+}
+@container (max-width: 69px) {
+  .dash .profile-band-label { visibility:hidden; }
 }
 .dash .profile-legend { display:flex; flex-wrap:wrap; gap:4px 13px; margin:0 0 7px; color:var(--muted); font-size:11px; }
 .dash .profile-legend span { display:inline-flex; align-items:center; gap:5px; }
@@ -88,7 +90,7 @@
 .dash .comparison-category + .comparison-category { margin-top:8px; }
 .dash .comparison-category h4 { font-size:13px; margin:0 0 4px; }
 .dash .comparison-bar-study { font-size:12px; line-height:1.25; }
-.dash .comparison-bar-track { display:block; min-width:0; height:22px; background:var(--soft); overflow:hidden; border-radius:4px; }
+.dash .comparison-bar-track { display:block; min-width:0; height:16px; background:var(--soft); overflow:hidden; border-radius:4px; }
 .dash .comparison-bar-track i { display:block; height:100%; border-radius:3px; }
 .dash .profile-study-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px; margin-top:8px; }
 .dash .profile-study-group { padding:12px; border-radius:6px; background:var(--soft); }
@@ -107,9 +109,9 @@
   .dash .profile-chart-row, .dash .comparison-bar { row-gap:3px; }
   .dash .profile-study, .dash .comparison-bar-study { grid-column:1/-1; }
   .dash .profile-axis > span:first-child { display:none; }
-  .dash .profile-track { height:29px; }
+  .dash .profile-track { height:22px; }
   .dash .profile-segment { font-size:10px; }
-  .dash .comparison-bar-track { height:19px; }
+  .dash .comparison-bar-track { height:14px; }
   .dash .profile-study-group .comparison-bar { grid-template-columns:var(--study-cols); }
   .dash .profile-legend { font-size:10px; }
 }
