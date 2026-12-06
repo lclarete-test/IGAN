@@ -319,9 +319,14 @@
         const states = (c.studyArea?.states ?? c.coverage).split(' ').filter(state => regions.has(state));
         return states.length ? [{name:shortStudyName(c.name),label:c.studyArea ? c.studyArea.label.split(' · ')[0] : 'Laboratory network'}] : [];
       });
-      detail.innerHTML = `<h3>${escape(name)}</h3><p class="muted">Share of each study cohort</p>
-        <ul class="region-shares">${rows.map(row => `<li title="${escape(row.label)}"><span>${escape(shortStudyName(row.cohort.name))}</span><i aria-hidden="true"><b style="width:${row.share}%"></b></i><strong>${pct(row.share)}</strong></li>`).join('')}</ul>
-        ${locations.length ? `<h4>Study locations and networks</h4><ul class="region-locations">${locations.map(row => `<li>${escape(row.name)} <small>${escape(row.label)}</small></li>`).join('')}</ul>` : ''}`;
+      detail.innerHTML = `<h3>${escape(name)}</h3><p class="muted">Share of each study recorded in this region</p>
+        <ul class="region-shares">${rows.map(({cohort,count,share}) => {
+          const unit = cohort.geoUnit ?? 'patients';
+          const total = fmt(cohort.n)+' '+unit;
+          const basis = count === undefined ? 'Study total: '+total+' · published %' : fmt(count)+' of '+total;
+          return `<li><span class="region-study-name">${escape(shortStudyName(cohort.name))}</span><span class="region-denominator">${escape(basis)}</span><strong>${pct(share)}</strong></li>`;
+        }).join('')}</ul>
+        ${locations.length ? `<h4>Study locations without regional counts</h4><ul class="region-locations">${locations.map(row => `<li>${escape(row.name)} <small>${escape(row.label)}</small></li>`).join('')}</ul>` : ''}`;
     };
 
     select(selected);
@@ -353,7 +358,7 @@
     frame.innerHTML = `<p><a href="#epidemiology">Back to patient profiles</a></p><h1>Compare IgAN research cohorts</h1>
       <section class="panel study-map"><h2>Study geography</h2>
         <div class="study-map-layout"><figure><div class="map-surface" data-comparison-map>Loading map…</div>
-          <figcaption>Select a region to compare study shares. <span class="study-footprint-key">Study or referral area</span></figcaption></figure>
+          <figcaption>Select a region to compare the count there with each study’s total. <span class="study-footprint-key">Study or referral area</span></figcaption></figure>
           <div class="region-detail" data-region-studies aria-live="polite"></div>
         </div>
       </section>`;
