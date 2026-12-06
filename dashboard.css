@@ -428,6 +428,10 @@
 }
 
 /* One map and a regional breakdown for the cohort comparison. */
+.dash .study-map-header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; margin-bottom:9px; }
+.dash .study-map-header h2 { margin:0; }
+.dash .study-map-header label { font-size:13px; }
+.dash .study-map-header select { max-width:100%; }
 .dash .study-map-layout { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(225px, 1fr); align-items:start; gap:clamp(16px, 3vw, 32px); }
 .dash .study-map-layout figure { margin:0; }
 .dash .study-map .map-surface { background:#fff; border-color:var(--line); --region-pale:#eef5fa; --region-deep:#72a8d4; }
