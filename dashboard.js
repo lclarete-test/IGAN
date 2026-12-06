@@ -395,16 +395,15 @@
   }
 
   function estimatedPrevalencePanel() {
-    return `<article class="panel"><h2>Estimated U.S. prevalence</h2>
+    return `<article class="panel" aria-labelledby="page-label">
       ${summary([['People with IgAN · 2021 model','199,000–208,000'],['Cases per 100,000 · 2021 model','60–63'],['Cases per 100,000 · 2016–2020 EHR estimate','33']])}
       <p class="muted">DeCongelio et al. extrapolated from a pathologist survey and two claims databases, Komodo Health and Oracle Life Sciences. The 378 charts supplied a demographic sample. Lerma et al. used a separate EHR-based definition. The estimates use different methods and periods. ${source('prevalence','DeCongelio et al., 2025')} · ${source('optumArticle','Lerma et al., 2023')}.</p></article>`;
   }
 
-  function mountPatientComparison(root, title) {
+  function mountPatientComparison(root) {
     const frame = document.createElement('div');
     frame.className = 'dash';
-    frame.innerHTML = `<h1>${escape(title)}</h1>
-      ${estimatedPrevalencePanel()}
+    frame.innerHTML = `${estimatedPrevalencePanel()}
       <section class="panel study-map"><h2>Study geography</h2>
         <div class="study-map-layout"><figure><div class="map-surface" data-comparison-map>Loading map…</div>
           <figcaption>Darker blue shows more reported records. The totals add patients or episodes as reported by each study. Study samples can overlap.</figcaption></figure>
@@ -833,7 +832,7 @@
     frame.append(sourcePanel);
   }
 
-  function mountIndividualCohort(root, title, initialIndex) {
+  function mountIndividualCohort(root, initialIndex) {
     let selected = 'Northeast';
     const frame = document.createElement('div');
     frame.className = 'dash';
@@ -841,8 +840,7 @@
     const arkana = data.cohorts.find(cohort=>cohort.id==='arkana');
     const draw = (cohortIndex, focus) => {
       const c = data.cohorts[cohortIndex];
-      frame.innerHTML = `<h1>${escape(title)}</h1>
-        ${estimatedPrevalencePanel()}
+      frame.innerHTML = `${estimatedPrevalencePanel()}
         <div class="controls">${choices(data.cohorts.map((row,i)=>[i,row.name]),'profile-cohort','Patient cohort',cohortIndex)} <a href="./#epidemiology">Compare research cohorts</a></div>
         ${c.coverageStudies ? medicaidCoverage(c.coverageStudies) : cohortProfile(c, c===arkana)}
         <article class="panel"><h2>Where to obtain more detailed data</h2>
@@ -969,13 +967,13 @@
     draw();
   }
 
-  window.mountIganDashboard = (id, root, title) => {
+  window.mountIganDashboard = (id, root) => {
     if (id === 'healthcare') mountCosts(root);
     if (id === 'epidemiology') {
       const cohortId = new URLSearchParams(location.search).get('cohort');
       const cohortIndex = data.cohorts.findIndex(cohort => cohort.id === cohortId);
-      if (cohortIndex >= 0) mountIndividualCohort(root,title,cohortIndex);
-      else mountPatientComparison(root,title);
+      if (cohortIndex >= 0) mountIndividualCohort(root,cohortIndex);
+      else mountPatientComparison(root);
     }
   };
 })();
