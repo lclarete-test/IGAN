@@ -543,9 +543,9 @@
     const description = segment => segment.label+' '+pct(segment.rounded/10);
     return `<div class="profile-track" role="img" aria-label="${escape(scaled.map(description).join(', '))}">
       ${scaled.map(segment => `<span class="profile-segment" style="width:${segment.tenths/10}%;background-color:${segment.color};color:${segment.text ?? '#fff'}" title="${escape(description(segment))}">
-        ${segment.tenths>=85 ? showNames
-          ? `<b>${escape(segment.label)}${segment.tenths>=190 ? `<span class="profile-band-share"> · ${pct(segment.rounded/10)}</span>` : ''}</b>`
-          : `<b>${pct(segment.rounded/10)}</b>` : ''}
+        ${showNames
+          ? `<b class="profile-segment-label profile-band-label"><span>${escape(segment.label.replace(/^under (\d+)$/i,'<$1').replace(/^over (\d+)$/i,'>$1'))}</span><span class="profile-band-share">${pct(segment.rounded/10)}</span></b>`
+          : `<b class="profile-segment-label">${pct(segment.rounded/10)}</b>`}
       </span>`).join('')}
     </div>`;
   }

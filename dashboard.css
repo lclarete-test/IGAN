@@ -51,8 +51,8 @@
 
 /* All study charts share one grid so their tracks start at the same x-position. */
 .dash .cohort-explorer {
-  --study-cols: minmax(0, 375px) minmax(0, 410px) minmax(50px, 105px);
-  --study-gap: 11px;
+  --study-cols: minmax(0, clamp(205px, 30%, 350px)) minmax(0, 1fr) minmax(0, 80px);
+  --study-gap: 12px;
 }
 .dash .comparison-topic { margin-block:26px 34px; scroll-margin-top:85px; }
 .dash .comparison-topic > h2 { margin-bottom:12px; }
@@ -73,8 +73,13 @@
 .dash .profile-axis > div { display:flex; justify-content:space-between; }
 .dash .profile-axis > :last-child, .dash .profile-chart-value { text-align:left; }
 .dash .profile-chart-value, .dash .comparison-bar > strong { color:var(--ink); font-size:13px; font-variant-numeric:tabular-nums; line-height:1.2; }
-.dash .profile-track { display:flex; min-width:0; height:25px; border-radius:3px; overflow:hidden; }
-.dash .profile-segment { display:flex; flex:none; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap; font-size:11px; line-height:1; font-variant-numeric:tabular-nums; }
+.dash .profile-track { display:flex; min-width:0; height:36px; border-radius:4px; overflow:hidden; }
+.dash .profile-segment { display:flex; flex:none; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap; font-size:12px; line-height:1.1; font-variant-numeric:tabular-nums; container-type:inline-size; }
+.dash .profile-band-label { display:grid; gap:2px; text-align:center; }
+.dash .profile-band-share { font-size:10px; font-weight:600; }
+@container (max-width: 35px) {
+  .dash .profile-segment-label { visibility:hidden; }
+}
 .dash .profile-legend { display:flex; flex-wrap:wrap; gap:4px 13px; margin:0 0 7px; color:var(--muted); font-size:11px; }
 .dash .profile-legend span { display:inline-flex; align-items:center; gap:5px; }
 .dash .profile-legend i { width:9px; height:9px; border-radius:1px; }
@@ -83,12 +88,12 @@
 .dash .comparison-category + .comparison-category { margin-top:12px; }
 .dash .comparison-category h4 { font-size:13px; margin:0 0 4px; }
 .dash .comparison-bar-study { font-size:12px; line-height:1.25; }
-.dash .comparison-bar-track { display:block; min-width:0; height:18px; background:var(--soft); overflow:hidden; border-radius:3px; }
+.dash .comparison-bar-track { display:block; min-width:0; height:26px; background:var(--soft); overflow:hidden; border-radius:4px; }
 .dash .comparison-bar-track i { display:block; height:100%; border-radius:3px; }
-.dash .profile-study-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),470px)); gap:16px; margin-top:8px; }
+.dash .profile-study-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px; margin-top:8px; }
 .dash .profile-study-group { padding:12px; border-radius:6px; background:var(--soft); }
 .dash .profile-study-group h4 { margin:0 0 8px; font-size:14px; }
-.dash .profile-study-group .comparison-bar { grid-template-columns:minmax(110px, 1fr) minmax(0, .72fr) minmax(44px, max-content); }
+.dash .profile-study-group .comparison-bar { grid-template-columns:minmax(0, clamp(120px, 43%, 280px)) minmax(0, 1fr) minmax(60px, 81px); }
 .dash .profile-study-group .comparison-bar-track { background:var(--paper); }
 .dash .comparison-sources { margin-top:22px; padding-top:16px; }
 .dash .comparison-sources h2 { font-size:20px; margin:0 0 8px; }
@@ -96,11 +101,16 @@
 .dash .comparison-sources li { color:var(--muted); font-size:12px; line-height:1.45; padding:3px 0; }
 .dash .comparison-sources strong { color:var(--ink); }
 @media (max-width:760px) {
-  .dash .cohort-explorer { --study-cols:minmax(0, 1.2fr) minmax(0, 1fr) 56px; --study-gap:7px; }
-  .dash .profile-study strong, .dash .comparison-bar-study { font-size:10px; overflow-wrap:anywhere; }
-  .dash .profile-study small { font-size:9px; }
-  .dash .profile-segment { font-size:9px; }
-  .dash .profile-band-share { display:none; }
+  .dash .cohort-explorer { --study-cols:minmax(0,1fr) 62px; --study-gap:7px; }
+  .dash .profile-study strong, .dash .comparison-bar-study { font-size:12px; overflow-wrap:anywhere; }
+  .dash .profile-study small { font-size:10px; }
+  .dash .profile-chart-row, .dash .comparison-bar { row-gap:4px; }
+  .dash .profile-study, .dash .comparison-bar-study { grid-column:1/-1; }
+  .dash .profile-axis > span:first-child { display:none; }
+  .dash .profile-track { height:32px; }
+  .dash .profile-segment { font-size:10px; }
+  .dash .comparison-bar-track { height:22px; }
+  .dash .profile-study-group .comparison-bar { grid-template-columns:var(--study-cols); }
   .dash .profile-legend { font-size:10px; }
 }
 
@@ -123,7 +133,7 @@
 .dash .neighborhood-indicators dt { font-size: 13px; }
 .dash .neighborhood-indicators dd { margin: 2px 0 0; font: 500 26px/1.2 var(--serif); }
 
-.dash .care-use-table { max-width:1120px; overflow-x:auto; }
+.dash .care-use-table { overflow-x:auto; }
 .dash .care-use-table table { width:100%; min-width:685px; margin:0; border:0; border-collapse:separate; border-spacing:0; }
 .dash .care-use-table :is(th,td) { padding:5px 7px; border:0; background:transparent; vertical-align:top; font-size:12px; line-height:1.3; }
 .dash .care-use-table :is(th,td):not(:first-child) { text-align:right; }
