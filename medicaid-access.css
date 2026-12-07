@@ -13,23 +13,14 @@
 .medicaid-access .md-detail h2{margin:0 0 4px;font:700 15px var(--sans)}
 .medicaid-access .md-detail p{margin:0;font-size:13px;color:var(--muted)}
 .medicaid-access .md-detail a,.medicaid-access .md-note a,.medicaid-access .md-stat a,.medicaid-access td a{color:var(--md-blue)}
-.medicaid-access .md-toolbar{display:flex;align-items:end;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin:21px 0 7px}
-.medicaid-access .md-toolbar h2{margin:0}
-.medicaid-access select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
-.medicaid-access .md-table table{min-width:690px}
-.medicaid-access .md-table th,.medicaid-access .md-table td{width:auto;padding:8px 10px}
-.medicaid-access .md-table th:first-child,.medicaid-access .md-table td:first-child{width:19%}
-.medicaid-access .md-table th:nth-child(2){width:41%}
 .medicaid-access td a{font:inherit;text-decoration:underline;text-underline-offset:2px}
 .medicaid-access .md-note{font-size:12px;color:var(--muted);margin:7px 0}
 .medicaid-access .md-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
 .medicaid-access .md-stat{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--paper)}
 .medicaid-access .md-stat strong{display:block;font-size:23px;color:var(--md-blue)}
 .medicaid-access .md-stat span{display:block;font-size:12px;color:var(--muted)}
-.medicaid-access .md-policy-active th:nth-child(2){background:var(--md-active);color:var(--ink)}
-.medicaid-access .md-geography{--md-map-none:#edf1f6;--md-map-suppressed:#a3acbb;--md-map-low:#bad7f3;--md-map-mid:#5395ce;--md-map-high:#205b94;--md-map-border:#657f96;margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 16px}
+.medicaid-access .md-geography{container-type:inline-size;--md-map-none:#edf1f6;--md-map-suppressed:#a3acbb;--md-map-low:#bad7f3;--md-map-mid:#5395ce;--md-map-high:#205b94;--md-map-border:#657f96;margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 16px}
 [data-theme=dark] .medicaid-access .md-geography{--md-map-none:#20262e;--md-map-suppressed:#7b8798;--md-map-low:#426a96;--md-map-mid:#6299ca;--md-map-high:#a4d1fa;--md-map-border:#869bb0}
-.medicaid-access .md-geography .md-toolbar{margin-top:0;align-items:center}
 .medicaid-access .md-map svg{display:block;width:100%;max-height:420px;margin:auto}
 .medicaid-access .md-map path{stroke:var(--md-map-border);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;fill:var(--md-map-none)}
 .medicaid-access .md-map path:hover,.medicaid-access .md-map path:focus-visible,.medicaid-access .md-map path[aria-pressed=true]{stroke:var(--ink);stroke-width:2.3;outline:none}
@@ -44,3 +35,19 @@
 .medicaid-access .md-map-bottom{justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 .medicaid-access .md-map-detail{margin:0;font-weight:600}
 .medicaid-access .md-map-bottom button{font:inherit;color:var(--md-blue);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:4px 7px;cursor:pointer}
+
+.medicaid-access .md-geo-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.medicaid-access .md-map-column,.medicaid-access .md-geo-data{min-width:0}
+.medicaid-access .md-geo-data{padding-left:14px;border-left:1px solid var(--line)}
+.medicaid-access .md-geo-grid h2{margin:0 0 4px;font-size:22px}
+.medicaid-access .md-geo-data .md-map-detail{font-size:12px;color:var(--muted);margin:0 0 8px}
+.medicaid-access .md-map-bottom{justify-content:flex-start}
+.medicaid-access .md-map-bottom button[aria-pressed=true]{background:var(--md-active);border-color:var(--md-blue);font-weight:700}
+.medicaid-access .md-table table{min-width:0;table-layout:fixed}
+.medicaid-access .md-table th,.medicaid-access .md-table td{width:auto;padding:8px;font-size:12px;overflow-wrap:anywhere}
+.medicaid-access .md-table th:first-child{width:48%;position:static;box-shadow:none}
+.medicaid-access .md-table th[scope=row]{font-size:13px;color:var(--ink);background:var(--paper)}
+.medicaid-access .md-table td{font-variant-numeric:tabular-nums}
+.medicaid-access .md-table small{font-weight:400}
+.medicaid-access .md-policy-active th[scope=row]{background:var(--md-active)}
+@container(max-width:720px){.medicaid-access .md-geo-grid{grid-template-columns:1fr}.medicaid-access .md-geo-data{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}

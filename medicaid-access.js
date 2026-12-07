@@ -19,11 +19,11 @@
     sdud:'https://www.medicaid.gov/medicaid/prescription-drugs/state-drug-utilization-data',
     oig:'https://oig.hhs.gov/reports/all/2023/high-rates-of-prior-authorization-denials-by-some-plans-and-limited-state-oversight-raise-concerns-about-access-to-care-in-medicaid-managed-care/'
   };
-  const drugs=['Tarpeyo','Filspari','Fabhalta','Vanrafia','Voyxact','Trutakna'];
+  const drugs=['Tarpeyo','Filspari','Fabhalta','Vanrafia','Voyxact'];
   const regions={
     AK:'Alaska',AL:'Alabama',AR:'Arkansas',AZ:'Arizona',CA:'California',CO:'Colorado',CT:'Connecticut',DC:'District of Columbia',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',IA:'Iowa',ID:'Idaho',IL:'Illinois',IN:'Indiana',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',MA:'Massachusetts',MD:'Maryland',ME:'Maine',MI:'Michigan',MN:'Minnesota',MO:'Missouri',MS:'Mississippi',MT:'Montana',NC:'North Carolina',ND:'North Dakota',NE:'Nebraska',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NV:'Nevada',NY:'New York',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',PR:'Puerto Rico',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VA:'Virginia',VT:'Vermont',WA:'Washington',WI:'Wisconsin',WV:'West Virginia',WY:'Wyoming'
   };
-  const scopes={XX:'U.S. totals',...Object.fromEntries(Object.entries(regions).sort((a,b)=>a[1].localeCompare(b[1])))};
+  const scopes={XX:'U.S. totals',...regions};
   const bins=[
     ['missing','No record in extract'],
     ['suppressed','Counts suppressed'],
@@ -48,10 +48,10 @@
     }).catch(error=>{mapRequest=null;throw error;});
     return mapRequest;
   }
-  function geography(rows,drug){
+  function geography(rows){
     const result={};
     for(const [brand,code,,fills,,suppressed] of rows){
-      if(!Object.hasOwn(scopes,code)||(drug!=='all'&&brand!==drug))continue;
+      if(!Object.hasOwn(scopes,code)||!drugs.includes(brand))continue;
       const state=result[code]??={fills:0,suppressed:false};
       state.fills+=fills;
       state.suppressed ||= suppressed>0;
@@ -68,23 +68,25 @@
     number.format(value.fills)+' reimbursed prescriptions'+(value.suppressed?' · some counts suppressed':''):
     value.suppressed?'Counts suppressed':'0 published prescriptions';
 
-  function mountMap(root,select,readRows,renderTable){
+  function mountMap(root,readRows,readScope,changeScope){
     const surface=root.querySelector('.md-map');
-    const drug=root.querySelector('[data-md-drug]');
     const detail=root.querySelector('.md-map-detail');
     const coverage=root.querySelector('.md-map-coverage');
     let nodes=[];
     function render(){
       const rows=readRows();
       if(!rows)return;
-      const totals=geography(rows,drug.value);
-      const selected=select.value;
+      const totals=geography(rows);
+      const selected=readScope();
+      for(const [selector,code] of [['[data-md-national]','XX'],['[data-md-pr]','PR']]){
+        root.querySelector(selector).setAttribute('aria-pressed',String(selected===code));
+      }
       const stateRecords=Object.keys(totals).filter(code=>code!=='XX'&&code!=='PR'&&code!=='DC');
       const published=stateRecords.filter(code=>totals[code].fills>0).length;
       const locations=[totals.DC?'D.C.':'',totals.PR?'Puerto Rico':''].filter(Boolean);
       coverage.textContent=stateRecords.length+' states with records'+(locations.length?' + '+locations.join(' and '):'')+
         ' · '+published+' states with published counts';
-      detail.textContent=scopes[selected]+' · '+mapLabel(totals[selected]);
+      detail.textContent=mapLabel(totals[selected]);
       for(const node of nodes){
         const code=node.dataset.place;
         node.dataset.bin=shade(totals[code]);
@@ -96,14 +98,11 @@
       }
     }
     function choose(code){
-      select.value=code;
-      renderTable();
+      changeScope(code);
       render();
     }
     root.querySelector('[data-md-national]').addEventListener('click',()=>choose('XX'));
     root.querySelector('[data-md-pr]').addEventListener('click',()=>choose('PR'));
-    select.addEventListener('change',render);
-    drug.addEventListener('change',render);
     loadBoundaries().then(paths=>{
       if(!root.isConnected)return;
       const ns='http://www.w3.org/2000/svg';
@@ -127,7 +126,7 @@
       });
       surface.replaceChildren(svg);
       render();
-    }).catch(()=>{if(root.isConnected)surface.textContent='Map unavailable. Use Coverage view to select a state.';});
+    }).catch(()=>{if(root.isConnected)surface.textContent='Map could not be loaded.';});
     return render;
   }
 
@@ -168,8 +167,8 @@
       '<text x="'+x+'" y="'+(y-4)+'">'+labels[0]+'<tspan x="'+x+'" dy="16">'+labels[1]+'</tspan></text></g>').join('')+'</svg>';
   function policy(drug,state){
     const ma=['Tarpeyo','Filspari','Vanrafia'].includes(drug);
-    const wi=['Trutakna','Voyxact'].includes(drug);
-    const tx=['Trutakna','Vanrafia','Voyxact'].includes(drug);
+    const wi=['Voyxact'].includes(drug);
+    const tx=['Vanrafia','Voyxact'].includes(drug);
     if(state==='MA')return ma||drug==='Fabhalta'?ref(ma?'ma':'maFab','Listed · PA required'):'Verify in the MassHealth drug list';
     if(state==='WI')return wi?ref('wi','Clinical PA required · ForwardHealth'):'Verify in the applicable Wisconsin drug list';
     if(state==='TX')return tx?ref('txCriteria','Clinical criteria published · verify plan use and listing'):ref('tx','Check formulary and clinical PA by plan');
@@ -207,35 +206,33 @@
   }
   window.mountMedicaidAccess=function(root){
     if(!root)return;
-    root.innerHTML='<h1>Medicaid Access</h1><p class="md-intro">Follow a prescription through coverage review and first fill. Select a step or compare published policy examples below.</p>'+
+    root.innerHTML='<h1>Medicaid Access</h1><p class="md-intro">Follow a prescription through coverage review and first fill. Select a step or click a state to see its prescription data.</p>'+
       '<div class="md-diagram">'+svg()+'</div><section class="md-detail" aria-live="polite"></section>'+
-      '<section class="md-geography"><div class="md-toolbar"><h2>Reimbursed prescriptions by state</h2><label>Map medication <select data-md-drug aria-label="Map medication"><option value="all">All six medications</option>'+
-      drugs.map(drug=>'<option>'+drug+'</option>').join('')+'</select></label></div>'+
-      '<p class="md-note md-map-coverage">Checking geographic coverage…</p>'+
+      '<section class="md-geography" aria-label="Medicaid prescription use by state"><div class="md-geo-grid"><div class="md-map-column">'+
+      '<h2>Reimbursed prescriptions by state</h2><p class="md-note md-map-coverage">Checking geographic coverage…</p>'+
       '<div class="md-map">Loading map…</div><div class="md-map-legend" aria-label="Map legend">'+
       bins.map(([key,label])=>'<span><i data-bin="'+key+'"></i>'+label+'</span>').join('')+
-      '</div><div class="md-map-bottom"><p class="md-map-detail" aria-live="polite"></p><div><button type="button" data-md-pr>Puerto Rico</button> <button type="button" data-md-national>U.S. totals</button></div></div></section>'+
-      '<div class="md-toolbar"><h2>IgAN medications</h2><label>Coverage view <select aria-label="Coverage view">'+
-      Object.entries(scopes).map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select></label></div>'+
-      '<div class="ma-scroll md-table" role="region" aria-label="Medicaid IgAN medications" tabindex="0"></div>'+
-      '<p class="md-note" id="md-data-note" aria-live="polite"></p>'+
+      '</div><div class="md-map-bottom"><button type="button" data-md-pr>Puerto Rico</button><button type="button" data-md-national>U.S. totals</button></div></div>'+
+      '<div class="md-geo-data"><h2 class="md-state-title" aria-live="polite">U.S. totals</h2><p class="md-map-detail" aria-live="polite">Loading 2025 utilization…</p>'+
+      '<div class="ma-scroll md-table" role="region" aria-label="IgAN medications for the selected location"></div></div></div>'+
+      '<p class="md-note" id="md-data-note" aria-live="polite"></p></section>'+
       '<h2>Medicaid benchmarks</h2><div class="md-stats">'+
       '<div class="md-stat"><strong>24 hours</strong>Drug PA response requirement<span>Federal covered outpatient drug rule · '+ref('drugLaw','Statute')+'</span></div>'+
       '<div class="md-stat"><strong>72 hours</strong>Minimum emergency drug supply<span>When the statutory provision applies · '+ref('drugLaw','Statute')+'</span></div>'+
       '<div class="md-stat"><strong>12.5%</strong>Prior authorization requests denied in full or in part<span>2019 OIG sample of 115 Medicaid managed care plans in 37 states. All reviewed services, broader than IgAN. · '+ref('oig','OIG report')+'</span></div></div>';
-    const select=root.querySelector('select');
+    const heading=root.querySelector('.md-state-title');
     const panel=root.querySelector('.md-detail');
     const table=root.querySelector('.md-table');
     const note=root.querySelector('#md-data-note');
+    let scope='XX';
     let rows;
     let dataStatus='Loading 2025 utilization…';
     function render(){
-      const scope=select.value;
-      table.innerHTML='<table><thead><tr><th>Medication</th><th>'+(scope==='XX'?'Published state policy examples':'Formulary &amp; prior authorization')+
-        '</th><th>Reimbursed prescriptions</th><th>Medicaid reimbursed</th></tr></thead><tbody>'+
+      heading.textContent=scopes[scope];
+      table.innerHTML='<table><thead><tr><th>Medication &amp; coverage</th><th>Prescriptions</th><th>Reimbursed</th></tr></thead><tbody>'+
         drugs.map(drug=>{
           const [fills,paid]=metrics(rows,drug,scope);
-          return '<tr><th scope="row">'+drug+'</th><td>'+policy(drug,scope)+'</td><td>'+fills+'</td><td>'+paid+'</td></tr>';
+          return '<tr><th scope="row">'+drug+'<small>'+policy(drug,scope)+'</small></th><td>'+fills+'</td><td>'+paid+'</td></tr>';
         }).join('')+'</tbody></table>';
       note.innerHTML=(dataStatus?dataStatus+' ':'')+'2025 '+ref('sdud','CMS State Drug Utilization Data')+
         ' · Selected product codes, all indications, including refills. Reimbursement is before rebates. U.S. totals use CMS national rows. Shading shows published counts, which may be partial. A missing or suppressed count cannot be interpreted as zero.';
@@ -250,8 +247,7 @@
         node.setAttribute('aria-pressed',String(selected));
       }
     }
-    select.addEventListener('change',render);
-    const renderMap=mountMap(root,select,()=>rows,render);
+    const renderMap=mountMap(root,()=>rows,()=>scope,code=>{scope=code;render();});
     for(const node of root.querySelectorAll('[data-md-step]')){
       const choose=()=>activate(node.dataset.mdStep);
       node.addEventListener('click',choose);
