@@ -1,5 +1,8 @@
 (() => {
   const sources = {
+    ny2022: 'https://health.data.ny.gov/resource/dqfk-auc2.json?proprietary_drug_name=TARPEYO&payer_type=COMMERCIAL',
+    ny2023Tarpeyo: 'https://health.data.ny.gov/resource/ch8f-5ikm.json?proprietary_drug_name=TARPEYO&payer_type=COMMERCIAL',
+    ny2023Filspari: 'https://health.data.ny.gov/resource/hz49-8qnd.json?nonproprietary_drug_name=SPARSENTAN&payer_type=COMMERCIAL',
     louisiana: 'https://www.lablue.com/-/media/Files/Find%20a%20Doctor/0_2026%20Formularies/2026_Open_3_Tier_Formulary%20pdf.pdf',
     michigan: 'https://www.bcbsm.com/content/dam/public/marketplace/2026-individual/documents/custom-select-drug-list/six-tier.pdf',
     missouri: 'https://www.medica.com/-/media/Documents/Pharmacy/Individual/2026/2026-Prime-4-Tier-Formulary-WFH-MO.pdf?rev=6c0c981c74bb4b58944c1343e55d9cc3',
@@ -125,6 +128,12 @@
       ${controls}</svg>`;
   }
 
+  function formularyTier(row, index) {
+    const tier = row[index + 1];
+    if (!tier) return null;
+    return ['Tier ' + tier, tier, 'Specialty · Tier 5'][index];
+  }
+
   function coverageTable() {
     const listing = (tier, requirements) => `<td>${tier}<small>${requirements}</small></td>`;
     const notCovered = '<td class="ca-nc">Not covered</td>';
@@ -133,12 +142,145 @@
         <small>${version}</small>
         <small>${medications.filter(row => row[i + 1]).length} of ${medications.length} listed · ${link(source, 'Formulary')}</small>
       </th>`).join('')}</tr></thead>
-      <tbody>${medications.map(([name, la, mi, mo]) => `<tr${name === 'Trutakna' ? ' class="ca-trutakna"' : ''}>
+      <tbody>${medications.map(row => {
+        const [name, , mi, mo] = row;
+        return `<tr${name === 'Trutakna' ? ' class="ca-trutakna"' : ''}>
         <th scope="row">${name}</th>
-        ${listing(`Tier ${la}`, 'PA · SP · QL')}
-        ${mi ? listing(mi, name === 'Filspari' ? 'PA · SP · QL · 15-day supply limit' : 'PA · SP · QL') : notCovered}
-        ${mo ? listing('Specialty · Tier 5', 'PA · Limited distribution · 1 tablet/day') : notCovered}
-      </tr>`).join('')}</tbody></table>`;
+        ${listing(formularyTier(row, 0), 'PA · SP · QL')}
+        ${mi ? listing(formularyTier(row, 1), name === 'Filspari' ? 'PA · SP · QL · 15-day supply limit' : 'PA · SP · QL') : notCovered}
+        ${mo ? listing(formularyTier(row, 2), 'PA · Limited distribution · 1 tablet/day') : notCovered}
+      </tr>`; }).join('')}</tbody></table>`;
+  }
+
+  const commercialFills = [
+    {state: 'NY', drug: 'Tarpeyo', year: 2022, fills: 81, members: 18, source: 'ny2022'},
+    {state: 'NY', drug: 'Tarpeyo', year: 2023, fills: 213, members: 43, source: 'ny2023Tarpeyo'},
+    {state: 'NY', drug: 'Filspari', year: 2023, fills: 59, members: 17, source: 'ny2023Filspari'}
+  ];
+  const mapStates = {
+    NY: {name: 'New York'},
+    LA: {name: 'Louisiana', formulary: 'louisiana'},
+    MI: {name: 'Michigan', formulary: 'michigan'},
+    MO: {name: 'Missouri', formulary: 'missouri'}
+  };
+
+  const number = new Intl.NumberFormat('en-US');
+  const totalFills = rows => rows.reduce((total, row) => total + row.fills, 0);
+
+  function stateGeography() {
+    return `<section class="ca-geography" aria-labelledby="ca-geography-title">
+      <h2 id="ca-geography-title">Commercial dispensing by state</h2>
+      <div class="ca-geo-summary">
+        <div><strong>${number.format(totalFills(commercialFills))}</strong><span>Published commercial fills</span></div>
+        <div><b>${number.format(totalFills(commercialFills.filter(row => row.drug === 'Tarpeyo')))}</b> Tarpeyo
+          <span class="ca-summary-separator" aria-hidden="true">·</span>
+          <b>${number.format(totalFills(commercialFills.filter(row => row.drug === 'Filspari')))}</b> Filspari
+          <span>New York State APD · 2022–2023 · includes refills</span>
+        </div>
+      </div>
+      <div class="md-geography md-geo-grid ca-map-grid">
+        <div class="md-map-column">
+          <div class="md-map ca-map" aria-label="Map of published dispensing and formulary examples"></div>
+          <div class="md-map-legend ca-legend">
+            <span><i data-ca-layer="fills"></i>Published dispensing</span>
+            <span><i data-ca-layer="formulary"></i>Formulary example</span>
+            <span><i data-ca-layer="unknown"></i>No data shown</span>
+          </div>
+          <div class="ca-map-buttons" role="group" aria-label="States with data on this map">
+            ${Object.entries(mapStates).map(([code, state]) => `<button type="button" data-ca-state="${code}" aria-pressed="false">${state.name}</button>`).join('')}
+          </div>
+        </div>
+        <div class="md-geo-data ca-state-data" aria-live="polite"></div>
+      </div>
+      <p class="md-note">New York publishes claims by payer type. Its public files do not identify individual insurers or plans.</p>
+    </section>`;
+  }
+
+  function stateDetails(code, rows) {
+    const state = mapStates[code];
+    if (rows.length) {
+      return `<h3>${state.name}</h3><p class="md-note">Commercial pharmacy claims · 2022–2023</p>
+        <table class="ca-state-table"><thead><tr><th scope="col">Drug &amp; year</th><th scope="col">Fills</th><th scope="col">Members</th></tr></thead>
+          <tbody>${rows.map(row => `<tr>
+            <th scope="row">${row.drug}<small>${row.year} · ${link(row.source, 'Source')}</small></th>
+            <td>${number.format(row.fills)}</td><td>${number.format(row.members)}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+        <p class="md-note">Members are unique within each drug and year.</p>`;
+    }
+
+    const index = formularies.findIndex(([key]) => key === state.formulary);
+    const [key, name, version] = formularies[index];
+    return `<h3>${state.name}</h3><p class="ca-plan-name">${name}<small>${version} · ${link(key, 'Formulary')}</small></p>
+      <table class="ca-state-table"><thead><tr><th scope="col">Medication</th><th scope="col">Formulary status</th></tr></thead>
+        <tbody>${medications.filter(([name]) => name !== 'Trutakna').map(row => `<tr>
+          <th scope="row">${row[0]}</th><td>${formularyTier(row, index) || 'Not covered'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <p class="md-note">Dispensing counts are unavailable for this plan in the sources shown.</p>`;
+  }
+
+  function mountGeography(root) {
+    const map = root.querySelector('.ca-map');
+    const panel = root.querySelector('.ca-state-data');
+    const buttons = [...root.querySelectorAll('[data-ca-state]')];
+    const paths = [];
+    let selected = 'NY';
+
+    function choose(code) {
+      selected = code;
+      panel.innerHTML = stateDetails(code, commercialFills.filter(row => row.state === code));
+      for (const item of [...buttons, ...paths]) {
+        item.setAttribute('aria-pressed', String(item.dataset.caState === code));
+      }
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => choose(button.dataset.caState));
+    }
+    choose(selected);
+
+    fetch('./data/us-map.svg').then(response => {
+      if (!response.ok) throw Error('Map unavailable');
+      return response.text();
+    }).then(raw => {
+      if (!root.isConnected) return;
+      const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
+      const shapes = [...doc.querySelectorAll('path[id]')].filter(path => /^[A-Z]{2}$/.test(path.id));
+      if (shapes.length !== 50) throw Error('Missing state boundaries');
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace, 'svg');
+      svg.setAttribute('viewBox', '174 100 959 593');
+      svg.setAttribute('aria-label', 'Commercial drug evidence by U.S. state');
+      for (const shape of shapes) {
+        const code = shape.id;
+        const state = mapStates[code];
+        const path = document.createElementNS(namespace, 'path');
+        path.setAttribute('d', shape.getAttribute('d'));
+        const fills = totalFills(commercialFills.filter(row => row.state === code));
+        path.dataset.caLayer = !state ? 'unknown' : fills ? 'fills' : 'formulary';
+        if (state) {
+          const label = fills ? `${state.name}, ${number.format(fills)} published commercial fills` : `${state.name}, formulary example`;
+          path.dataset.caState = code;
+          path.setAttribute('aria-label', label);
+          path.setAttribute('tabindex', '0');
+          path.setAttribute('role', 'button');
+          const title = document.createElementNS(namespace, 'title');
+          title.textContent = label;
+          path.append(title);
+          path.addEventListener('click', () => choose(code));
+          path.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            choose(code);
+          });
+          paths.push(path);
+        }
+        svg.append(path);
+      }
+      map.replaceChildren(svg);
+      choose(selected);
+    }).catch(() => { if (root.isConnected) map.textContent = 'Map unavailable. Select a state below.'; });
   }
 
   window.mountCommercialAccess = function mountCommercialAccess(root) {
@@ -146,6 +288,7 @@
     root.innerHTML = `
       <h1>Commercial Access</h1>
       <div class="medicaid-access ca-surface">
+        ${stateGeography()}
         <section class="md-journey" aria-label="Commercial prescription access">
           <div class="md-diagram ca-diagram" tabindex="0" role="region" aria-label="Commercial access flowchart"></div>
           <div class="md-detail ca-detail" aria-live="polite"></div>
@@ -217,6 +360,7 @@
 
     diagram.innerHTML = diagramMarkup(open, active);
     showStep();
+    mountGeography(root);
     diagram.addEventListener('click', selectStep);
     diagram.addEventListener('keydown', event => {
       if (['Enter', ' '].includes(event.key) && event.target.closest('[data-ca-branch],[data-ca-node]')) {

@@ -69,3 +69,77 @@
 @media (max-width: 520px) {
   .commercial-access .ca-profiles > div { grid-template-columns: 1fr; }
 }
+
+.commercial-access .ca-geography { margin-bottom: 20px; }
+.commercial-access .ca-geography > h2 { margin-top: 0; margin-bottom: 9px; }
+.commercial-access .ca-geo-summary {
+  display: flex;
+  align-items: flex-end;
+  column-gap: 20px;
+  row-gap: 5px;
+  flex-wrap: wrap;
+  padding-bottom: 11px;
+}
+.commercial-access .ca-geo-summary strong {
+  font: 500 29px/1.1 var(--serif);
+  color: var(--ink);
+}
+.commercial-access .ca-geo-summary b { color: var(--ink); }
+.commercial-access .ca-geo-summary span:not(.ca-summary-separator) {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.commercial-access .ca-summary-separator { margin: 0 4px; }
+.commercial-access .ca-map-grid {
+  --ca-fills: #5599c8;
+  --ca-formulary: #cfe2f1;
+  --ca-unknown: #edf0f4;
+  margin: 0;
+}
+[data-theme=dark] .commercial-access .ca-map-grid {
+  --ca-fills: #8fc6ee;
+  --ca-formulary: #3d6384;
+  --ca-unknown: #242a31;
+}
+.commercial-access .ca-map svg { max-height: 300px; }
+.commercial-access .ca-map [data-ca-layer="fills"],
+.commercial-access .ca-legend [data-ca-layer="fills"] { fill: var(--ca-fills); background: var(--ca-fills); }
+.commercial-access .ca-map [data-ca-layer="formulary"],
+.commercial-access .ca-legend [data-ca-layer="formulary"] { fill: var(--ca-formulary); background: var(--ca-formulary); }
+.commercial-access .ca-map [data-ca-layer="unknown"],
+.commercial-access .ca-legend [data-ca-layer="unknown"] { fill: var(--ca-unknown); background: var(--ca-unknown); }
+.commercial-access .ca-map path:not([role]) { pointer-events: none; }
+.commercial-access .ca-map-buttons { display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 8px; }
+.commercial-access .ca-map-buttons button {
+  border: 0;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--muted);
+  font: 600 12px/1.4 var(--sans);
+  padding: 4px 2px;
+}
+.commercial-access .ca-map-buttons button[aria-pressed="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.commercial-access .ca-state-data h3 { margin: 0; font: 500 22px/1.2 var(--serif); }
+.commercial-access .ca-plan-name { margin: 5px 0 8px; font-size: 13px; }
+.commercial-access .ca-state-data small {
+  display: block;
+  font: 400 11px/1.4 var(--sans);
+  color: var(--muted);
+}
+.commercial-access .ca-state-table { min-width: 0; width: 100%; }
+.commercial-access .ca-state-table :is(th,td) { width: auto; padding: 6px; }
+.commercial-access .ca-state-table th:first-child {
+  position: static;
+  width: 43%;
+  box-shadow: none;
+}
+.commercial-access .ca-state-table thead th,
+.commercial-access .ca-state-table tbody th { background: var(--paper); }
+.commercial-access .ca-state-table td { font-variant-numeric: tabular-nums; }
+.commercial-access .ca-state-table a,
+.commercial-access .ca-plan-name a { color: var(--md-blue); }
