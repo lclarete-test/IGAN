@@ -210,8 +210,8 @@
   }
   window.mountMedicaidAccess=function(root){
     if(!root)return;
-    root.innerHTML='<h1>Medicaid Access</h1><p class="md-intro">Follow a prescription through coverage review and first fill. Select a step or click a state to see its prescription data.</p>'+
-      '<div class="md-diagram">'+svg()+'</div><section class="md-detail" aria-live="polite"></section>'+
+    root.innerHTML='<section class="md-journey" aria-label="Medicaid prescription access">'+
+      '<div class="md-diagram">'+svg()+'</div><div class="md-detail" aria-live="polite"></div></section>'+
       '<section class="md-geography" aria-label="Medicaid prescription use by state"><div class="md-geo-grid"><div class="md-map-column">'+
       '<h2>Reimbursed prescriptions by state</h2><p class="md-note md-map-coverage">Checking geographic coverage…</p>'+
       '<div class="md-map">Loading map…</div><div class="md-map-legend" aria-label="Map legend">'+
@@ -245,7 +245,7 @@
     }
     function activate(id){
       const [title,body,key,label]=details[id];
-      panel.innerHTML='<h2>'+title+'</h2><p>'+body+' '+ref(key,label)+'</p>';
+      panel.innerHTML='<p><strong>'+title+'</strong> '+body+' '+ref(key,label)+'</p>';
       table.classList.toggle('md-policy-active',['list','pa','request','nonpreferred'].includes(id));
       for(const node of root.querySelectorAll('[data-md-step]')){
         const selected=node.dataset.mdStep===id;
