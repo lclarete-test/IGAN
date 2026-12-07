@@ -74,55 +74,55 @@ for(const [name,beneficiaries,fills,average,listed,limit] of [
 const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy'],[7,'First fill / non-initiation'],[8,'Refill / persistence'],[10,'Observed dispensings']];
 
 const flowNodes=[
-  [0,245,14,['Prescription','written']],
-  [1,245,100,['Listed on the','formulary?'],true],
-  [2,425,100,['Prior authorization','required?'],true],
-  [3,615,100,['Submit PA','for review']],
-  [4,800,100,['Coverage request','approved?'],true],
-  [6,990,100,['Specialty pharmacy','processing']],
-  [5,990,195,['Cost and patient','support as needed']],
-  [7,990,295,['Drug dispensed','or delivered?'],true],
-  [7,1170,295,['First fill']],
-  [8,1170,395,['Subsequent fills','if treatment continues']],
-  [11,245,225,['Request a formulary','exception?'],true],
-  [12,480,225,['Submit exception','for review']],
-  [9,800,225,['File an appeal?'],true],
-  [9,800,345,['Appeal approved?'],true],
-  [null,495,345,['No access through','this request']],
-  [null,990,395,['No first fill']]
+  [0,85,25,['Prescription','written']],
+  [1,85,103,['Listed on the','formulary?'],true],
+  [2,245,103,['Prior authorization','required?'],true],
+  [3,400,103,['Submit PA','for review']],
+  [4,550,103,['Coverage request','approved?'],true],
+  [6,720,103,['Specialty pharmacy','processing']],
+  [5,885,103,['Cost & patient','support as needed']],
+  [7,885,185,['Drug dispensed','or delivered?'],true],
+  [7,720,185,['First fill']],
+  [8,720,267,['Subsequent fills','if treatment continues']],
+  [11,85,190,['Request a formulary','exception?'],true],
+  [12,245,190,['Submit exception','for review']],
+  [9,550,190,['File an appeal?'],true],
+  [9,550,275,['Appeal approved?'],true],
+  [null,318,275,['No access through','this request']],
+  [null,885,267,['No first fill']]
 ];
 const flowEdges=[
-  ['M245 42V60'],['M327 100H343','Yes',331,89],
-  ['M245 140V185','No',257,165],
-  ['M507 100H549','Yes',516,89],
-  ['M425 60V30H990V72','No',450,23],
-  ['M681 100H718'],
-  ['M327 225H414','Yes',353,213],
-  ['M245 265V345H429','No',254,288,true],
-  ['M546 225H615V153H800V140'],
-  ['M882 100H924','Yes',891,89],
-  ['M800 140V185','No',811,166,true],
-  ['M800 265V305','Yes',812,290],
-  ['M718 225H674V326H495V317','No',684,214,true],
-  ['M718 345H561','No',635,333,true],
-  ['M882 345H906V100H924','Yes',911,333],
-  ['M990 128V167'],['M990 223V255'],
-  ['M1072 295H1104','Yes',1075,284],
-  ['M990 335V367','No',1001,355,true],
-  ['M1170 323V367']
+  ['M85 46V69'],['M156 103H174','Yes',159,94],
+  ['M85 137V156','No',95,151],
+  ['M316 103H338','Yes',317,94],
+  ['M245 69V48H720V82','No',262,41],
+  ['M462 103H479'],
+  ['M156 190H183','Yes',157,181],
+  ['M85 224V275H256','No',97,267,true],
+  ['M307 190H408V145H550V137'],
+  ['M621 103H658','Yes',628,94],
+  ['M550 137V156','No',560,151,true],
+  ['M550 224V241','Yes',560,237],
+  ['M479 190H454V252H318V254','No',429,182,true],
+  ['M479 275H380','No',424,267,true],
+  ['M621 275H639V103H658','Yes',649,256],
+  ['M782 103H823'],['M885 124V151'],
+  ['M814 185H782','Yes',786,175],
+  ['M885 219V246','No',895,237,true],
+  ['M720 206V246']
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 window.mountMedicareAccess=function(root){
 if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
-'<div class="ma-journey"><svg viewBox="145 -24 1105 458" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
+'<div class="ma-journey"><svg viewBox="0 0 970 307" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
 flowEdges.map(([path,label,x,y,negative],i)=>{
   const secondary=[2,6,7,8,10,11,12,13,14,18].includes(i);
   return '<path class="ma-edge'+(negative?' ma-deny':'')+(secondary?' ma-branch':' ma-main')+'" d="'+path+'"/>'+
     (label?'<text class="ma-edge-label'+(secondary?' ma-branch-label':'')+'" x="'+x+'" y="'+y+'">'+label+'</text>':'');
 }).join('')+'</svg></div>'+
 '<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN statistics:</strong> <button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
-'<p class="ma-stage-note" aria-live="polite"></p><style>.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-edge.ma-main{stroke-width:2.4}.medicare-access .ma-edge.ma-branch{stroke-width:1.15;stroke-dasharray:4 3;opacity:.8}.medicare-access .ma-branch-label{fill:var(--muted)}.medicare-access .ma-node.ma-secondary:not(.active) rect,.medicare-access .ma-node.ma-secondary:not(.active) polygon{fill:var(--paper);stroke:var(--line)}.medicare-access .ma-node.ma-secondary:not(.active) text{fill:var(--muted);font-size:12px}.medicare-access .ma-node.ma-primary:not(.active) rect{fill:var(--soft);stroke:var(--accent);stroke-width:2}.medicare-access .ma-coverage-details{margin:0 0 16px}.medicare-access .ma-coverage-details table{min-width:660px}.medicare-access .ma-coverage-details a{font-size:inherit}.medicare-access .ma-coverage-details .ma-foot{margin-bottom:10px}</style>'+
+'<p class="ma-stage-note" aria-live="polite"></p><style>.medicare-access .ma-journey svg{min-width:0;width:100%;height:auto}.medicare-access .ma-journey{padding-bottom:8px}.medicare-access .ma-node text{font-size:13px}.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-edge.ma-main{stroke-width:2.4}.medicare-access .ma-edge.ma-branch{stroke-width:1.15;stroke-dasharray:4 3;opacity:.8}.medicare-access .ma-branch-label{fill:var(--muted)}.medicare-access .ma-node.ma-secondary:not(.active) rect,.medicare-access .ma-node.ma-secondary:not(.active) polygon{fill:var(--paper);stroke:var(--line)}.medicare-access .ma-node.ma-secondary:not(.active) text{fill:var(--muted);font-size:12px}.medicare-access .ma-node.ma-primary:not(.active) rect{fill:var(--soft);stroke:var(--accent);stroke-width:2}.medicare-access .ma-coverage-details{margin:0 0 16px}.medicare-access .ma-coverage-details table{min-width:660px}.medicare-access .ma-coverage-details a{font-size:inherit}.medicare-access .ma-coverage-details .ma-foot{margin-bottom:10px}</style>'+
 '<h2>IgAN medications</h2><div class="ma-coverage-details" hidden></div><p class="ma-foot">Coverage: Independent Health Assure Advantage (HMO C-SNP), May 2026. Utilization: national Medicare Part D, January–June 2026, all indications. Dispensing counts include refills.</p><div class="ma-scroll ma-igan"></div>'+
 '<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>';
 const $=s=>root.querySelector(s);
@@ -146,9 +146,9 @@ if(stage!==null){
   g.style.cursor='default';
 }
 const shape=decision
-  ?'<polygon points="'+x+','+(y-40)+' '+(x+82)+','+y+' '+x+','+(y+40)+' '+(x-82)+','+y+'"/>'
-  :'<rect x="'+(x-66)+'" y="'+(y-28)+'" width="132" height="56" rx="8"/>';
-g.innerHTML=shape+'<text x="'+x+'" y="'+(y+(lines.length===1?5:-3))+'">'+esc(lines[0])+(lines[1]?'<tspan x="'+x+'" dy="16">'+esc(lines[1])+'</tspan>':'')+'</text>';
+  ?'<polygon points="'+x+','+(y-34)+' '+(x+71)+','+y+' '+x+','+(y+34)+' '+(x-71)+','+y+'"/>'
+  :'<rect x="'+(x-62)+'" y="'+(y-21)+'" width="124" height="42" rx="8"/>';
+g.innerHTML=shape+'<text x="'+x+'" y="'+(y+(lines.length===1?5:-2))+'">'+esc(lines[0])+(lines[1]?'<tspan x="'+x+'" dy="14">'+esc(lines[1])+'</tspan>':'')+'</text>';
 $('.ma-flow').append(g);
 }
 flowNodes.forEach(node);
