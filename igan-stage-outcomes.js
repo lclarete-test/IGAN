@@ -117,6 +117,71 @@
     </article>`;
   }
 
+  // Cannizzaro et al., Table 1. Columns follow G1, G2, combined G3, and G4.
+  const kaiserStageSizes = [110, 152, 258, 92];
+  const kaiserStageProfile = [
+    ['Age at biopsy', [
+      ['Mean age, years', [34.2, 43.0, 49.3, 52.1], {sd: [10.5, 12.8, 12.8, 15.8], max: 70}],
+      ['18–29 years', [42, 23, 20, 5]],
+      ['30–44 years', [52, 71, 77, 29]],
+      ['45–64 years', [14, 48, 127, 32]],
+      ['65+ years', [2, 10, 34, 26]]
+    ]],
+    ['Sex, as recorded', [
+      ['Female', [75, 69, 107, 41]],
+      ['Male', [35, 83, 151, 51]]
+    ]],
+    ['Race and ethnicity, as recorded', [
+      ['Asian / Pacific Islander', [34, 50, 78, 27]],
+      ['Black', [2, 10, 4, 4]],
+      ['Hispanic', [51, 57, 102, 33]],
+      ['White', [19, 31, 69, 26]],
+      ['Other / unknown', [4, 4, 5, 2]]
+    ]],
+    ['Clinical characteristics at biopsy', [
+      ['Hypertension', [31, 85, 196, 79]],
+      ['Diabetes', [10, 17, 37, 17]],
+      ['Hematuria', [73, 89, 113, 31]],
+      ['Coronary artery disease', [2, 3, 8, 8]],
+      ['Heart failure', [0, 2, 3, 6]],
+      ['Obesity (BMI ≥30)', [27, 59, 84, 35]],
+      ['BMI unavailable', [10, 12, 17, 11]]
+    ]]
+  ];
+
+  function profileRow([label, values, summary]) {
+    const cells = values.map((value, i) => {
+      const percent = 100 * value / kaiserStageSizes[i];
+      const content = summary
+        ? meter(value, summary.max, value.toFixed(1), `SD ${summary.sd[i].toFixed(1)}`)
+        : meter(percent, 100, percent.toFixed(1) + '%', number.format(value));
+      return `<td>${content}</td>`;
+    }).join('');
+    return bodyRow(label, cells + '<td class="stage-excluded">—</td>');
+  }
+
+  function stageProfile() {
+    return `<section class="panel stage-outcomes" id="ckd-stage-profile" aria-labelledby="ckd-stage-profile-heading">
+      <h2 id="ckd-stage-profile-heading">Patient Characteristics by CKD Stage</h2>
+      <p>Kaiser Southern California · 612 adults with biopsy-confirmed primary IgAN</p>
+      ${study(kaiser, 'Cannizzaro et al. · Table 1')}
+      <div class="stage-scroll" tabindex="0" role="region" aria-label="Compare patient characteristics by CKD stage">
+        <table class="stage-table">
+          <thead><tr><th scope="col">Characteristic<small>% within stage · count below</small></th>
+            ${['G1', 'G2', 'G3 combined', 'G4'].map((stage, i) =>
+              `<th scope="col">${stage}<small>n = ${kaiserStageSizes[i]}</small></th>`).join('')}
+            <th scope="col">G5<small>Excluded</small></th>
+          </tr></thead>
+          ${kaiserStageProfile.map(([label, rows], i) => `<tbody class="${i === 3 ? 'stage-clinical' : 'stage-distribution'}">
+            <tr><th scope="rowgroup" colspan="6">${label}</th></tr>
+            ${rows.map(profileRow).join('')}
+          </tbody>`).join('')}
+        </table>
+      </div>
+      <p class="stage-note">The stage denominator includes patients with unknown BMI. The study combined G3a and G3b and excluded kidney failure at baseline. Percentages describe this Kaiser cohort.</p>
+    </section>`;
+  }
+
   const style = `<style>
     .dash .stage-outcomes{background:var(--paper);margin:0 0 1.25rem;padding:clamp(16px,2vw,26px);
       --stage-fill:#257a78;--stage-tint:#edf6f4;--stage-subtle:#f6f8f8}
@@ -171,6 +236,6 @@
         ${stageTable()}
         <p class="stage-note">Percentages describe each staged sample. The Optum samples overlap and use eGFR or diagnosis codes. Kaiser services include outpatient, inpatient and emergency visits, imaging and laboratory services. Optum costs are unadjusted in 2020 U.S. dollars.</p>
         <div class="stage-cards">${kidneyFailureRisk()}${afterKidneyFailure()}</div>
-      </section>`);
+      </section>${stageProfile()}`);
   };
 })();
