@@ -74,7 +74,7 @@ for(const [name,beneficiaries,fills,average,listed,limit] of [
 const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy'],[7,'First fill / non-initiation'],[8,'Refill / persistence'],[10,'Observed dispensings']];
 
 const flowNodes=[
-  [0,75,100,['Prescription','written']],
+  [0,245,14,['Prescription','written']],
   [1,245,100,['Listed on the','formulary?'],true],
   [2,425,100,['Prior authorization','required?'],true],
   [3,615,100,['Submit PA','for review']],
@@ -92,7 +92,7 @@ const flowNodes=[
   [null,990,395,['No first fill']]
 ];
 const flowEdges=[
-  ['M141 100H163'],['M327 100H343','Yes',331,89],
+  ['M245 42V60'],['M327 100H343','Yes',331,89],
   ['M245 140V185','No',257,165],
   ['M507 100H549','Yes',516,89],
   ['M425 60V30H990V72','No',450,23],
@@ -115,7 +115,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 window.mountMedicareAccess=function(root){
 if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
-'<div class="ma-journey"><svg viewBox="0 0 1250 434" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
+'<div class="ma-journey"><svg viewBox="145 -24 1105 458" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
 flowEdges.map(([path,label,x,y,negative])=>'<path class="ma-edge'+(negative?' ma-deny':'')+'" d="'+path+'"/>'+(label?'<text class="ma-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('')+'</svg></div>'+
 '<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN data:</strong> <button type="button" data-data-stage="1">✓ Formulary listing</button><button type="button" data-data-stage="2">✓ PA rule</button><button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
 '<p class="ma-stage-note" aria-live="polite"></p>'+
