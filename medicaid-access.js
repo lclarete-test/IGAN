@@ -16,7 +16,11 @@
     nc:'https://medicaid.ncdhhs.gov/providers/programs-and-services/prescription-drugs/preferred-drug-list',
     or:'https://www.oregon.gov/OHA/HSD/OHP/Pages/PDL.aspx',
     ri:'https://www.nhpri.org/wp-content/uploads/2026/04/Medicaid_Vanrafia_20260210.pdf',
-    sdud:'https://www.medicaid.gov/medicaid/prescription-drugs/state-drug-utilization-data',
+    va:'https://www.dmas.virginia.gov/for-providers/benefits-services-for-providers/pharmacy-and-drug-formularies/',
+    pa:'https://www.pa.gov/agencies/dhs/resources/pharmacy-services/preferred-drug-list',
+    oh:'https://medicaid.ohio.gov/stakeholders-and-partners/phm/unified-pdl',
+    directory:'https://www.medicaid.gov/state-overviews/state-profiles',
+    sdud:'https://data.medicaid.gov/dataset/158a1baa-5506-400a-8ec3-97756f0b0536',
     oig:'https://oig.hhs.gov/reports/all/2023/high-rates-of-prior-authorization-denials-by-some-plans-and-limited-state-oversight-raise-concerns-about-access-to-care-in-medicaid-managed-care/'
   };
   const drugs=['Tarpeyo','Filspari','Fabhalta','Vanrafia','Voyxact'];
@@ -91,7 +95,7 @@
         const code=node.dataset.place;
         node.dataset.bin=shade(totals[code]);
         node.setAttribute('aria-pressed',String(code===selected));
-        const description=regions[code]+' · '+mapLabel(totals[code]);
+        const description=regions[code]+' · 2025 · '+mapLabel(totals[code]);
         node.setAttribute('aria-label',description);
         const tip=node.querySelector('title');
         if(tip)tip.textContent=description;
@@ -169,14 +173,14 @@
     const ma=['Tarpeyo','Filspari','Vanrafia'].includes(drug);
     const wi=['Voyxact'].includes(drug);
     const tx=['Vanrafia','Voyxact'].includes(drug);
-    if(state==='MA')return ma||drug==='Fabhalta'?ref(ma?'ma':'maFab','Listed · PA required'):'Verify in the MassHealth drug list';
-    if(state==='WI')return wi?ref('wi','Clinical PA required · ForwardHealth'):'Verify in the applicable Wisconsin drug list';
-    if(state==='TX')return tx?ref('txCriteria','Clinical criteria published · verify plan use and listing'):ref('tx','Check formulary and clinical PA by plan');
+    if(state==='MA')return ma||drug==='Fabhalta'?ref(ma?'ma':'maFab','Listed · PA required'):ref('ma','MassHealth drug list');
+    if(state==='WI')return wi?ref('wi','ForwardHealth · PA required'):ref('wi','ForwardHealth policy');
+    if(state==='TX')return tx?ref('txCriteria','Texas PA criteria'):ref('tx','Texas drug list / PA');
     if(state==='NY')return ref('nyList','Verify listing and PA in NYRx');
     if(state==='RI'&&drug==='Vanrafia')return ref('ri','Neighborhood Health Plan of RI Medicaid · clinical PA policy');
-    const lookup={CA:['ca','Check exact product in Medi-Cal Rx'],FL:['fl','Check Florida Medicaid PDL'],NC:['nc','Check NC Medicaid PDL'],OR:['or','Check Oregon Medicaid PDL']}[state];
+    const lookup={CA:['ca','Medi-Cal Rx lookup'],FL:['fl','Florida drug list'],NC:['nc','North Carolina drug list'],OR:['or','Oregon drug list'],VA:['va','Virginia formularies'],PA:['pa','Pennsylvania drug list'],OH:['oh','Ohio drug list']}[state];
     if(lookup)return ref(...lookup);
-    if(state!=='XX')return 'Product policy not reviewed for this jurisdiction';
+    if(state!=='XX')return ref('directory','Find state Medicaid program');
     if(ma||drug==='Fabhalta')return ref(ma?'ma':'maFab','MassHealth · listed, PA required')+
       (tx?'<br>'+ref('txCriteria','Texas · clinical criteria published'):'')+
       (drug==='Vanrafia'?'<br>'+ref('ri','Neighborhood Health Plan of RI Medicaid · clinical PA policy'):'');
@@ -213,7 +217,9 @@
       '<div class="md-map">Loading map…</div><div class="md-map-legend" aria-label="Map legend">'+
       bins.map(([key,label])=>'<span><i data-bin="'+key+'"></i>'+label+'</span>').join('')+
       '</div><div class="md-map-bottom"><button type="button" data-md-pr>Puerto Rico</button><button type="button" data-md-national>U.S. totals</button></div></div>'+
-      '<div class="md-geo-data"><h2 class="md-state-title" aria-live="polite">U.S. totals</h2><p class="md-map-detail" aria-live="polite">Loading 2025 utilization…</p>'+
+      '<div class="md-geo-data"><h2 class="md-state-title" aria-live="polite">U.S. totals</h2>'+
+      '<div class="md-state-meta"><p class="md-map-detail" aria-live="polite">Loading utilization…</p>'+
+      '<p class="md-period"><time datetime="2025-01-01">Jan 1</time>–<time datetime="2025-12-31">Dec 31, 2025</time></p></div>'+
       '<div class="ma-scroll md-table" role="region" aria-label="IgAN medications for the selected location"></div></div></div>'+
       '<p class="md-note" id="md-data-note" aria-live="polite"></p></section>'+
       '<h2>Medicaid benchmarks</h2><div class="md-stats">'+
@@ -232,7 +238,7 @@
       table.innerHTML='<table><thead><tr><th>Medication &amp; coverage</th><th>Prescriptions</th><th>Reimbursed</th></tr></thead><tbody>'+
         drugs.map(drug=>{
           const [fills,paid]=metrics(rows,drug,scope);
-          return '<tr><th scope="row">'+drug+'<small>'+policy(drug,scope)+'</small></th><td>'+fills+'</td><td>'+paid+'</td></tr>';
+          return '<tr><th scope="row">'+drug+'<span class="md-policy">'+policy(drug,scope)+'</span></th><td>'+fills+'</td><td>'+paid+'</td></tr>';
         }).join('')+'</tbody></table>';
       note.innerHTML=(dataStatus?dataStatus+' ':'')+'2025 '+ref('sdud','CMS State Drug Utilization Data')+
         ' · Selected product codes, all indications, including refills. Reimbursement is before rebates. U.S. totals use CMS national rows. Shading shows published counts, which may be partial. A missing or suppressed count cannot be interpreted as zero.';
