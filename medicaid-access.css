@@ -1,0 +1,29 @@
+.medicaid-access{--md-blue:#24659c;--md-active:#e7f2fd;--md-path:#466983;--md-alt:#805225}
+[data-theme=dark] .medicaid-access{--md-blue:#91c7ff;--md-active:#122a44;--md-path:#a0b8cd;--md-alt:#e4b079}
+.medicaid-access h1{margin-bottom:8px}
+.medicaid-access .md-intro{margin:0 0 16px;color:var(--muted)}
+.medicaid-access .md-diagram{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:9px;background:var(--bg)}
+.medicaid-access .md-diagram svg{display:block;width:100%;min-width:900px;max-width:1500px;margin:auto}
+.medicaid-access .md-edge{fill:none;stroke:var(--md-path);stroke-width:1.6;marker-end:url(#md-arrow)}
+.medicaid-access .md-edge.md-alt{stroke:var(--md-alt);marker-end:url(#md-alt-arrow)}
+.medicaid-access .md-edge-label{fill:var(--ink);font:600 12px var(--sans);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.medicaid-access .ma-node rect,.medicaid-access .ma-node polygon{stroke:var(--md-path);fill:var(--paper)}
+.medicaid-access .ma-node:hover rect,.medicaid-access .ma-node:hover polygon,.medicaid-access .ma-node:focus-visible rect,.medicaid-access .ma-node:focus-visible polygon,.medicaid-access .ma-node.active rect,.medicaid-access .ma-node.active polygon{stroke:var(--md-blue);fill:var(--md-active)}
+.medicaid-access .md-detail{padding:12px 15px;margin:10px 0 0;border:1px solid var(--line);border-left:3px solid var(--md-blue);border-radius:8px;background:var(--paper)}
+.medicaid-access .md-detail h2{margin:0 0 4px;font:700 15px var(--sans)}
+.medicaid-access .md-detail p{margin:0;font-size:13px;color:var(--muted)}
+.medicaid-access .md-detail a,.medicaid-access .md-note a,.medicaid-access .md-stat a,.medicaid-access td a{color:var(--md-blue)}
+.medicaid-access .md-toolbar{display:flex;align-items:end;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin:21px 0 7px}
+.medicaid-access .md-toolbar h2{margin:0}
+.medicaid-access select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.medicaid-access .md-table table{min-width:690px}
+.medicaid-access .md-table th,.medicaid-access .md-table td{width:auto;padding:8px 10px}
+.medicaid-access .md-table th:first-child,.medicaid-access .md-table td:first-child{width:19%}
+.medicaid-access .md-table th:nth-child(2){width:41%}
+.medicaid-access td a{font:inherit;text-decoration:underline;text-underline-offset:2px}
+.medicaid-access .md-note{font-size:12px;color:var(--muted);margin:7px 0}
+.medicaid-access .md-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.medicaid-access .md-stat{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--paper)}
+.medicaid-access .md-stat strong{display:block;font-size:23px;color:var(--md-blue)}
+.medicaid-access .md-stat span{display:block;font-size:12px;color:var(--muted)}
+.medicaid-access .md-policy-active th:nth-child(2){background:var(--md-active);color:var(--ink)}
