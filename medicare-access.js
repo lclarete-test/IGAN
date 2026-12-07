@@ -7,6 +7,9 @@ cms:'https://www.cms.gov/medicare/appeals-grievances/prescription-drug/coverage-
 ha:'https://www.healthaffairs.org/doi/10.1377/hlthaff.2021.01742',
 taf:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11251142/',
 clin:'https://clindose.com/specialty/part-d?drug=tafamidis',
+iganPlan:'https://fm.formularynavigator.com/FBO/43/2026MedicareCSNP.pdf',
+iganCMS:'https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-quarterly-part-d-spending-by-drug',
+trutaknaFDA:'https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2026/761486Orig1s000ltr.pdf',
 jamaFill:'https://jamanetwork.com/journals/jama/fullarticle/2843259'
 };
 const M=(v,l,s,d)=>({v,l,s,d});
@@ -44,32 +47,107 @@ for(const [name,initial,fill,cost] of [
 5:[M(cost,'Mean index out-of-pocket cost','jamaFill','2024 · Medicare cohort')],
 7:[M(initial,'Initial fill','jamaFill','2024 · adjusted; insurer-approved Rx'),M(fill,'Fill within 60 days','jamaFill','2024 · adjusted; insurer-approved Rx')]
 });
-const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy'],[7,'First fill / non-initiation'],[8,'Refill / persistence']];
-const names=[['Prescription','written'],['Coverage &','formulary check'],['Prior authorization','required?'],['PA submission','& review'],['PA decision','Approved?'],['Patient support','& affordability'],['Specialty pharmacy','processing'],['First fill /','therapy start'],['Refill /','persistence']];
-const xs=[5,145,278,430,570,710,850,990,1130];
+
+const examplePlan='Independent Health Assure Advantage HMO C-SNP · May 2026';
+for(const [name,beneficiaries,fills,average,listed,limit] of [
+  ['Filspari','956','3,817','4.0',true,'30 tablets per 30 days'],
+  ['Tarpeyo','551','1,896','3.4',false],
+  ['Fabhalta','293','1,323','4.5',true],
+  ['Voyxact','194','619','3.2',true],
+  ['Vanrafia','144','535','3.7',true,'30 tablets per 30 days'],
+  ['Trutakna',null,null,null,null]
+]){
+  const metrics={};
+  if(listed!==null){
+    metrics[1]=[M(listed?'Listed':'Not listed',listed?'Tier 5 · limited access':'Absent from this plan’s formulary','iganPlan',examplePlan+(limit?' · '+limit:''))];
+    if(listed)metrics[2]=[M('Yes','Prior authorization required','iganPlan',examplePlan)];
+  }else{
+    metrics[1]=[M('Pre-launch','Before FDA approval','trutaknaFDA',examplePlan)];
+  }
+  metrics[10]=beneficiaries
+    ?[M(beneficiaries,'Beneficiaries with a dispensing','iganCMS','National Medicare Part D · Jan–Jun 2026 · all indications'),
+      M(fills,'Observed dispensings','iganCMS','Includes initial fills and refills'),
+      M(average,'Dispensings per beneficiary','iganCMS','Period average; does not measure persistence')]
+    :[M('Pre-launch','Before FDA approval','trutaknaFDA','National Medicare Part D · Jan–Jun 2026')];
+  add('IgA nephropathy',name,'Plan example and national Part D utilization',metrics);
+}
+const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy'],[7,'First fill / non-initiation'],[8,'Refill / persistence'],[10,'Observed dispensings']];
+
+const flowNodes=[
+  [0,75,100,['Prescription','written']],
+  [1,245,100,['Listed on the','formulary?'],true],
+  [2,425,100,['Prior authorization','required?'],true],
+  [3,615,100,['Submit PA','for review']],
+  [4,800,100,['Coverage request','approved?'],true],
+  [6,990,100,['Specialty pharmacy','processing']],
+  [5,990,195,['Cost and patient','support as needed']],
+  [7,990,295,['Drug dispensed','or delivered?'],true],
+  [7,1170,295,['First fill']],
+  [8,1170,395,['Subsequent fills','if treatment continues']],
+  [1,245,225,['Request a formulary','exception?'],true],
+  [3,480,225,['Submit exception','for review']],
+  [9,800,225,['File an appeal?'],true],
+  [9,800,345,['Appeal approved?'],true],
+  [null,495,345,['No access through','this request']],
+  [null,990,395,['No first fill']]
+];
+const flowEdges=[
+  ['M141 100H163'],['M327 100H343','Yes',331,89],
+  ['M245 140V185','No',257,165],
+  ['M507 100H549','Yes',516,89],
+  ['M425 60V30H990V72','No',450,23],
+  ['M681 100H718'],
+  ['M327 225H414','Yes',353,213],
+  ['M245 265V345H429','No',254,288,true],
+  ['M546 225H615V153H800V140'],
+  ['M882 100H924','Yes',891,89],
+  ['M800 140V185','No',811,166,true],
+  ['M800 265V305','Yes',812,290],
+  ['M718 225H674V326H495V317','No',684,214,true],
+  ['M718 345H561','No',635,333,true],
+  ['M882 345H906V100H924','Yes',911,333],
+  ['M990 128V167'],['M990 223V255'],
+  ['M1072 295H1104','Yes',1075,284],
+  ['M990 335V367','No',1001,355,true],
+  ['M1170 323V367']
+];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 window.mountMedicareAccess=function(root){
 if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
-'<div class="ma-journey"><svg viewBox="0 0 1280 244" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
-'<g class="ma-edge"><path d="M125 110H145"/><path d="M265 110H278"/><path d="M412 110H430"/><path d="M550 110H570"/><path d="M690 110H710"/><path d="M830 110H850"/><path d="M970 110H990"/><path d="M1110 110H1130"/><path d="M345 50V24H770V65"/><path d="M695 203H700V110H710"/></g><path class="ma-edge ma-deny" d="M630 155V186"/><text class="ma-edge-label" x="365" y="18">No</text><text class="ma-edge-label" x="414" y="100">Yes</text><text class="ma-edge-label" x="693" y="100">Yes</text><text class="ma-edge-label" x="640" y="177" style="fill:var(--accent2)">Denied</text></svg></div>'+
-'<h2>Access by disease and medication</h2><div class="ma-toolbar"><select class="ma-disease" aria-label="Disease"><option value="">All diseases</option></select><input class="ma-search" placeholder="Search disease or medication" aria-label="Search"><button type="button" class="ma-reset">All stages</button></div><div class="ma-scroll"><table><thead></thead><tbody></tbody></table></div><div class="ma-foot">— = not available for this cohort. Distinct cohorts; not a linked national funnel. Values link to sources.</div>';
+'<div class="ma-journey"><svg viewBox="0 0 1250 434" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
+flowEdges.map(([path,label,x,y,negative])=>'<path class="ma-edge'+(negative?' ma-deny':'')+'" d="'+path+'"/>'+(label?'<text class="ma-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('')+'</svg></div>'+
+'<h2>Access by disease and medication</h2><div class="ma-toolbar"><select class="ma-disease" aria-label="Disease"><option value="">All diseases</option></select><input class="ma-search" placeholder="Search disease or medication" aria-label="Search"><button type="button" class="ma-reset">All stages</button></div><div class="ma-scroll"><table><thead></thead><tbody></tbody></table></div><div class="ma-foot">— = no public measure for this cohort. Plan rules and national utilization have different scopes. Observed dispensings include first fills and refills. Values link to sources.</div>';
 const $=s=>root.querySelector(s);
 const groups=[...new Set(data.map(d=>d.g))];
 let expanded=new Set(groups),stage=-1;
 for(const g of groups)$('select').add(new Option(g,g));
 const ns='http://www.w3.org/2000/svg';
-function node(i,x,lines){
+function node([stage,x,y,lines,decision]){
 const g=document.createElementNS(ns,'g');
-g.classList.add('ma-node');g.dataset.stage=i;g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',lines.join(' '));
-const cx=i===2?345:x+60;
-g.innerHTML=(i===2?'<polygon points="345,50 412,110 345,170 278,110"/>':'<rect x="'+x+'" y="65" width="120" height="90" rx="6"/>')+'<text x="'+cx+'" y="104">'+esc(lines[0])+'<tspan x="'+cx+'" dy="19">'+esc(lines[1])+'</tspan></text>';
-g.addEventListener('click',()=>selectStage(i));
-g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectStage(i)}});
+g.classList.add('ma-node');
+if(stage!==null){
+  g.dataset.stage=stage;
+  g.setAttribute('tabindex','0');
+  g.setAttribute('role','button');
+  g.setAttribute('aria-label',lines.join(' '));
+  const show=()=>{
+    const igan=$('.ma-disease').value==='IgA nephropathy';
+    selectStage(igan&&stage===7?10:stage);
+  };
+  g.addEventListener('click',show);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
+}else{
+  g.setAttribute('aria-label',lines.join(' '));
+  g.style.cursor='default';
+}
+const shape=decision
+  ?'<polygon points="'+x+','+(y-40)+' '+(x+82)+','+y+' '+x+','+(y+40)+' '+(x-82)+','+y+'"/>'
+  :'<rect x="'+(x-66)+'" y="'+(y-28)+'" width="132" height="56" rx="8"/>';
+g.innerHTML=shape+'<text x="'+x+'" y="'+(y+(lines.length===1?5:-3))+'">'+esc(lines[0])+(lines[1]?'<tspan x="'+x+'" dy="16">'+esc(lines[1])+'</tspan>':'')+'</text>';
 $('.ma-flow').append(g);
 }
-names.forEach((a,i)=>node(i,xs[i],a));
-const ap=document.createElementNS(ns,'g');ap.classList.add('ma-node');ap.dataset.stage=9;ap.setAttribute('role','button');ap.setAttribute('tabindex','0');ap.setAttribute('aria-label','Appeal / review');ap.innerHTML='<rect x="565" y="186" width="130" height="34" rx="5"/><text x="630" y="208">Appeal / review</text>';ap.addEventListener('click',()=>selectStage(9));ap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectStage(9)}});$('.ma-flow').append(ap);
+flowNodes.forEach(node);
 function cell(m){return '<a href="'+esc(sources[m.s])+'" target="_blank" rel="noopener" title="'+esc(m.d)+'"><b>'+esc(m.v)+'</b></a><small>'+esc(m.l)+'</small><small>'+esc(m.d)+'</small>'}
 function row(d,label,detail){
 return '<tr><td><strong>'+esc(label)+'</strong><small>'+esc(detail)+'</small></td>'+columns.map(([k])=>'<td class="'+(stage===k?'ma-focus':'')+'">'+((d[k]||[]).length?d[k].map(cell).join('<div class="ma-sep"></div>'):'<span class="ma-missing">—</span>')+'</td>').join('')+'</tr>';
@@ -83,14 +161,14 @@ groups.forEach((g,gi)=>{
 const rr=data.filter(d=>d.g===g&&(!f||f===g)&&(d.g+' '+d.name+' '+d.detail).toLowerCase().includes(q));
 if(!rr.length)return;
 const open=expanded.has(g)||Boolean(q);
-out+='<tr class="ma-group"><td colspan="11"><button type="button" data-group="'+gi+'" aria-expanded="'+open+'">'+(open?'▾':'▸')+' &nbsp;'+esc(g)+' ('+rr.length+')</button></td></tr>';
+out+='<tr class="ma-group"><td colspan="'+(columns.length+1)+'"><button type="button" data-group="'+gi+'" aria-expanded="'+open+'">'+(open?'▾':'▸')+' &nbsp;'+esc(g)+' ('+rr.length+')</button></td></tr>';
 if(open)rr.forEach(d=>{out+=row(d.metrics,d.name,d.detail)});
 });
-$('tbody').innerHTML=out||'<tr><td colspan="11">No matching medications.</td></tr>';
+$('tbody').innerHTML=out||'<tr><td colspan="'+(columns.length+1)+'">No matching medications.</td></tr>';
 }
 function selectStage(i){
 stage=i;
-root.querySelectorAll('.ma-node').forEach(e=>{const active=Number(e.dataset.stage)===i;e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active))});
+root.querySelectorAll('.ma-node').forEach(e=>{const active=(Number(e.dataset.stage)===i||(i===10&&Number(e.dataset.stage)===7));e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active))});
 render();
 if(i>=0){const h=$('th[data-stage="'+i+'"]'),sc=$('.ma-scroll');if(h)sc.scrollLeft=Math.max(0,h.offsetLeft-$('th:first-child').offsetWidth)}
 }
