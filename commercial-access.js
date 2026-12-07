@@ -5,6 +5,9 @@
     ny2023Filspari: 'https://health.data.ny.gov/resource/hz49-8qnd.json?nonproprietary_drug_name=SPARSENTAN&payer_type=COMMERCIAL',
     louisiana: 'https://www.lablue.com/-/media/Files/Find%20a%20Doctor/0_2026%20Formularies/2026_Open_3_Tier_Formulary%20pdf.pdf',
     michigan: 'https://www.bcbsm.com/content/dam/public/marketplace/2026-individual/documents/custom-select-drug-list/six-tier.pdf',
+    marketplace: 'https://www.cms.gov/marketplace/resources/data/public-use-files',
+    michiganPPO: 'https://www.bcbsm.com/2026-select-ppo-druglist',
+    louisianaMarketplace: 'https://lablue.com/pharmacy-2tier-formulary2026',
     missouri: 'https://www.medica.com/-/media/Documents/Pharmacy/Individual/2026/2026-Prime-4-Tier-Formulary-WFH-MO.pdf?rev=6c0c981c74bb4b58944c1343e55d9cc3',
     jama: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13090851/#tpf260018t1',
     chartAudit: 'https://www.spherixglobalinsights.com/wp-content/uploads/2026/11/IgAN-Treatment-Patterns_-ASN2026_-Final.pdf',
@@ -104,6 +107,26 @@
   const fillCount = rows => rows.reduce((sum, row) => sum + row.fills, 0);
   const claimsFor = scope => scope === 'XX' ? claims : claims.filter(row => row.state === scope);
 
+  const marketplaceNote = `${link('marketplace', 'CMS Marketplace 2026')} · <a href="./data/marketplace-igan-2026-sample.csv">Plan IDs and drug tiers (CSV)</a>`;
+
+  function marketplaceCoverage(drug, tier, state, overview) {
+    if (state === 'MI') {
+      const restrictions = tier + ' · PA · QL';
+      if (overview) return [link('michigan', 'Michigan Marketplace · 29 plans') + ' · ' + restrictions];
+      return [
+        link('michigan', 'Blue Cross Preferred HMO Silver') + ' (98185MI0180005) · ' + restrictions,
+        link('michiganPPO', 'Blue Cross Premier PPO Silver') + ' (15560MI0350003) · ' + restrictions
+      ];
+    }
+
+    const restrictions = ['Fabhalta', 'Vanrafia', 'Voyxact'].includes(drug)
+      ? 'Tier 2 (brand specialty) · PA · QL'
+      : 'Listing unconfirmed in plan JSON';
+    const label = overview ? 'HMO Louisiana Marketplace' : 'HMO Louisiana Blue POS 80/60 $3200 Silver';
+    const planId = overview ? '' : ' (19636LA0220014)';
+    return [link('louisianaMarketplace', label) + planId + ' · ' + restrictions];
+  }
+
   function policy(row, scope) {
     if (scope === 'NY') return 'Commercial claims · plan name unavailable';
     const selected = scope === 'XX' ? formularyStates : [scope];
@@ -114,7 +137,10 @@
       const entry = row[index + 1];
       const tier = entry ? [`Tier ${entry}`, entry, 'Tier 5 specialty'][index] + ' · PA' : 'Not covered';
       const label = scope === 'XX' ? name : version;
-      return [link(source, label) + ' · ' + tier];
+      if (state === 'MI') return marketplaceCoverage(row[0], entry, state, scope === 'XX');
+      const original = link(source, label) + ' · ' + tier;
+      if (state === 'MO') return [original];
+      return [original, ...marketplaceCoverage(row[0], entry, state, scope === 'XX')];
     });
     return examples.join('<br>');
   }
@@ -170,7 +196,11 @@
       heading.textContent = scopes[scope];
       count.textContent = rows.length ? number.format(total) + ' reimbursed prescriptions' : 'Commercial dispensing counts unavailable';
       const index = formularyStates.indexOf(scope);
-      period.textContent = rows.length ? 'New York · Jan 1, 2022–Dec 31, 2023' : index < 0 ? '' : formularies[index][1];
+      const marketplaceScope = scope === 'MI' || scope === 'LA';
+      const coveragePeriod = scope === 'MI' ? 'Marketplace 2026 · 29 plans · 2 issuers'
+        : scope === 'LA' ? 'Marketplace 2026 · HMO Louisiana plan example'
+        : index >= 0 ? formularies[index][1] : '';
+      period.textContent = rows.length ? 'New York · Jan 1, 2022–Dec 31, 2023' : coveragePeriod;
       period.hidden = !period.textContent;
       totalButton.setAttribute('aria-pressed', String(scope === 'XX'));
       for (const node of mapNodes) node.setAttribute('aria-pressed', String(node.dataset.place === scope));
@@ -186,6 +216,9 @@
         ? `New York All-Payer Database · ${link('ny2022','2022 Tarpeyo')} · ${link('ny2023Tarpeyo','2023 Tarpeyo')} · ${link('ny2023Filspari','2023 Filspari')}. Includes refills. Members are unique within each drug and year. Claims identify payer type.`
         : index >= 0 ? 'The formulary describes plan terms. Published dispensing counts are unavailable in this view.'
         : 'Published dispensing and formulary records are unavailable for this location in this view.';
+      if (scope === 'XX' || marketplaceScope) {
+        note.innerHTML += ' ' + marketplaceNote + '. PA = prior authorization. QL = quantity limit.';
+      }
     }
 
     function choose(code) {
