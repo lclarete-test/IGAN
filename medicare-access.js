@@ -117,7 +117,7 @@ if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
 '<div class="ma-journey"><svg viewBox="145 -24 1105 458" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
 flowEdges.map(([path,label,x,y,negative])=>'<path class="ma-edge'+(negative?' ma-deny':'')+'" d="'+path+'"/>'+(label?'<text class="ma-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('')+'</svg></div>'+
-'<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN data:</strong> <button type="button" data-data-stage="1">✓ Formulary listing</button><button type="button" data-data-stage="2">✓ PA rule</button><button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
+'<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN statistics:</strong> <button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
 '<p class="ma-stage-note" aria-live="polite"></p>'+
 '<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>'+
 '<h2>IgAN medications</h2><p class="ma-foot">Coverage: Independent Health Assure Advantage (HMO C-SNP), May 2026. Utilization: national Medicare Part D, January–June 2026, all indications. Dispensing counts include refills.</p><div class="ma-scroll ma-igan"></div>';
@@ -139,14 +139,10 @@ if(stage!==null){
   g.setAttribute('aria-label',lines.join(' '));
   g.style.cursor='default';
 }
-const hasData=stage===1||stage===2;
-if(hasData){
-  g.setAttribute('aria-label',lines.join(' ')+' — public plan data');
-}
 const shape=decision
   ?'<polygon points="'+x+','+(y-40)+' '+(x+82)+','+y+' '+x+','+(y+40)+' '+(x-82)+','+y+'"/>'
   :'<rect x="'+(x-66)+'" y="'+(y-28)+'" width="132" height="56" rx="8"/>';
-g.innerHTML=shape+'<text x="'+x+'" y="'+(y+(lines.length===1?5:-3))+'">'+esc(lines[0])+(lines[1]?'<tspan x="'+x+'" dy="16">'+esc(lines[1])+'</tspan>':'')+'</text>'+(hasData?'<circle cx="'+(x+52)+'" cy="'+(y-27)+'" r="10" fill="var(--accent)"/><text x="'+(x+52)+'" y="'+(y-23)+'" style="fill:var(--paper);font-size:12px">✓</text>':'');
+g.innerHTML=shape+'<text x="'+x+'" y="'+(y+(lines.length===1?5:-3))+'">'+esc(lines[0])+(lines[1]?'<tspan x="'+x+'" dy="16">'+esc(lines[1])+'</tspan>':'')+'</text>';
 $('.ma-flow').append(g);
 }
 flowNodes.forEach(node);
@@ -158,8 +154,8 @@ const spending={
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const stageNotes={
   0:'No public count of written prescriptions for the six IgAN medicines.',
-  1:'Public data: formulary listing, tier and limits for the example plan.',
-  2:'Public data: whether the example plan requires prior authorization.',
+  1:'Example plan rule: formulary listing, tier and limits. No IgAN count of formulary checks.',
+  2:'Example plan rule: prior authorization requirement. No IgAN count of PA submissions.',
   3:'IgAN data gap: PA submissions and review times by medication.',
   4:'IgAN data gap: PA approvals and denials by medication.',
   5:'IgAN data gap: patient support participation and out-of-pocket costs by medication.',
@@ -185,7 +181,7 @@ const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
   return '<tr><td><strong>'+esc(d.name)+'</strong></td>'+cells.map((value,i)=>'<td'+focus(headers[i+1][0])+'>'+value+'</td>').join('')+'</tr>';
 });
 $('.ma-igan').innerHTML='<table style="min-width:980px"><thead><tr>'+headers.map(([k,l])=>'<th'+focus(k)+'>'+esc(l)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
-$('.ma-stage-note').textContent=stageNotes[stage]||'Checkmarks mark published IgAN plan rules. National dispensing totals are shown below.';
+$('.ma-stage-note').textContent=stageNotes[stage]||'Public IgAN statistics: beneficiaries, dispensings and gross spending.';
 }
 function selectStage(i){
 stage=i;
