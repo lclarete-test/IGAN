@@ -71,86 +71,35 @@ for(const [name,beneficiaries,fills,average,listed,limit] of [
     :[M('Pre-launch','Before FDA approval','trutaknaFDA','National Medicare Part D · Jan–Jun 2026')];
   add('IgA nephropathy',name,'Plan example and national Part D utilization',metrics);
 }
-const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy'],[7,'First fill / non-initiation'],[8,'Refill / persistence'],[10,'Observed dispensings']];
+const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy & cost check'],[7,'First fill / non-initiation'],[8,'Refill / persistence'],[10,'Observed dispensings']];
 
-const flowNodes=[
-  [0,85,25,['Prescription','written']],
-  [1,85,103,['Listed on the','formulary?'],true],
-  [2,245,103,['Prior authorization','required?'],true],
-  [3,400,103,['Submit PA','for review']],
-  [4,550,103,['Coverage request','approved?'],true],
-  [6,720,103,['Specialty pharmacy','processing']],
-  [5,885,103,['Cost & patient','support as needed']],
-  [7,885,185,['Drug dispensed','or delivered?'],true],
-  [7,720,185,['First fill']],
-  [8,720,267,['Subsequent fills','if treatment continues']],
-  [11,85,190,['Request a formulary','exception?'],true],
-  [12,390,174,['Submit exception','for review']],
-  [9,550,190,['File an appeal?'],true],
-  [9,550,275,['Appeal approved?'],true],
-  [null,318,275,['No access through','this request']],
-  [null,885,267,['No first fill']]
+const steps=[
+  [0,'Prescription written'],
+  [1,'Listed on the formulary?','listing'],
+  [2,'Prior authorization required?','pa'],
+  [6,'Specialty pharmacy'],
+  [7,'First fill & follow-up']
 ];
-const flowEdges=[
-  ['M85 46V69'],['M156 103H174','Yes',159,94],
-  ['M85 137V156','No',95,151],
-  ['M316 103H338','Yes',317,94],
-  ['M245 69V48H720V82','No',262,41],
-  ['M462 103H479'],
-  ['M156 190H305V174H328','Yes',174,181],
-  ['M85 224V275H256','No',96,242,true],
-  ['M452 174H488L525 125'],
-  ['M621 103H658','Yes',628,94],
-  ['M550 137V156','No',560,151,true],
-  ['M550 224V241','Yes',560,237],
-  ['M479 190H465V231H318V254','No',404,223,true],
-  ['M479 275H380','No',427,267,true],
-  ['M621 275H639V103H658','Yes',649,256],
-  ['M782 103H823'],['M885 124V151'],
-  ['M814 185H782','Yes',786,175],
-  ['M885 219V246','No',895,237,true],
-  ['M720 206V246']
-];
+const branches={
+  exception:{title:'Formulary exception',steps:['Submit a formulary exception','Plan reviews the request'],question:'Did the plan approve the exception?',yes:['pharmacy','Yes'],no:['appeal','No']},
+  authorization:{title:'Prior authorization',steps:['Submit prior authorization','Plan reviews the request'],question:'Did the plan approve the request?',yes:['pharmacy','Yes'],no:['appeal','No']},
+  appeal:{title:'Coverage denied',steps:[],question:'File an appeal?',yes:['appealReview','Yes'],no:['closed','No']},
+  appealReview:{title:'Appeal',steps:['Submit an appeal','Plan reviews the appeal'],question:'Was the appeal approved?',yes:['pharmacy','Yes'],no:['closed','No']},
+  closed:{title:'No coverage through this request',steps:[]}
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 window.mountMedicareAccess=function(root){
 if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
-'<div class="ma-journey"><svg viewBox="0 0 970 307" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
-flowEdges.map(([path,label,x,y,negative],i)=>{
-  const secondary=[2,6,7,8,10,11,12,13,14,18].includes(i);
-  return '<path class="ma-edge'+(negative?' ma-deny':'')+(secondary?' ma-branch':' ma-main')+'" d="'+path+'"/>'+
-    (label?'<text class="ma-edge-label'+(secondary?' ma-branch-label':'')+'" x="'+x+'" y="'+y+'">'+label+'</text>':'');
-}).join('')+'</svg></div>'+
-'<style>.medicare-access .ma-journey svg{min-width:0;width:100%;height:auto}.medicare-access .ma-journey{padding-bottom:8px}.medicare-access .ma-node text{font-size:13px}.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-edge.ma-main{stroke-width:2.4}.medicare-access .ma-edge.ma-branch{stroke-width:1.15;stroke-dasharray:4 3;opacity:.8}.medicare-access .ma-branch-label{fill:var(--muted)}.medicare-access .ma-node.ma-secondary:not(.active) rect,.medicare-access .ma-node.ma-secondary:not(.active) polygon{fill:var(--paper);stroke:var(--line)}.medicare-access .ma-node.ma-secondary:not(.active) text{fill:var(--muted);font-size:12px}.medicare-access .ma-node.ma-primary:not(.active) rect{fill:var(--soft);stroke:var(--accent);stroke-width:2}.medicare-access .ma-coverage-details{margin:0 0 16px}.medicare-access .ma-coverage-details table{min-width:660px}.medicare-access .ma-coverage-details a{font-size:inherit}.medicare-access .ma-coverage-details .ma-foot{margin-bottom:10px} .medicare-access .ma-igan{margin-top:9px}.medicare-access .ma-igan table{min-width:0;table-layout:fixed}.medicare-access .ma-igan :is(th,td){width:auto;padding:10px 12px;overflow-wrap:anywhere}.medicare-access .ma-igan :is(th,td):first-child{width:16%;position:static;box-shadow:none}.medicare-access .ma-igan :is(th,td):nth-child(2){width:40%}.medicare-access .ma-igan :is(th,td):nth-child(3){width:24%}.medicare-access .ma-igan :is(th,td):nth-child(4){width:20%}.medicare-access .ma-igan td a{font-size:inherit}.medicare-access .ma-igan .ma-plan-line+.ma-plan-line{margin-top:3px}.medicare-access .ma-igan .ma-plan-line b{font-weight:650}.medicare-access .ma-igan-sources a{white-space:normal}@media(max-width:650px){.medicare-access .ma-igan :is(th,td){padding:7px 5px;font-size:11px}.medicare-access .ma-igan td small{font-size:10px}} .medicare-access .ma-igan th,.medicare-access .ma-igan td,.medicare-access .ma-bench th,.medicare-access .ma-bench td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}.medicare-access .ma-igan a,.medicare-access .ma-bench a,.medicare-access .ma-igan small,.medicare-access .ma-bench small,.medicare-access .ma-igan strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}.medicare-access .ma-igan td:first-child strong{display:block}.medicare-access .ma-igan .ma-plan-line{min-width:0}</style>'+
+'<div class="mc-journey" aria-label="Medicare Part D medication access journey"><ol class="mc-path">'+steps.map(([id,label,decision])=>
+  '<li><button type="button" class="mc-step" data-mc-stage="'+id+'" aria-pressed="false">'+esc(label)+'</button>'+
+  (decision?'<div class="mc-choices" role="group" aria-label="'+esc(label)+'">'+['Yes','No'].map(answer=>'<button type="button" data-mc-decision="'+decision+'" data-mc-answer="'+answer+'" aria-pressed="false">'+answer+'</button>').join('')+'</div>':'')+'</li>'
+).join('')+'</ol><section class="mc-branch" id="medicare-access-branch" aria-live="polite" hidden></section></div>'+
+'<style>.medicare-access .mc-journey{--mc-line:#466983;--mc-select:#e7f2fd;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px}[data-theme="dark"] .medicare-access .mc-journey{--mc-line:#a0b8cd;--mc-select:#122a44}.medicare-access .mc-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;list-style:none;padding:0;margin:0}.medicare-access .mc-path li{position:relative;min-width:0}.medicare-access .mc-path li:not(:last-child)::after{content:"→";color:var(--mc-line);position:absolute;right:-17px;top:12px;font-weight:700}.medicare-access .mc-journey button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--mc-line);border-radius:7px;cursor:pointer}.medicare-access .mc-path .mc-step{width:100%;min-height:48px;padding:5px 8px;line-height:1.25;font-size:13px;font-weight:650}.medicare-access .mc-journey button[aria-pressed="true"]{background:var(--mc-select);outline:2px solid var(--mc-line);outline-offset:-2px}.medicare-access .mc-choices{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}.medicare-access .mc-choices button,.medicare-access .mc-branch button{padding:3px 10px;font-size:12px}.medicare-access .mc-branch{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.medicare-access .mc-branch h3{font:700 15px var(--sans);margin:0 0 5px}.medicare-access .mc-branch p{margin:3px 0;font-size:13px}.medicare-access .mc-branch .mc-close{float:right}@media(max-width:670px){.medicare-access .mc-path{grid-template-columns:1fr;gap:16px}.medicare-access .mc-path li:not(:last-child)::after{content:"↓";right:auto;left:10px;top:auto;bottom:-17px}.medicare-access .mc-path .mc-step{text-align:left;min-height:36px}}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-igan{margin-top:9px}.medicare-access .ma-igan table{min-width:0;table-layout:fixed}.medicare-access .ma-igan :is(th,td){width:auto;padding:10px 12px;overflow-wrap:anywhere}.medicare-access .ma-igan :is(th,td):first-child{width:16%;position:static;box-shadow:none}.medicare-access .ma-igan :is(th,td):nth-child(2){width:40%}.medicare-access .ma-igan :is(th,td):nth-child(3){width:24%}.medicare-access .ma-igan :is(th,td):nth-child(4){width:20%}.medicare-access .ma-igan td a{font-size:inherit}.medicare-access .ma-igan .ma-plan-line+.ma-plan-line{margin-top:3px}.medicare-access .ma-igan .ma-plan-line b{font-weight:650}.medicare-access .ma-igan-sources a{white-space:normal}@media(max-width:650px){.medicare-access .ma-igan :is(th,td){padding:7px 5px;font-size:11px}.medicare-access .ma-igan td small{font-size:10px}} .medicare-access .ma-igan th,.medicare-access .ma-igan td,.medicare-access .ma-bench th,.medicare-access .ma-bench td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}.medicare-access .ma-igan a,.medicare-access .ma-bench a,.medicare-access .ma-igan small,.medicare-access .ma-bench small,.medicare-access .ma-igan strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}.medicare-access .ma-igan td:first-child strong{display:block}.medicare-access .ma-igan .ma-plan-line{min-width:0}</style>'+
 '<h2>IgAN medications</h2><p class="ma-foot ma-igan-sources"></p><div class="ma-scroll ma-igan"></div>'+
 '<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>';
 const $=s=>root.querySelector(s);
-let stage=-1, selectedNode=null;
-const ns='http://www.w3.org/2000/svg';
-function node([stage,x,y,lines,decision]){
-const g=document.createElementNS(ns,'g');
-g.classList.add('ma-node');
-if(stage===null||[9,11,12].includes(stage))g.classList.add('ma-secondary');
-if(stage===6||(stage===7&&!decision)||stage===8)g.classList.add('ma-primary');
-if(stage!==null){
-  g.dataset.stage=stage;
-  g.setAttribute('tabindex','0');
-  g.setAttribute('role','button');
-  g.setAttribute('aria-label',lines.join(' '));
-  const show=()=>selectStage(stage,g);
-  g.addEventListener('click',show);
-  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
-}else{
-  g.setAttribute('aria-label',lines.join(' '));
-  g.style.cursor='default';
-}
-const shape=decision
-  ?'<polygon points="'+x+','+(y-34)+' '+(x+71)+','+y+' '+x+','+(y+34)+' '+(x-71)+','+y+'"/>'
-  :'<rect x="'+(x-62)+'" y="'+(y-21)+'" width="124" height="42" rx="8"/>';
-g.innerHTML=shape+'<text x="'+x+'" y="'+(y+(lines.length===1?5:-2))+'">'+esc(lines[0])+(lines[1]?'<tspan x="'+x+'" dy="14">'+esc(lines[1])+'</tspan>':'')+'</text>';
-$('.ma-flow').append(g);
-}
-flowNodes.forEach(node);
+let stage=-1, branch=null, selectedDecision=null;
 function cell(m){return '<a href="'+esc(sources[m.s])+'" target="_blank" rel="noopener" title="'+esc(m.d)+'"><b>'+esc(m.v)+'</b></a><small>'+esc(m.l)+'</small><small>'+esc(m.d)+'</small>'}
 const spending={
   Filspari:[54484233.91,3817],Tarpeyo:[34597622.84,1896],Fabhalta:[62975757.79,1323],
@@ -178,14 +127,43 @@ const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
 });
 $('.ma-igan').innerHTML='<table><thead><tr><th>Medication</th><th'+focus(coverageSelected)+'>Formulary &amp; PA</th><th'+focus([7,8,10].includes(stage))+'>Observed use</th><th>Gross spending</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
-function selectStage(i,node=null){
-stage=i;selectedNode=node;
-root.querySelectorAll('.ma-node[data-stage]').forEach(e=>{
-  const active=e===selectedNode;
-  e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active));
-});
-render();
+function renderJourney(){
+  const panel=$('.mc-branch');
+  panel.hidden=!branch;
+  const detail=branches[branch];
+  panel.innerHTML=detail?'<button class="mc-close" type="button" data-mc-branch="close">Close</button>'+
+    '<h3 tabindex="-1">'+esc(detail.title)+'</h3>'+
+    (detail.steps.length?'<p>'+detail.steps.map(esc).join(' → ')+'</p>':'')+
+    (detail.question?'<p>'+esc(detail.question)+'</p><div class="mc-choices" role="group" aria-label="'+esc(detail.question)+'">'+[detail.yes,detail.no].map(([id,label])=>
+      '<button type="button" data-mc-branch="'+id+'">'+label+'</button>').join('')+'</div>':''):'';
+  root.querySelectorAll('[data-mc-stage]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.mcStage)===stage)));
+  root.querySelectorAll('[data-mc-decision]').forEach(button=>button.setAttribute('aria-pressed',String(selectedDecision===button.dataset.mcDecision+button.dataset.mcAnswer)));
 }
-selectStage(-1);
+$('.mc-journey').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const d=button.dataset;
+  if(d.mcDecision){
+    selectedDecision=d.mcDecision+d.mcAnswer;
+    stage=d.mcDecision==='listing'?1:2;
+    branch=d.mcDecision==='listing'?(d.mcAnswer==='No'?'exception':null):(d.mcAnswer==='Yes'?'authorization':null);
+  }else if(d.mcBranch){
+    if(d.mcBranch==='close'||d.mcBranch==='pharmacy'){
+      branch=null;
+      if(d.mcBranch==='pharmacy')stage=6;
+    }else branch=d.mcBranch;
+  }else if(d.mcStage!==undefined){
+    stage=Number(d.mcStage);
+    branch=null;selectedDecision=null;
+  }else return;
+  renderJourney();
+  render();
+  if(d.mcBranch){
+    const target=branch?$('.mc-branch h3'):$('.mc-journey button[aria-pressed="true"]');
+    target?.focus();
+  }
+});
+renderJourney();
+render();
 };
 })();
