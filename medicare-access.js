@@ -84,7 +84,7 @@ const flowNodes=[
   [7,990,295,['Drug dispensed','or delivered?'],true],
   [7,1170,295,['First fill']],
   [8,1170,395,['Subsequent fills','if treatment continues']],
-  [1,245,225,['Request a formulary','exception?'],true],
+  [11,245,225,['Request a formulary','exception?'],true],
   [3,480,225,['Submit exception','for review']],
   [9,800,225,['File an appeal?'],true],
   [9,800,345,['Appeal approved?'],true],
@@ -118,11 +118,11 @@ root.innerHTML='<h1>Medicare Access</h1>'+
 '<div class="ma-journey"><svg viewBox="145 -24 1105 458" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
 flowEdges.map(([path,label,x,y,negative])=>'<path class="ma-edge'+(negative?' ma-deny':'')+'" d="'+path+'"/>'+(label?'<text class="ma-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('')+'</svg></div>'+
 '<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN statistics:</strong> <button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
-'<p class="ma-stage-note" aria-live="polite"></p>'+
+'<p class="ma-stage-note" aria-live="polite"></p><style>.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)}</style>'+
 '<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>'+
 '<h2>IgAN medications</h2><p class="ma-foot">Coverage: Independent Health Assure Advantage (HMO C-SNP), May 2026. Utilization: national Medicare Part D, January–June 2026, all indications. Dispensing counts include refills.</p><div class="ma-scroll ma-igan"></div>';
 const $=s=>root.querySelector(s);
-let stage=-1;
+let stage=-1, selectedNode=null;
 const ns='http://www.w3.org/2000/svg';
 function node([stage,x,y,lines,decision]){
 const g=document.createElementNS(ns,'g');
@@ -132,7 +132,7 @@ if(stage!==null){
   g.setAttribute('tabindex','0');
   g.setAttribute('role','button');
   g.setAttribute('aria-label',lines.join(' '));
-  const show=()=>selectStage(stage);
+  const show=()=>selectStage(stage,g);
   g.addEventListener('click',show);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
 }else{
@@ -163,12 +163,13 @@ const stageNotes={
   7:'IgAN data gap: first fills. Public data below show all observed dispensings.',
   8:'IgAN data gap: refill persistence. Dispensing averages cannot measure it.',
   9:'IgAN data gap: appeal counts and outcomes by medication.',
-  10:'Public data: national beneficiaries, observed dispensings and gross spending.'
+  10:'Public data: national beneficiaries, observed dispensings and gross spending.',
+  11:'A formulary exception can be requested when the drug is not listed. The prescriber submits supporting information. This plan’s May 2026 list does not include Tarpeyo.'
 };
 function render(){
 const benchColumns=columns.filter(([k])=>k!==10);
 $('.ma-bench thead').innerHTML='<tr><th>Benchmark</th>'+benchColumns.map(([k,l])=>'<th data-stage="'+k+'" class="'+(stage===k?'ma-focus':'')+'">'+esc(l)+'</th>').join('')+'</tr>';
-$('.ma-bench tbody').innerHTML='<tr><td><strong>Medicare benchmarks</strong></td>'+benchColumns.map(([k])=>'<td class="'+(stage===k?'ma-focus':'')+'">'+(all[k]?.map(cell).join('<div class="ma-sep"></div>')||'<span class="ma-missing">—</span>')+'</td>').join('')+'</tr>';
+$('.ma-bench tbody').innerHTML='<tr><td><strong>Medicare benchmarks</strong></td>'+benchColumns.map(([k])=>'<td>'+(all[k]?.map(cell).join('<div class="ma-sep"></div>')||'<span class="ma-missing">—</span>')+'</td>').join('')+'</tr>';
 const headers=[[null,'Medication'],[1,'Formulary listing'],[2,'PA required'],[10,'Beneficiaries'],[10,'Dispensings'],[10,'Dispensings per beneficiary'],[10,'Gross spending'],[10,'Gross per dispensing']];
 const focus=k=>k!==null&&k===stage?' class="ma-focus"':'';
 const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
@@ -178,15 +179,15 @@ const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
   const cells=[source(listing.v,listing.s)+(restriction?'<small>'+esc(restriction)+'</small>':''),
     pa?source(pa.v,pa.s):'—',source(usage[0].v,usage[0].s),usage[1]?.v||'—',usage[2]?.v||'—',
     cost?dollars.format(cost[0]):'—',cost?dollars.format(cost[0]/cost[1]):'—'];
-  return '<tr><td><strong>'+esc(d.name)+'</strong></td>'+cells.map((value,i)=>'<td'+focus(headers[i+1][0])+'>'+value+'</td>').join('')+'</tr>';
+  return '<tr><td><strong>'+esc(d.name)+'</strong></td>'+cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
 });
 $('.ma-igan').innerHTML='<table style="min-width:980px"><thead><tr>'+headers.map(([k,l])=>'<th'+focus(k)+'>'+esc(l)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 $('.ma-stage-note').textContent=stageNotes[stage]||'Public IgAN statistics: beneficiaries, dispensings and gross spending.';
 }
-function selectStage(i){
-stage=i;
+function selectStage(i,node=null){
+stage=i;selectedNode=node;
 root.querySelectorAll('.ma-node[data-stage]').forEach(e=>{
-  const active=Number(e.dataset.stage)===i;
+  const active=e===selectedNode;
   e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active));
 });
 render();
