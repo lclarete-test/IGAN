@@ -121,7 +121,7 @@ C['industry/companies']={title:'Treatment evolution',body:C.treatments.body};
 C['industry/products']={title:'Products and technologies',body:C.treatments.body};
 C['organizations']={title:'Organizations',body:C.care.body};
 C.epidemiology.title = 'U.S. Patients';
-C['science/treatments']={title:'Treatments',body:window.iganTreatments};
+C['science/treatments']={title:'Drugs',body:window.iganTreatments.replace('<h1>IgAN treatments</h1>','<h1>Drugs</h1>')};
 C['epidemiologia-2']={title:'Epidemiology',body:`<article class="epi-overview epi-revised">
 <h1>Epidemiology of IgA nephropathy</h1>
 <p>IgAN is the most common primary glomerular disease worldwide and a leading cause of end-stage kidney disease (ESKD).</p>
@@ -149,7 +149,8 @@ C['healthcare/access'] = {
   title:'Access Operations',
   body:'<iframe class="commercial-dashboard" src="./commercial/enrollment-conversion.html?embed=1&amp;v=access-operations-contrast" title="Access Operations"></iframe>'
 };
-const groups=[['SCIENCE',[['intro','Introduction'],['epidemiologia-2','Epidemiology'],['science/treatments','Treatments']]],['HEALTHCARE SYSTEM',[['healthcare','Costs and care use'],['healthcare/public','Medicare Access'],['healthcare/medicaid','Medicaid Access'],['healthcare/private','Commercial Access'],['healthcare/access','Access Operations'],['healthcare/policy','Public policy']]],['PEOPLE AND CARE',[['epidemiology',C.epidemiology.title],[null,'Patients',[['patients/journey','Patient Journey'],['patients/journey-2','Patient Journey 2'],['patients/pain','Pain Map'],['patients/symptoms','Patient Reported Symptoms']]],['caregivers/profile','Caregivers'],['hcp/profile','Healthcare professionals'],['organizations','Organizations'],['discussion','Social']]],['INDUSTRY & MARKET',[['industry/market','Market overview']]]];
+C['science/biomarkers']={title:'Biomarkers',body:'<iframe src="./biomarkers.html" title="IgA Nephropathy Clinical Trajectory and Biomarker Framework" style="display:block;width:100%;aspect-ratio:1633 / 2048;border:0"></iframe>'};
+const groups=[['SCIENCE',[['intro','Introduction'],['epidemiologia-2','Epidemiology'],['science/biomarkers','Biomarkers']]],['TREATMENT ACCESS',[['science/treatments','Drugs'],['healthcare','Costs and care use'],['healthcare/public','Medicare Access'],['healthcare/medicaid','Medicaid Access'],['healthcare/private','Commercial Access'],['healthcare/access','Access Operations']]],['PEOPLE AND CARE',[['epidemiology',C.epidemiology.title],[null,'Patients',[['patients/journey','Patient Journey'],['patients/journey-2','Patient Journey 2'],['patients/pain','Pain Map'],['patients/symptoms','Patient Reported Symptoms']]],['caregivers/profile','Caregivers'],['hcp/profile','Healthcare professionals'],['organizations','Organizations'],['discussion','Social']]],['INDUSTRY, MARKET & POLICY',[['industry/market','Market overview'],['healthcare/policy','Public Policy']]]];
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='patient-journey2-resize')return;const frame=document.getElementById('patient-journey2-frame');if(frame&&event.source===frame.contentWindow&&Number.isFinite(event.data.height))frame.style.height=`${event.data.height}px`});
 function nav() {
   const link = ([id, label]) => `<a href="${id === 'epidemiology' && location.search ? './' : ''}#${id}" data-id="${id}">${label}</a>`;
