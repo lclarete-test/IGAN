@@ -85,7 +85,7 @@ const flowNodes=[
   [7,1170,295,['First fill']],
   [8,1170,395,['Subsequent fills','if treatment continues']],
   [11,245,225,['Request a formulary','exception?'],true],
-  [3,480,225,['Submit exception','for review']],
+  [12,480,225,['Submit exception','for review']],
   [9,800,225,['File an appeal?'],true],
   [9,800,345,['Appeal approved?'],true],
   [null,495,345,['No access through','this request']],
@@ -116,17 +116,23 @@ window.mountMedicareAccess=function(root){
 if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
 '<div class="ma-journey"><svg viewBox="145 -24 1105 458" class="ma-flow" aria-label="Medicare Part D medication access journey"><defs><marker id="ma-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent)"/></marker><marker id="ma-deny-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--accent2)"/></marker></defs>'+
-flowEdges.map(([path,label,x,y,negative])=>'<path class="ma-edge'+(negative?' ma-deny':'')+'" d="'+path+'"/>'+(label?'<text class="ma-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('')+'</svg></div>'+
+flowEdges.map(([path,label,x,y,negative],i)=>{
+  const secondary=[2,6,7,8,10,11,12,13,14,18].includes(i);
+  return '<path class="ma-edge'+(negative?' ma-deny':'')+(secondary?' ma-branch':' ma-main')+'" d="'+path+'"/>'+
+    (label?'<text class="ma-edge-label'+(secondary?' ma-branch-label':'')+'" x="'+x+'" y="'+y+'">'+label+'</text>':'');
+}).join('')+'</svg></div>'+
 '<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN statistics:</strong> <button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
-'<p class="ma-stage-note" aria-live="polite"></p><style>.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)}</style>'+
-'<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>'+
-'<h2>IgAN medications</h2><p class="ma-foot">Coverage: Independent Health Assure Advantage (HMO C-SNP), May 2026. Utilization: national Medicare Part D, January–June 2026, all indications. Dispensing counts include refills.</p><div class="ma-scroll ma-igan"></div>';
+'<p class="ma-stage-note" aria-live="polite"></p><style>.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-edge.ma-main{stroke-width:2.4}.medicare-access .ma-edge.ma-branch{stroke-width:1.15;stroke-dasharray:4 3;opacity:.8}.medicare-access .ma-branch-label{fill:var(--muted)}.medicare-access .ma-node.ma-secondary:not(.active) rect,.medicare-access .ma-node.ma-secondary:not(.active) polygon{fill:var(--paper);stroke:var(--line)}.medicare-access .ma-node.ma-secondary:not(.active) text{fill:var(--muted);font-size:12px}.medicare-access .ma-node.ma-primary:not(.active) rect{fill:var(--soft);stroke:var(--accent);stroke-width:2}.medicare-access .ma-coverage-details{margin:0 0 16px}.medicare-access .ma-coverage-details table{min-width:660px}.medicare-access .ma-coverage-details a{font-size:inherit}.medicare-access .ma-coverage-details .ma-foot{margin-bottom:10px}</style>'+
+'<h2>IgAN medications</h2><div class="ma-coverage-details" hidden></div><p class="ma-foot">Coverage: Independent Health Assure Advantage (HMO C-SNP), May 2026. Utilization: national Medicare Part D, January–June 2026, all indications. Dispensing counts include refills.</p><div class="ma-scroll ma-igan"></div>'+
+'<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>';
 const $=s=>root.querySelector(s);
 let stage=-1, selectedNode=null;
 const ns='http://www.w3.org/2000/svg';
 function node([stage,x,y,lines,decision]){
 const g=document.createElementNS(ns,'g');
 g.classList.add('ma-node');
+if(stage===null||[9,11,12].includes(stage))g.classList.add('ma-secondary');
+if(stage===6||(stage===7&&!decision)||stage===8)g.classList.add('ma-primary');
 if(stage!==null){
   g.dataset.stage=stage;
   g.setAttribute('tabindex','0');
@@ -164,9 +170,32 @@ const stageNotes={
   8:'IgAN data gap: refill persistence. Dispensing averages cannot measure it.',
   9:'IgAN data gap: appeal counts and outcomes by medication.',
   10:'Public data: national beneficiaries, observed dispensings and gross spending.',
-  11:'A formulary exception can be requested when the drug is not listed. The prescriber submits supporting information. This plan’s May 2026 list does not include Tarpeyo.'
+  11:'See which medicines are listed and when a formulary exception can be requested in the plan comparison below.',
+  12:'For a formulary exception, the prescriber provides supporting information and the plan makes a coverage decision.'
 };
+const kaiserFormulary='https://healthy.kaiserpermanente.org/content/dam/kporg/final/documents/formularies/medicare/2026/comprehensive-formulary-pdp.pdf';
+const cmsExceptions='https://www.cms.gov/medicare/appeals-grievances/prescription-drug/exceptions';
+function renderPlanComparison(){
+  const panel=$('.ma-coverage-details');
+  const show=[1,2,11,12].includes(stage);
+  panel.hidden=!show;
+  if(!show){panel.innerHTML='';return;}
+  const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
+    const listing=d.metrics[1][0].v;
+    const first=listing==='Listed'?'Listed · Tier 5 · PA required':listing;
+    const other=d.name==='Fabhalta'?'Listed · Tier 5':'Not listed';
+    let route;
+    if(d.name==='Fabhalta')route='Independent Health: standard PA. Verify restrictions with Kaiser.';
+    else if(d.name==='Tarpeyo')route='Either example: an exception can be requested.';
+    else if(d.name==='Trutakna')route='Kaiser: an exception can be requested.';
+    else route='Independent Health: standard PA. Kaiser: an exception can be requested.';
+    return '<tr><td><strong>'+esc(d.name)+'</strong></td><td>'+esc(first)+'</td><td>'+esc(other)+'</td><td>'+esc(route)+'</td></tr>';
+  }).join('');
+  panel.innerHTML='<p class="ma-foot">Compare two published plan snapshots. A formulary exception can be requested for a nonlisted drug or to waive a restriction on a listed drug. The prescriber supplies clinical support and the plan decides. <a href="'+cmsExceptions+'" target="_blank" rel="noopener">CMS exception rules</a></p>'+
+    '<div class="ma-scroll"><table><thead><tr><th>Medication</th><th><a href="'+sources.iganPlan+'" target="_blank" rel="noopener">Independent Health Assure Advantage · May 2026</a></th><th><a href="'+kaiserFormulary+'" target="_blank" rel="noopener">Kaiser Permanente Group PDP · Dec 2026</a></th><th>Coverage route</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
 function render(){
+renderPlanComparison();
 const benchColumns=columns.filter(([k])=>k!==10);
 $('.ma-bench thead').innerHTML='<tr><th>Benchmark</th>'+benchColumns.map(([k,l])=>'<th data-stage="'+k+'" class="'+(stage===k?'ma-focus':'')+'">'+esc(l)+'</th>').join('')+'</tr>';
 $('.ma-bench tbody').innerHTML='<tr><td><strong>Medicare benchmarks</strong></td>'+benchColumns.map(([k])=>'<td>'+(all[k]?.map(cell).join('<div class="ma-sep"></div>')||'<span class="ma-missing">—</span>')+'</td>').join('')+'</tr>';
