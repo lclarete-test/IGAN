@@ -7,7 +7,10 @@
     centene: 'https://www.ambetterhealth.com/content/dam/centene/policies/pharmacy-policies/phar/CP.PHAR.805.pdf',
     pacific: 'https://pacificsource.com/article/october-2026-drug-list-change-notification-commercial',
     jama: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13090851/#tpf260018t1',
-    launch: 'https://www.sec.gov/Archives/edgar/data/1831828/000119312526449780/vera-ex99_1.htm',
+    prescriber: 'https://www.kidney.org/sites/default/files/2026-10/441-0532_2608-patflyer_igan_specialtymedications-v2.pdf',
+    chartAudit: 'https://www.spherixglobalinsights.com/wp-content/uploads/2026/11/IgAN-Treatment-Patterns_-ASN2026_-Final.pdf',
+    apprise: 'https://doi.org/10.1093/ndt/gfag160.1559',
+    launch: 'https://www.fool.com/earnings/call-transcripts/2026/11/06/vera-therapeutics-vera-q3-2026-earnings-call-transcript/',
     exceptions: 'https://www.healthcare.gov/using-marketplace-coverage/prescription-medications/',
     appeals: 'https://www.healthcare.gov/using-marketplace-coverage/appealing-insurance-company-decisions/',
     support: 'https://trutaknahcp.com/resources-and-support/'
@@ -28,8 +31,15 @@
     ['Trutakna', 3, null, false]
   ];
 
+  const patientProfiles = [
+    ['Trutakna', 'Vera reported early prescribing across lower and higher proteinuria levels and described adoption across a broad group of prescribers. The report covers prescriptions and start forms, with no confirmed dispensing profile.', 'launch', 'Vera earnings call · Nov 2026'],
+    ['Tarpeyo and Filspari', 'Both were recorded in U.S. nephrology charts for patients with IgAN who were not on dialysis. An SGLT2 inhibitor was commonly recorded alongside each treatment.', 'chartAudit', 'U.S. chart audit · Jan–Mar 2026'],
+    ['Fabhalta and Vanrafia', 'U.S. specialty pharmacy and clinical records describe patients with substantial proteinuria, declining kidney function and prior IgAN treatment, commonly an ACE inhibitor or ARB.', 'apprise', 'APPRISE-IgAN · Dec 2026 interim report'],
+    ['Voyxact', 'U.S. nephrology charts recorded use in a small group of patients with IgAN who were not on dialysis. Some were also receiving an SGLT2 inhibitor.', 'chartAudit', 'U.S. chart audit · Jan–Mar 2026']
+  ];
+
   const stageDetails = {
-    rx: ['Prescription written', 'Vera reported approximately 700 TRUTAKNA Patient Start Forms from the U.S. launch through Nov 5, 2026, with no payer breakdown in the release.', 'launch', 'Vera launch update'],
+    rx: ['Prescription written', 'Specialty IgAN medicines are prescribed in nephrology care. Some plans require a nephrologist to prescribe or be consulted.', 'prescriber', 'National Kidney Foundation guide'],
     benefit: ['Identify the pharmacy benefit', 'Match the prescription to the member’s plan, pharmacy benefit manager and formulary version.'],
     listed: ['Check formulary listing', 'Read the tier and restrictions in the table below. If the medication is outside the formulary, check whether the plan offers an exception.'],
     pa: ['Check prior authorization', 'A formulary listing can still carry prior authorization, step therapy or a quantity limit.'],
@@ -136,13 +146,24 @@
     root.innerHTML = `
       <h1>Commercial Access</h1>
       <div class="medicaid-access ca-surface">
-        <div class="md-diagram ca-diagram" tabindex="0" role="region" aria-label="Commercial access flowchart"></div>
-        <section class="md-detail ca-detail" aria-live="polite" hidden></section>
+        <section class="md-journey" aria-label="Commercial prescription access">
+          <div class="md-diagram ca-diagram" tabindex="0" role="region" aria-label="Commercial access flowchart"></div>
+          <div class="md-detail ca-detail" aria-live="polite"></div>
+        </section>
         <div class="md-toolbar"><h2>IgAN medications</h2></div>
         <div class="ma-scroll md-table ca-table" role="region" aria-label="Three commercial formularies compared" tabindex="0">
           ${coverageTable()}
         </div>
         <p class="md-note">Selected formularies. PA = prior authorization, SP = specialty restrictions or designation, QL = quantity limit.</p>
+        <section aria-labelledby="ca-profiles-title">
+          <h2 id="ca-profiles-title">Who is receiving treatment?</h2>
+          <dl class="ca-profiles">
+            ${patientProfiles.map(([drug, description, source, label]) => `
+              <div><dt>${drug}</dt><dd>${description}<small>${link(source, label)}</small></dd></div>
+            `).join('')}
+          </dl>
+          <p class="md-note">These U.S. reports do not show patient profiles or dispensing by commercial plan.</p>
+        </section>
         <section class="ca-policies" aria-labelledby="ca-policies-title">
           <h2 id="ca-policies-title">TRUTAKNA authorization</h2>
           <div class="ma-scroll md-table ca-table" role="region" aria-label="Published TRUTAKNA authorization rules" tabindex="0">
@@ -171,7 +192,12 @@
     const diagram = root.querySelector('.ca-diagram');
     const panel = root.querySelector('.ca-detail');
     const open = {exception: false, appeal: false, denied: false};
-    let active = null;
+    let active = 'rx';
+
+    function showStep() {
+      const [title, text, source, label] = stageDetails[active];
+      panel.innerHTML = `<p><strong>${title}</strong> ${text}${source ? ' ' + link(source, label) : ''}</p>`;
+    }
 
     function selectStep(event) {
       const item = event.target.closest('[data-ca-branch],[data-ca-node]');
@@ -186,12 +212,11 @@
       diagram.innerHTML = diagramMarkup(open, active);
       diagram.scrollLeft = scroll;
       diagram.querySelector(caBranch ? `[data-ca-branch="${caBranch}"]` : `[data-ca-node="${caNode}"]`)?.focus({preventScroll: true});
-      const [title, text, source, label] = stageDetails[active];
-      panel.innerHTML = `<h2>${title}</h2><p>${text}${source ? ' ' + link(source, label) : ''}</p>`;
-      panel.hidden = false;
+      showStep();
     }
 
     diagram.innerHTML = diagramMarkup(open, active);
+    showStep();
     diagram.addEventListener('click', selectStep);
     diagram.addEventListener('keydown', event => {
       if (['Enter', ' '].includes(event.key) && event.target.closest('[data-ca-branch],[data-ca-node]')) {
