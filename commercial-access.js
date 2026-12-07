@@ -6,17 +6,11 @@
     louisiana: 'https://www.lablue.com/-/media/Files/Find%20a%20Doctor/0_2026%20Formularies/2026_Open_3_Tier_Formulary%20pdf.pdf',
     michigan: 'https://www.bcbsm.com/content/dam/public/marketplace/2026-individual/documents/custom-select-drug-list/six-tier.pdf',
     missouri: 'https://www.medica.com/-/media/Documents/Pharmacy/Individual/2026/2026-Prime-4-Tier-Formulary-WFH-MO.pdf?rev=6c0c981c74bb4b58944c1343e55d9cc3',
-    providence: 'https://www.providencehealthplan.com/-/media/providence/website/pdfs/providers/medical-policy-and-provider-information/medical-and-pharmacy-alerts/medical-policy-alert-11012026.pdf#page=15',
-    centene: 'https://www.ambetterhealth.com/content/dam/centene/policies/pharmacy-policies/phar/CP.PHAR.805.pdf',
-    pacific: 'https://pacificsource.com/article/october-2026-drug-list-change-notification-commercial',
     jama: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13090851/#tpf260018t1',
-    prescriber: 'https://www.kidney.org/sites/default/files/2026-10/441-0532_2608-patflyer_igan_specialtymedications-v2.pdf',
     chartAudit: 'https://www.spherixglobalinsights.com/wp-content/uploads/2026/11/IgAN-Treatment-Patterns_-ASN2026_-Final.pdf',
     apprise: 'https://doi.org/10.1093/ndt/gfag160.1559',
-    launch: 'https://www.fool.com/earnings/call-transcripts/2026/11/06/vera-therapeutics-vera-q3-2026-earnings-call-transcript/',
     exceptions: 'https://www.healthcare.gov/using-marketplace-coverage/prescription-medications/',
     appeals: 'https://www.healthcare.gov/using-marketplace-coverage/appealing-insurance-company-decisions/',
-    support: 'https://trutaknahcp.com/resources-and-support/'
   };
   const link = (key, label) => `<a href="${sources[key]}" target="_blank" rel="noopener">${label}</a>`;
 
@@ -30,343 +24,228 @@
     ['Filspari', 3, 'Preferred specialty', true],
     ['Fabhalta', 3, 'Nonpreferred specialty', false],
     ['Vanrafia', 2, 'Nonpreferred specialty', true],
-    ['Voyxact', 3, 'Nonpreferred specialty', false],
-    ['Trutakna', 3, null, false]
+    ['Voyxact', 3, 'Nonpreferred specialty', false]
   ];
 
-  const patientProfiles = [
-    ['Trutakna', 'Vera reported early prescribing across lower and higher proteinuria levels and described adoption across a broad group of prescribers. The report covers prescriptions and start forms, with no confirmed dispensing profile.', 'launch', 'Vera earnings call · Nov 2026'],
-    ['Tarpeyo and Filspari', 'Both were recorded in U.S. nephrology charts for patients with IgAN who were not on dialysis. An SGLT2 inhibitor was commonly recorded alongside each treatment.', 'chartAudit', 'U.S. chart audit · Jan–Mar 2026'],
-    ['Fabhalta and Vanrafia', 'U.S. specialty pharmacy and clinical records describe patients with substantial proteinuria, declining kidney function and prior IgAN treatment, commonly an ACE inhibitor or ARB.', 'apprise', 'APPRISE-IgAN · Dec 2026 interim report'],
-    ['Voyxact', 'U.S. nephrology charts recorded use in a small group of patients with IgAN who were not on dialysis. Some were also receiving an SGLT2 inhibitor.', 'chartAudit', 'U.S. chart audit · Jan–Mar 2026']
-  ];
 
-  const stageDetails = {
-    rx: ['Prescription written', 'Specialty IgAN medicines are prescribed in nephrology care. Some plans require a nephrologist to prescribe or be consulted.', 'prescriber', 'National Kidney Foundation guide'],
-    benefit: ['Identify the pharmacy benefit', 'Match the prescription to the member’s plan, pharmacy benefit manager and formulary version.'],
-    listed: ['Check formulary listing', 'Read the tier and restrictions in the table below. If the medication is outside the formulary, check whether the plan offers an exception.'],
-    pa: ['Check prior authorization', 'A formulary listing can still carry prior authorization, step therapy or a quantity limit.'],
-    submit: ['Submit the review request', 'Include the records the plan requires for the IgAN indication. See the published examples below for differences in prior treatment requirements.'],
-    decision: ['Request decision', 'Record the plan’s decision, required follow-up and, if approved, the authorization end date.'],
-    pharmacy: ['Specialty pharmacy and cost check', 'Confirm the plan’s dispensing pharmacy and the patient’s cost. Eligible patients with commercial coverage may qualify for Tru Support copay assistance.', 'support', 'Tru Support'],
-    fill: ['First fill and refills', 'Track the first dispensing and subsequent refills. Check whether another authorization is due before the current one expires.'],
-    exception: ['Formulary exception', 'If the plan accepts an exception, the prescriber submits the clinical rationale and supporting records.', 'exceptions', 'Marketplace guidance'],
-    'exception-review': ['Plan reviews the exception', 'The plan may request more documentation. The decision determines whether the prescription can move to dispensing.'],
-    appeal: ['Appeal a denial', 'Use the reason, deadlines and filing instructions in the denial notice to determine the next step.', 'appeals', 'Appeal guidance'],
-    'appeal-decision': ['Appeal decision', 'If overturned, confirm coverage and cost before dispensing. If the denial is upheld, check whether further review is available.'],
-    denied: ['Denial upheld', 'The prescription remains unapproved through this request. Review any further rights in the plan’s notice.']
+  const regions={
+    AK:'Alaska',AL:'Alabama',AR:'Arkansas',AZ:'Arizona',CA:'California',CO:'Colorado',CT:'Connecticut',DC:'District of Columbia',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',IA:'Iowa',ID:'Idaho',IL:'Illinois',IN:'Indiana',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',MA:'Massachusetts',MD:'Maryland',ME:'Maine',MI:'Michigan',MN:'Minnesota',MO:'Missouri',MS:'Mississippi',MT:'Montana',NC:'North Carolina',ND:'North Dakota',NE:'Nebraska',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NV:'Nevada',NY:'New York',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',PR:'Puerto Rico',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VA:'Virginia',VT:'Vermont',WA:'Washington',WI:'Wisconsin',WV:'West Virginia',WY:'Wyoming'
   };
-
-  const mainNodes = [
-    ['rx', 79, 'Prescription', 'written'],
-    ['benefit', 227, 'Identify pharmacy', 'benefit'],
-    ['listed', 383, 'Listed on', 'formulary?', true],
-    ['pa', 542, 'PA', 'required?', true],
-    ['submit', 695, 'Submit request', 'for review'],
-    ['decision', 848, 'Request', 'approved?', true],
-    ['pharmacy', 1007, 'Specialty pharmacy', 'and cost check'],
-    ['fill', 1161, 'First fill', 'and refills']
+  const scopes={XX:'Published totals',...regions};
+  const bins=[
+    ['missing','No record in extract'],
+    ['formulary','Formulary example'],
+    ['low','1–49'],
+    ['mid','50–149'],
+    ['high','150+']
   ];
-
-  const svgDefs = `<defs>
-    <marker id="ca-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--md-path)"/></marker>
-    <marker id="ca-alt-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--md-alt)"/></marker>
-  </defs>`;
-
-  function nodeMarkup([id, x, line1, line2, decision = false], y, active) {
-    const shape = decision
-      ? `<polygon points="${x},${y - 37} ${x + 73},${y} ${x},${y + 37} ${x - 73},${y}"/>`
-      : `<rect x="${x - 64}" y="${y - 26}" width="128" height="52" rx="7"/>`;
-    return `<g class="ma-node${active ? ' active' : ''}" data-ca-node="${id}" role="button"
-                tabindex="0" aria-pressed="${active}" aria-label="${line1} ${line2}">
-      ${shape}<text x="${x}" y="${y - 4}">${line1}<tspan x="${x}" dy="16">${line2}</tspan></text>
-    </g>`;
-  }
-
-  function branchControl(id, x, y, label, open) {
-    return `<g class="ca-branch-control" data-ca-branch="${id}" role="button" tabindex="0"
-                aria-label="${label}" aria-expanded="${open}">
-      <rect x="${x - 22}" y="${y - 12}" width="44" height="24" rx="6"/>
-      <text x="${x}" y="${y + 4}">No ${open ? '−' : '+'}</text>
-    </g>`;
-  }
-
-  function diagramMarkup(open, active) {
-    const edges = [
-      ['M143 75H163'], ['M291 75H310'], ['M456 75H469', 'Yes', 456, 64],
-      ['M615 75H631', 'Yes', 614, 64], ['M759 75H775'], ['M921 75H943', 'Yes', 921, 64],
-      ['M1071 75H1097'], ['M542 38V17H1007V49', 'No', 556, 13],
-      ['M383 112V121', '', 0, 0, true], ['M848 112V121', '', 0, 0, true]
-    ];
-    const nodes = mainNodes.map(node => [node, 75]);
-    let controls = branchControl('exception', 383, 133, 'Not listed. Show or hide formulary exception', open.exception)
-      + branchControl('appeal', 848, 133, 'Request denied. Show or hide appeal', open.appeal);
-    if (open.exception) {
-      nodes.push([['exception', 383, 'Submit formulary', 'exception'], 183],
-        [['exception-review', 603, 'Plan reviews', 'exception'], 183]);
-      edges.push(['M383 145V157', '', 0, 0, true], ['M447 183H539', '', 0, 0, true],
-        ['M667 183H765V118L815 92', '', 0, 0, true]);
-    }
-    if (open.appeal) {
-      nodes.push([['appeal', 848, 'Submit an', 'appeal'], 183],
-        [['appeal-decision', 1007, 'Appeal', 'approved?', true], 183]);
-      edges.push(['M848 145V157', '', 0, 0, true], ['M912 183H934', '', 0, 0, true],
-        ['M1080 183H1110V123H1007V101', 'Yes', 1087, 172, true],
-        ['M1007 220V225', '', 0, 0, true]);
-      controls += branchControl('denied', 1007, 237, 'Appeal denied. Show or hide the outcome', open.denied);
-    }
-    if (open.denied) {
-      nodes.push([['denied', 1007, 'No access through', 'this request'], 281]);
-      edges.push(['M1007 249V255', '', 0, 0, true]);
-    }
-    const height = open.denied ? 318 : open.appeal ? 258 : open.exception ? 224 : 158;
-    return `<svg viewBox="0 0 1237 ${height}" aria-label="Commercial prescription access flow">
-      ${svgDefs}
-      ${edges.map(([path, label, x, y, alt]) => `<path d="${path}" class="md-edge${alt ? ' md-alt' : ''}"/>
-        ${label ? `<text class="md-edge-label" x="${x}" y="${y}">${label}</text>` : ''}`).join('')}
-      ${nodes.map(([node, y]) => nodeMarkup(node, y, active === node[0])).join('')}
-      ${controls}</svg>`;
-  }
-
-  function formularyTier(row, index) {
-    const tier = row[index + 1];
-    if (!tier) return null;
-    return ['Tier ' + tier, tier, 'Specialty · Tier 5'][index];
-  }
-
-  function coverageTable() {
-    const listing = (tier, requirements) => `<td>${tier}<small>${requirements}</small></td>`;
-    const notCovered = '<td class="ca-nc">Not covered</td>';
-    return `<table><thead><tr><th scope="col">Medication</th>
-      ${formularies.map(([source, name, version], i) => `<th scope="col">${name}
-        <small>${version}</small>
-        <small>${medications.filter(row => row[i + 1]).length} of ${medications.length} listed · ${link(source, 'Formulary')}</small>
-      </th>`).join('')}</tr></thead>
-      <tbody>${medications.map(row => {
-        const [name, , mi, mo] = row;
-        return `<tr${name === 'Trutakna' ? ' class="ca-trutakna"' : ''}>
-        <th scope="row">${name}</th>
-        ${listing(formularyTier(row, 0), 'PA · SP · QL')}
-        ${mi ? listing(formularyTier(row, 1), name === 'Filspari' ? 'PA · SP · QL · 15-day supply limit' : 'PA · SP · QL') : notCovered}
-        ${mo ? listing(formularyTier(row, 2), 'PA · Limited distribution · 1 tablet/day') : notCovered}
-      </tr>`; }).join('')}</tbody></table>`;
-  }
-
-  const commercialFills = [
-    {state: 'NY', drug: 'Tarpeyo', year: 2022, fills: 81, members: 18, source: 'ny2022'},
-    {state: 'NY', drug: 'Tarpeyo', year: 2023, fills: 213, members: 43, source: 'ny2023Tarpeyo'},
-    {state: 'NY', drug: 'Filspari', year: 2023, fills: 59, members: 17, source: 'ny2023Filspari'}
-  ];
-  const mapStates = {
-    NY: {name: 'New York'},
-    LA: {name: 'Louisiana', formulary: 'louisiana'},
-    MI: {name: 'Michigan', formulary: 'michigan'},
-    MO: {name: 'Missouri', formulary: 'missouri'}
-  };
-
-  const number = new Intl.NumberFormat('en-US');
-  const totalFills = rows => rows.reduce((total, row) => total + row.fills, 0);
-
-  function stateGeography() {
-    return `<section class="ca-geography" aria-labelledby="ca-geography-title">
-      <h2 id="ca-geography-title">Commercial dispensing by state</h2>
-      <div class="ca-geo-summary">
-        <div><strong>${number.format(totalFills(commercialFills))}</strong><span>Published commercial fills</span></div>
-        <div><b>${number.format(totalFills(commercialFills.filter(row => row.drug === 'Tarpeyo')))}</b> Tarpeyo
-          <span class="ca-summary-separator" aria-hidden="true">·</span>
-          <b>${number.format(totalFills(commercialFills.filter(row => row.drug === 'Filspari')))}</b> Filspari
-          <span>New York State APD · 2022–2023 · includes refills</span>
-        </div>
-      </div>
-      <div class="md-geography md-geo-grid ca-map-grid">
-        <div class="md-map-column">
-          <div class="md-map ca-map" aria-label="Map of published dispensing and formulary examples"></div>
-          <div class="md-map-legend ca-legend">
-            <span><i data-ca-layer="fills"></i>Published dispensing</span>
-            <span><i data-ca-layer="formulary"></i>Formulary example</span>
-            <span><i data-ca-layer="unknown"></i>No data shown</span>
-          </div>
-          <div class="ca-map-buttons" role="group" aria-label="States with data on this map">
-            ${Object.entries(mapStates).map(([code, state]) => `<button type="button" data-ca-state="${code}" aria-pressed="false">${state.name}</button>`).join('')}
-          </div>
-        </div>
-        <div class="md-geo-data ca-state-data" aria-live="polite"></div>
-      </div>
-      <p class="md-note">New York publishes claims by payer type. Its public files do not identify individual insurers or plans.</p>
-    </section>`;
-  }
-
-  function stateDetails(code, rows) {
-    const state = mapStates[code];
-    if (rows.length) {
-      return `<h3>${state.name}</h3><p class="md-note">Commercial pharmacy claims · 2022–2023</p>
-        <table class="ca-state-table"><thead><tr><th scope="col">Drug &amp; year</th><th scope="col">Fills</th><th scope="col">Members</th></tr></thead>
-          <tbody>${rows.map(row => `<tr>
-            <th scope="row">${row.drug}<small>${row.year} · ${link(row.source, 'Source')}</small></th>
-            <td>${number.format(row.fills)}</td><td>${number.format(row.members)}</td>
-          </tr>`).join('')}</tbody>
-        </table>
-        <p class="md-note">Members are unique within each drug and year.</p>`;
-    }
-
-    const index = formularies.findIndex(([key]) => key === state.formulary);
-    const [key, name, version] = formularies[index];
-    return `<h3>${state.name}</h3><p class="ca-plan-name">${name}<small>${version} · ${link(key, 'Formulary')}</small></p>
-      <table class="ca-state-table"><thead><tr><th scope="col">Medication</th><th scope="col">Formulary status</th></tr></thead>
-        <tbody>${medications.filter(([name]) => name !== 'Trutakna').map(row => `<tr>
-          <th scope="row">${row[0]}</th><td>${formularyTier(row, index) || 'Not covered'}</td>
-        </tr>`).join('')}</tbody>
-      </table>
-      <p class="md-note">Dispensing counts are unavailable for this plan in the sources shown.</p>`;
-  }
-
-  function mountGeography(root) {
-    const map = root.querySelector('.ca-map');
-    const panel = root.querySelector('.ca-state-data');
-    const buttons = [...root.querySelectorAll('[data-ca-state]')];
-    const paths = [];
-    let selected = 'NY';
-
-    function choose(code) {
-      selected = code;
-      panel.innerHTML = stateDetails(code, commercialFills.filter(row => row.state === code));
-      for (const item of [...buttons, ...paths]) {
-        item.setAttribute('aria-pressed', String(item.dataset.caState === code));
-      }
-    }
-
-    for (const button of buttons) {
-      button.addEventListener('click', () => choose(button.dataset.caState));
-    }
-    choose(selected);
-
-    fetch('./data/us-map.svg').then(response => {
-      if (!response.ok) throw Error('Map unavailable');
+  let mapRequest;
+  function loadBoundaries(){
+    mapRequest ??= fetch('./data/us-map.svg').then(response=>{
+      if(!response.ok)throw Error('Map unavailable');
       return response.text();
-    }).then(raw => {
-      if (!root.isConnected) return;
-      const doc = new DOMParser().parseFromString(raw, 'image/svg+xml');
-      const shapes = [...doc.querySelectorAll('path[id]')].filter(path => /^[A-Z]{2}$/.test(path.id));
-      if (shapes.length !== 50) throw Error('Missing state boundaries');
-      const namespace = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(namespace, 'svg');
-      svg.setAttribute('viewBox', '174 100 959 593');
-      svg.setAttribute('aria-label', 'Commercial drug evidence by U.S. state');
-      for (const shape of shapes) {
-        const code = shape.id;
-        const state = mapStates[code];
-        const path = document.createElementNS(namespace, 'path');
-        path.setAttribute('d', shape.getAttribute('d'));
-        const fills = totalFills(commercialFills.filter(row => row.state === code));
-        path.dataset.caLayer = !state ? 'unknown' : fills ? 'fills' : 'formulary';
-        if (state) {
-          const label = fills ? `${state.name}, ${number.format(fills)} published commercial fills` : `${state.name}, formulary example`;
-          path.dataset.caState = code;
-          path.setAttribute('aria-label', label);
-          path.setAttribute('tabindex', '0');
-          path.setAttribute('role', 'button');
-          const title = document.createElementNS(namespace, 'title');
-          title.textContent = label;
-          path.append(title);
-          path.addEventListener('click', () => choose(code));
-          path.addEventListener('keydown', event => {
-            if (event.key !== 'Enter' && event.key !== ' ') return;
-            event.preventDefault();
-            choose(code);
-          });
-          paths.push(path);
-        }
-        svg.append(path);
-      }
-      map.replaceChildren(svg);
-      choose(selected);
-    }).catch(() => { if (root.isConnected) map.textContent = 'Map unavailable. Select a state below.'; });
+    }).then(raw=>{
+      const doc=new DOMParser().parseFromString(raw,'image/svg+xml');
+      const paths=[...doc.querySelectorAll('path[id]')].filter(path=>Object.hasOwn(regions,path.id))
+        .map(path=>[path.id,path.getAttribute('d')]);
+      const circle=doc.querySelector('#DC circle');
+      if(paths.length!==50||!circle)throw Error('Missing boundaries');
+      const [x,y,r]=['cx','cy','r'].map(key=>Number(circle.getAttribute(key)));
+      paths.push(['DC',`M ${x-r} ${y} a ${r} ${r} 0 1 0 ${2*r} 0 a ${r} ${r} 0 1 0 ${-2*r} 0 Z`]);
+      return paths;
+    }).catch(error=>{mapRequest=null;throw error;});
+    return mapRequest;
+  }
+  const nodes=[
+    ['rx',79,75,['Prescription','written']],['benefit',227,75,['Identify pharmacy','benefit']],
+    ['list',383,75,['Listed on','drug list?'],true],['pa',542,75,['PA','required?'],true],
+    ['request',695,75,['Submit','coverage review']],['decision',848,75,['Request','approved?'],true],
+    ['pharmacy',1007,75,['Specialty pharmacy','and cost check']],['fill',1161,75,['First fill','and follow-up']],
+    ['nonpreferred',383,180,['Check nonpreferred','or exception route']],['appeal',848,180,['Review denial','and appeal rights']]
+  ];
+  const edges=[
+    ['M143 75H163'],['M291 75H310'],['M456 75H469','Yes',456,64],['M615 75H631','Yes',614,64],
+    ['M759 75H775'],['M921 75H943','Yes',921,64],['M1071 75H1097'],
+    ['M383 112V154','No',390,138,true],['M447 180H695V101'],['M542 38V17H1007V49','No',555,13],
+    ['M848 112V154','No',855,138,true]
+  ];
+  const svg=()=>'<svg viewBox="0 0 1237 215" aria-label="Commercial prescription access flow"><defs>'+
+    '<marker id="md-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--md-path)"/></marker>'+
+    '<marker id="md-alt-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--md-alt)"/></marker></defs>'+
+    edges.map(([path,label,x,y,alt])=>'<path d="'+path+'" class="md-edge'+(alt?' md-alt':'')+'"/>'+
+      (label?'<text class="md-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('')+
+    nodes.map(([id,x,y,labels,decision])=>'<g class="ma-node" tabindex="0" role="button" aria-pressed="false" aria-label="'+labels.join(' ')+'" data-md-step="'+id+'">'+
+      (decision?'<polygon points="'+x+','+(y-37)+' '+(x+73)+','+y+' '+x+','+(y+37)+' '+(x-73)+','+y+'"/>':
+        '<rect x="'+(x-64)+'" y="'+(y-26)+'" width="128" height="52" rx="7"/>')+
+      '<text x="'+x+'" y="'+(y-4)+'">'+labels[0]+'<tspan x="'+x+'" dy="16">'+labels[1]+'</tspan></text></g>').join('')+'</svg>';
+
+  const claims = [
+    {drug: 'Tarpeyo', state: 'NY', year: 2022, fills: 81, members: 18, paid: 1071814.42, source: 'ny2022'},
+    {drug: 'Tarpeyo', state: 'NY', year: 2023, fills: 213, members: 43, paid: 3160170.26, source: 'ny2023Tarpeyo'},
+    {drug: 'Filspari', state: 'NY', year: 2023, fills: 59, members: 17, paid: 670175.77, source: 'ny2023Filspari'}
+  ];
+  const formularyStates = ['LA', 'MI', 'MO'];
+  const number = new Intl.NumberFormat('en-US');
+  const dollars = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0});
+
+  const details = {
+    rx: ['Prescription written', 'Confirm which plan administers the pharmacy benefit. U.S. nephrology charts document prescribing of these IgAN medications in patients not on dialysis.', 'chartAudit', 'U.S. chart audit'],
+    benefit: ['Identify the pharmacy benefit', 'Confirm the member’s plan, pharmacy benefit manager and applicable formulary version.'],
+    list: ['Check the drug list', 'Check the exact drug, tier and restrictions. Select Louisiana, Michigan or Missouri for published formulary examples.'],
+    pa: ['Check prior authorization', 'Check the plan’s current authorization, step therapy and quantity-limit requirements.'],
+    request: ['Submit the required review', 'Send the documentation the plan requests for the IgAN indication, including prior therapy and relevant records.'],
+    nonpreferred: ['Check the nonpreferred route', 'If the drug is not listed, check whether the plan offers an exception and what documentation it requires.', 'exceptions', 'Marketplace exceptions'],
+    decision: ['Coverage decision', 'Record the plan’s decision and, when applicable, the authorization end date and renewal requirements.'],
+    pharmacy: ['Route to a dispensing pharmacy', 'Confirm the plan’s specialty pharmacy and the patient’s expected cost before dispensing.'],
+    fill: ['First fill and follow-up', 'Track the first fill and refills. Specialty pharmacy and clinical records also describe prior treatment for patients prescribed Fabhalta or Vanrafia.', 'apprise', 'APPRISE-IgAN'],
+    appeal: ['Review denial and appeal rights', 'Use the plan’s denial notice for the reason, documentation and next steps.', 'appeals', 'Appeal guidance']
+  };
+
+  const fillCount = rows => rows.reduce((sum, row) => sum + row.fills, 0);
+  const claimsFor = scope => scope === 'XX' ? claims : claims.filter(row => row.state === scope);
+
+  function policy(row, scope) {
+    if (scope === 'NY') return 'Commercial claims · plan name unavailable';
+    const selected = scope === 'XX' ? formularyStates : [scope];
+    const examples = selected.flatMap(state => {
+      const index = formularyStates.indexOf(state);
+      if (index === -1) return [];
+      const [source, name, version] = formularies[index];
+      const entry = row[index + 1];
+      const tier = entry ? [`Tier ${entry}`, entry, 'Tier 5 specialty'][index] + ' · PA' : 'Not covered';
+      const label = scope === 'XX' ? name : version;
+      return [link(source, label) + ' · ' + tier];
+    });
+    return examples.join('<br>');
+  }
+
+  function metrics(rows) {
+    if (!rows.length) return ['Unavailable', '—'];
+    const members = rows.map(row => `${row.year} · ${number.format(row.members)} members`).join('<br>');
+    const paid = rows.reduce((sum, row) => sum + row.paid, 0);
+    return [number.format(fillCount(rows)) + '<small>' + members + '</small>', dollars.format(paid)];
+  }
+
+  function mapBin(fills, scope) {
+    if (!fills) return formularyStates.includes(scope) ? 'formulary' : 'missing';
+    if (fills < 50) return 'low';
+    return fills < 150 ? 'mid' : 'high';
   }
 
   window.mountCommercialAccess = function mountCommercialAccess(root) {
     if (!root) return;
-    root.innerHTML = `
-      <h1>Commercial Access</h1>
-      <div class="medicaid-access ca-surface">
-        ${stateGeography()}
-        <section class="md-journey" aria-label="Commercial prescription access">
-          <div class="md-diagram ca-diagram" tabindex="0" role="region" aria-label="Commercial access flowchart"></div>
-          <div class="md-detail ca-detail" aria-live="polite"></div>
-        </section>
-        <div class="md-toolbar"><h2>IgAN medications</h2></div>
-        <div class="ma-scroll md-table ca-table" role="region" aria-label="Three commercial formularies compared" tabindex="0">
-          ${coverageTable()}
-        </div>
-        <p class="md-note">Selected formularies. PA = prior authorization, SP = specialty restrictions or designation, QL = quantity limit.</p>
-        <section aria-labelledby="ca-profiles-title">
-          <h2 id="ca-profiles-title">Who is receiving treatment?</h2>
-          <dl class="ca-profiles">
-            ${patientProfiles.map(([drug, description, source, label]) => `
-              <div><dt>${drug}</dt><dd>${description}<small>${link(source, label)}</small></dd></div>
-            `).join('')}
-          </dl>
-          <p class="md-note">These U.S. reports do not show patient profiles or dispensing by commercial plan.</p>
-        </section>
-        <section class="ca-policies" aria-labelledby="ca-policies-title">
-          <h2 id="ca-policies-title">TRUTAKNA authorization</h2>
-          <div class="ma-scroll md-table ca-table" role="region" aria-label="Published TRUTAKNA authorization rules" tabindex="0">
-            <table><thead><tr><th scope="col">Insurer</th><th scope="col">Published requirement</th><th scope="col">Initial PA</th><th scope="col">Renewal</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Providence Health Plan<small>Nov 2026 · ${link('providence', 'Policy')}</small></th>
-                  <td>Non-formulary. Prior RAAS and SGLT2 inhibitor trials, subject to policy exceptions.</td><td>12 months</td><td>12 months with documented response</td></tr>
-                <tr><th scope="row">Centene / Ambetter<small>Dec 1, 2026 · ${link('centene', 'Policy')}</small></th>
-                  <td>Prior RAAS and SGLT2 inhibitor trials plus Filspari or Vanrafia, subject to exceptions. The policy waives these steps for Illinois Marketplace requests.</td><td>6 months</td><td>Marketplace / ICHRA: 12 months. Commercial: 6 months or until the member’s renewal date, whichever is longer.</td></tr>
-                <tr><th scope="row">PacificSource<small>Oct 2026 · ${link('pacific', 'Drug list update')}</small></th>
-                  <td>Listed at Tier 3 with medical necessity PA, specialty pharmacy and a quantity limit.</td><td>Not specified</td><td>Not specified</td></tr>
-              </tbody></table>
-          </div>
-        </section>
-        <section aria-labelledby="ca-bench-title">
-          <h2 id="ca-bench-title">Commercial prior authorization benchmarks</h2>
-          <div class="md-stats">
-            <div class="md-stat"><strong>76,182</strong>Commercial fill attempts<span>Initially rejected for PA and adjudicated</span></div>
-            <div class="md-stat"><strong>32%</strong>Processed the same day</div>
-            <div class="md-stat"><strong>56%</strong>Ultimately approved<span>Includes approvals later reversed</span></div>
-          </div>
-          <p class="md-note">U.S. branded drugs across indications, January–December 2024. The denominator is adjudicated commercial fill attempts with an initial PA rejection. ${link('jama', 'JAMA Health Forum study')}</p>
-        </section>
-      </div>`;
+    root.innerHTML = `<section class="md-journey" aria-label="Commercial prescription access">
+      <div class="md-diagram">${svg()}</div><div class="md-detail" aria-live="polite"></div></section>
+      <section class="md-geography" aria-label="Commercial prescription use by state"><div class="md-geo-grid"><div class="md-map-column">
+        <h2>Reimbursed prescriptions by state</h2><p class="md-note md-map-coverage">1 state with dispensing data · 3 states with formulary examples</p>
+        <div class="md-map">Loading map…</div><div class="md-map-legend" aria-label="Map legend">
+          ${bins.map(([key,label]) => '<span><i data-bin="'+key+'"></i>'+label+'</span>').join('')}
+        </div><div class="md-map-bottom"><button type="button" data-md-national>Published totals</button></div></div>
+        <div class="md-geo-data"><h2 class="md-state-title" aria-live="polite">Published totals</h2>
+          <div class="md-state-meta"><p class="md-map-detail" aria-live="polite"></p><p class="md-period"></p></div>
+          <div class="ma-scroll md-table" role="region" aria-label="IgAN medications for the selected location"></div>
+        </div></div><p class="md-note md-data-note" aria-live="polite"></p>
+      </section>
+      <h2>Commercial benchmarks</h2><div class="md-stats">
+        <div class="md-stat"><strong>76,182</strong>Commercial fill attempts<span>Initially rejected for PA and adjudicated · 2024</span></div>
+        <div class="md-stat"><strong>32%</strong>Processed the same day<span>U.S. commercial claims · 2024</span></div>
+        <div class="md-stat"><strong>56%</strong>Ultimately approved<span>Includes approvals later reversed · 2024 · ${link('jama','JAMA Health Forum study')}</span></div>
+      </div>
+      <p class="md-note">The benchmark covers U.S. branded drugs across indications.</p>`;
 
-    const diagram = root.querySelector('.ca-diagram');
-    const panel = root.querySelector('.ca-detail');
-    const open = {exception: false, appeal: false, denied: false};
-    let active = 'rx';
+    const heading = root.querySelector('.md-state-title');
+    const panel = root.querySelector('.md-detail');
+    const table = root.querySelector('.md-table');
+    const note = root.querySelector('.md-data-note');
+    const period = root.querySelector('.md-period');
+    const count = root.querySelector('.md-map-detail');
+    const surface = root.querySelector('.md-map');
+    const totalButton = root.querySelector('[data-md-national]');
+    const mapNodes = [];
+    let scope = 'XX';
 
-    function showStep() {
-      const [title, text, source, label] = stageDetails[active];
-      panel.innerHTML = `<p><strong>${title}</strong> ${text}${source ? ' ' + link(source, label) : ''}</p>`;
+    function render() {
+      const rows = claimsFor(scope);
+      const total = fillCount(rows);
+      heading.textContent = scopes[scope];
+      count.textContent = rows.length ? number.format(total) + ' reimbursed prescriptions' : 'Commercial dispensing counts unavailable';
+      const index = formularyStates.indexOf(scope);
+      period.textContent = rows.length ? 'New York · Jan 1, 2022–Dec 31, 2023' : index < 0 ? '' : formularies[index][1];
+      period.hidden = !period.textContent;
+      totalButton.setAttribute('aria-pressed', String(scope === 'XX'));
+      for (const node of mapNodes) node.setAttribute('aria-pressed', String(node.dataset.place === scope));
+      table.innerHTML = '<table><thead><tr><th>Medication &amp; coverage</th><th>Prescriptions</th><th>Reimbursed</th></tr></thead><tbody>' +
+        medications.map(row => {
+          const [drug] = row;
+          const [fills, paid] = metrics(rows.filter(record => record.drug === drug));
+          const coverage = policy(row, scope);
+          return '<tr><th scope="row">'+drug+(coverage ? '<span class="md-policy">'+coverage+'</span>' : '')+
+            '</th><td>'+fills+'</td><td>'+paid+'</td></tr>';
+        }).join('')+'</tbody></table>';
+      note.innerHTML = rows.length
+        ? `New York All-Payer Database · ${link('ny2022','2022 Tarpeyo')} · ${link('ny2023Tarpeyo','2023 Tarpeyo')} · ${link('ny2023Filspari','2023 Filspari')}. Includes refills. Members are unique within each drug and year. Claims identify payer type.`
+        : index >= 0 ? 'The formulary describes plan terms. Published dispensing counts are unavailable in this view.'
+        : 'Published dispensing and formulary records are unavailable for this location in this view.';
     }
 
-    function selectStep(event) {
-      const item = event.target.closest('[data-ca-branch],[data-ca-node]');
-      if (!item) return;
-      const {caBranch, caNode} = item.dataset;
-      if (caBranch) {
-        open[caBranch] = !open[caBranch];
-        if (!open.appeal) open.denied = false;
-      }
-      active = caNode || ({exception: 'listed', appeal: 'decision', denied: 'appeal-decision'})[caBranch];
-      const scroll = diagram.scrollLeft;
-      diagram.innerHTML = diagramMarkup(open, active);
-      diagram.scrollLeft = scroll;
-      diagram.querySelector(caBranch ? `[data-ca-branch="${caBranch}"]` : `[data-ca-node="${caNode}"]`)?.focus({preventScroll: true});
-      showStep();
+    function choose(code) {
+      scope = code;
+      render();
     }
 
-    diagram.innerHTML = diagramMarkup(open, active);
-    showStep();
-    mountGeography(root);
-    diagram.addEventListener('click', selectStep);
-    diagram.addEventListener('keydown', event => {
-      if (['Enter', ' '].includes(event.key) && event.target.closest('[data-ca-branch],[data-ca-node]')) {
-        event.preventDefault();
-        selectStep(event);
+    function activate(id) {
+      const [title, body, source, label] = details[id];
+      panel.innerHTML = '<p><strong>'+title+'</strong> '+body+(source?' '+link(source,label):'')+'</p>';
+      table.classList.toggle('md-policy-active', ['list','pa','request','nonpreferred'].includes(id));
+      for (const node of root.querySelectorAll('[data-md-step]')) {
+        const active = node.dataset.mdStep === id;
+        node.classList.toggle('active', active);
+        node.setAttribute('aria-pressed', String(active));
       }
-    });
+    }
+
+    function bind(node, callback) {
+      node.addEventListener('click', callback);
+      if (node.tagName.toLowerCase() === 'button') return;
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          callback();
+        }
+      });
+    }
+
+    totalButton.addEventListener('click', () => choose('XX'));
+    for (const node of root.querySelectorAll('[data-md-step]')) bind(node, () => activate(node.dataset.mdStep));
+    activate('rx');
+    render();
+
+    loadBoundaries().then(outlines => {
+      if (!root.isConnected) return;
+      const namespace = 'http://www.w3.org/2000/svg';
+      const map = document.createElementNS(namespace,'svg');
+      map.setAttribute('viewBox','174 100 959 593');
+      map.setAttribute('aria-label','Map of commercial reimbursed prescriptions by state');
+      for (const [code, path] of outlines) {
+        const node = document.createElementNS(namespace,'path');
+        node.dataset.place = code;
+        node.setAttribute('d',path);
+        node.setAttribute('tabindex','0');
+        node.setAttribute('role','button');
+        const fills = fillCount(claimsFor(code));
+        node.dataset.bin = mapBin(fills, code);
+        const label = regions[code] + ' · ' + (fills ? number.format(fills) + ' reimbursed prescriptions · 2022–2023'
+          : formularyStates.includes(code) ? 'Formulary example · 2026' : 'No record in extract');
+        node.setAttribute('aria-label',label);
+        const tooltip = document.createElementNS(namespace,'title');
+        tooltip.textContent = label;
+        node.append(tooltip);
+        bind(node, () => choose(code));
+        mapNodes.push(node);
+        map.append(node);
+      }
+      surface.replaceChildren(map);
+      render();
+    }).catch(() => { if (root.isConnected) surface.textContent = 'Map could not be loaded.'; });
   };
 })();

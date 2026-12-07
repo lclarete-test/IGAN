@@ -1,145 +1,17 @@
-.commercial-access .ca-diagram .md-edge { marker-end: url(#ca-arrow); }
-.commercial-access .ca-diagram .md-edge.md-alt { marker-end: url(#ca-alt-arrow); }
-.commercial-access .ca-diagram svg { min-width: 900px; }
-.commercial-access .ca-branch-control { cursor: pointer; outline: none; }
-.commercial-access .ca-branch-control rect {
-  fill: var(--paper);
-  stroke: var(--md-alt);
-  stroke-width: 1;
+:root:not([data-theme=dark]):has(#commercial-access) {
+  --bg:#fff;
+  --paper:#fff;
 }
-.commercial-access .ca-branch-control:hover rect,
-.commercial-access .ca-branch-control:focus-visible rect,
-.commercial-access .ca-branch-control[aria-expanded="true"] rect {
-  fill: var(--md-active);
-  stroke: var(--md-blue);
-  stroke-width: 1.7;
+:root:not([data-theme=dark]):has(#commercial-access) .top,
+:root:not([data-theme=dark]) #commercial-access,
+:root:not([data-theme=dark]) #commercial-access .md-table thead th {
+  background:#fff;
 }
-.commercial-access .ca-branch-control text {
-  fill: var(--ink);
-  text-anchor: middle;
-  font: 600 12px var(--sans);
-  pointer-events: none;
+#commercial-access .md-geography [data-bin=formulary] {
+  fill:var(--md-map-none);
+  background:var(--md-map-none);
+  stroke-dasharray:3 2;
 }
-.commercial-access .ca-table table { min-width: 620px; table-layout: fixed; }
-.commercial-access .ca-table :is(th,td) {
-  width: auto;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-  white-space: normal;
+#commercial-access .md-map-legend [data-bin=formulary] {
+  border-style:dashed;
 }
-.commercial-access .ca-table :is(th,td):first-child { width: 20%; }
-.commercial-access .ca-table tbody th { background: var(--paper); color: var(--ink); }
-.commercial-access .ca-table small {
-  display: block;
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 400;
-}
-.commercial-access .ca-table a { color: var(--md-blue); }
-.commercial-access .ca-nc { color: var(--muted); }
-.commercial-access .ca-trutakna > :is(th,td) { background: var(--md-active); }
-.commercial-access .ca-trutakna > th:first-child { background: var(--md-active); }
-.commercial-access .ca-policies th:nth-child(2) { width: 40%; }
-
-:root:not([data-theme="dark"]) .commercial-access {
-  --bg: #fff;
-  --paper: #fff;
-  --md-active: color-mix(in srgb, var(--paper) 94%, var(--ink) 6%);
-  background: var(--bg);
-}
-
-:root:not([data-theme="dark"]) .commercial-access .ca-table thead th,
-:root:not([data-theme="dark"]) .commercial-access .ca-trutakna > :is(th, td) {
-  background: var(--paper);
-}
-
-.commercial-access .ca-profiles { margin: 0; }
-.commercial-access .ca-profiles > div {
-  display: grid;
-  grid-template-columns: minmax(8rem, 19%) minmax(0, 1fr);
-  gap: 5px 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.commercial-access .ca-profiles > div:last-child { border-bottom: 1px solid var(--line); }
-.commercial-access .ca-profiles dt { font-weight: 700; }
-.commercial-access .ca-profiles dd { margin: 0; color: var(--muted); font-size: 13px; }
-.commercial-access .ca-profiles small { display: block; margin-top: 3px; font-size: 11px; }
-@media (max-width: 520px) {
-  .commercial-access .ca-profiles > div { grid-template-columns: 1fr; }
-}
-
-.commercial-access .ca-geography { margin-bottom: 20px; }
-.commercial-access .ca-geography > h2 { margin-top: 0; margin-bottom: 9px; }
-.commercial-access .ca-geo-summary {
-  display: flex;
-  align-items: flex-end;
-  column-gap: 20px;
-  row-gap: 5px;
-  flex-wrap: wrap;
-  padding-bottom: 11px;
-}
-.commercial-access .ca-geo-summary strong {
-  font: 500 29px/1.1 var(--serif);
-  color: var(--ink);
-}
-.commercial-access .ca-geo-summary b { color: var(--ink); }
-.commercial-access .ca-geo-summary span:not(.ca-summary-separator) {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-}
-.commercial-access .ca-summary-separator { margin: 0 4px; }
-.commercial-access .ca-map-grid {
-  --ca-fills: #5599c8;
-  --ca-formulary: #cfe2f1;
-  --ca-unknown: #edf0f4;
-  margin: 0;
-}
-[data-theme=dark] .commercial-access .ca-map-grid {
-  --ca-fills: #8fc6ee;
-  --ca-formulary: #3d6384;
-  --ca-unknown: #242a31;
-}
-.commercial-access .ca-map svg { max-height: 300px; }
-.commercial-access .ca-map [data-ca-layer="fills"],
-.commercial-access .ca-legend [data-ca-layer="fills"] { fill: var(--ca-fills); background: var(--ca-fills); }
-.commercial-access .ca-map [data-ca-layer="formulary"],
-.commercial-access .ca-legend [data-ca-layer="formulary"] { fill: var(--ca-formulary); background: var(--ca-formulary); }
-.commercial-access .ca-map [data-ca-layer="unknown"],
-.commercial-access .ca-legend [data-ca-layer="unknown"] { fill: var(--ca-unknown); background: var(--ca-unknown); }
-.commercial-access .ca-map path:not([role]) { pointer-events: none; }
-.commercial-access .ca-map-buttons { display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 8px; }
-.commercial-access .ca-map-buttons button {
-  border: 0;
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--muted);
-  font: 600 12px/1.4 var(--sans);
-  padding: 4px 2px;
-}
-.commercial-access .ca-map-buttons button[aria-pressed="true"] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.commercial-access .ca-state-data h3 { margin: 0; font: 500 22px/1.2 var(--serif); }
-.commercial-access .ca-plan-name { margin: 5px 0 8px; font-size: 13px; }
-.commercial-access .ca-state-data small {
-  display: block;
-  font: 400 11px/1.4 var(--sans);
-  color: var(--muted);
-}
-.commercial-access .ca-state-table { min-width: 0; width: 100%; }
-.commercial-access .ca-state-table :is(th,td) { width: auto; padding: 6px; }
-.commercial-access .ca-state-table th:first-child {
-  position: static;
-  width: 43%;
-  box-shadow: none;
-}
-.commercial-access .ca-state-table thead th,
-.commercial-access .ca-state-table tbody th { background: var(--paper); }
-.commercial-access .ca-state-table td { font-variant-numeric: tabular-nums; }
-.commercial-access .ca-state-table a,
-.commercial-access .ca-plan-name a { color: var(--md-blue); }
