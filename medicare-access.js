@@ -85,7 +85,7 @@ const flowNodes=[
   [7,720,185,['First fill']],
   [8,720,267,['Subsequent fills','if treatment continues']],
   [11,85,190,['Request a formulary','exception?'],true],
-  [12,245,190,['Submit exception','for review']],
+  [12,390,174,['Submit exception','for review']],
   [9,550,190,['File an appeal?'],true],
   [9,550,275,['Appeal approved?'],true],
   [null,318,275,['No access through','this request']],
@@ -97,14 +97,14 @@ const flowEdges=[
   ['M316 103H338','Yes',317,94],
   ['M245 69V48H720V82','No',262,41],
   ['M462 103H479'],
-  ['M156 190H183','Yes',157,181],
-  ['M85 224V275H256','No',97,267,true],
-  ['M307 190H408V145H550V137'],
+  ['M156 190H305V174H328','Yes',174,181],
+  ['M85 224V275H256','No',96,242,true],
+  ['M452 174H488L525 125'],
   ['M621 103H658','Yes',628,94],
   ['M550 137V156','No',560,151,true],
   ['M550 224V241','Yes',560,237],
-  ['M479 190H454V252H318V254','No',429,182,true],
-  ['M479 275H380','No',424,267,true],
+  ['M479 190H465V231H318V254','No',404,223,true],
+  ['M479 275H380','No',427,267,true],
   ['M621 275H639V103H658','Yes',649,256],
   ['M782 103H823'],['M885 124V151'],
   ['M814 185H782','Yes',786,175],
@@ -121,8 +121,7 @@ flowEdges.map(([path,label,x,y,negative],i)=>{
   return '<path class="ma-edge'+(negative?' ma-deny':'')+(secondary?' ma-branch':' ma-main')+'" d="'+path+'"/>'+
     (label?'<text class="ma-edge-label'+(secondary?' ma-branch-label':'')+'" x="'+x+'" y="'+y+'">'+label+'</text>':'');
 }).join('')+'</svg></div>'+
-'<div class="ma-toolbar" style="margin-top:14px"><strong>Public IgAN statistics:</strong> <button type="button" data-data-stage="10">✓ Observed dispensings</button><button type="button" class="ma-reset">All stages</button></div>'+
-'<p class="ma-stage-note" aria-live="polite"></p><style>.medicare-access .ma-journey svg{min-width:0;width:100%;height:auto}.medicare-access .ma-journey{padding-bottom:8px}.medicare-access .ma-node text{font-size:13px}.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-edge.ma-main{stroke-width:2.4}.medicare-access .ma-edge.ma-branch{stroke-width:1.15;stroke-dasharray:4 3;opacity:.8}.medicare-access .ma-branch-label{fill:var(--muted)}.medicare-access .ma-node.ma-secondary:not(.active) rect,.medicare-access .ma-node.ma-secondary:not(.active) polygon{fill:var(--paper);stroke:var(--line)}.medicare-access .ma-node.ma-secondary:not(.active) text{fill:var(--muted);font-size:12px}.medicare-access .ma-node.ma-primary:not(.active) rect{fill:var(--soft);stroke:var(--accent);stroke-width:2}.medicare-access .ma-coverage-details{margin:0 0 16px}.medicare-access .ma-coverage-details table{min-width:660px}.medicare-access .ma-coverage-details a{font-size:inherit}.medicare-access .ma-coverage-details .ma-foot{margin-bottom:10px} .medicare-access .ma-igan{margin-top:9px}.medicare-access .ma-igan table{min-width:0;table-layout:fixed}.medicare-access .ma-igan :is(th,td){width:auto;padding:10px 12px;overflow-wrap:anywhere}.medicare-access .ma-igan :is(th,td):first-child{width:16%;position:static;box-shadow:none}.medicare-access .ma-igan :is(th,td):nth-child(2){width:40%}.medicare-access .ma-igan :is(th,td):nth-child(3){width:24%}.medicare-access .ma-igan :is(th,td):nth-child(4){width:20%}.medicare-access .ma-igan td a{font-size:inherit}.medicare-access .ma-igan .ma-plan-line+.ma-plan-line{margin-top:3px}.medicare-access .ma-igan .ma-plan-line b{font-weight:650}.medicare-access .ma-igan-sources a{white-space:normal}@media(max-width:650px){.medicare-access .ma-igan :is(th,td){padding:7px 5px;font-size:11px}.medicare-access .ma-igan td small{font-size:10px}}</style>'+
+'<style>.medicare-access .ma-journey svg{min-width:0;width:100%;height:auto}.medicare-access .ma-journey{padding-bottom:8px}.medicare-access .ma-node text{font-size:13px}.medicare-access .ma-node.active rect,.medicare-access .ma-node.active polygon{fill:#153f48;stroke:#153f48;stroke-width:2.4}.medicare-access .ma-node.active text{fill:#fff;font-weight:700}.medicare-access .ma-node:focus-visible rect,.medicare-access .ma-node:focus-visible polygon{stroke:var(--ink);stroke-width:3}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-edge.ma-main{stroke-width:2.4}.medicare-access .ma-edge.ma-branch{stroke-width:1.15;stroke-dasharray:4 3;opacity:.8}.medicare-access .ma-branch-label{fill:var(--muted)}.medicare-access .ma-node.ma-secondary:not(.active) rect,.medicare-access .ma-node.ma-secondary:not(.active) polygon{fill:var(--paper);stroke:var(--line)}.medicare-access .ma-node.ma-secondary:not(.active) text{fill:var(--muted);font-size:12px}.medicare-access .ma-node.ma-primary:not(.active) rect{fill:var(--soft);stroke:var(--accent);stroke-width:2}.medicare-access .ma-coverage-details{margin:0 0 16px}.medicare-access .ma-coverage-details table{min-width:660px}.medicare-access .ma-coverage-details a{font-size:inherit}.medicare-access .ma-coverage-details .ma-foot{margin-bottom:10px} .medicare-access .ma-igan{margin-top:9px}.medicare-access .ma-igan table{min-width:0;table-layout:fixed}.medicare-access .ma-igan :is(th,td){width:auto;padding:10px 12px;overflow-wrap:anywhere}.medicare-access .ma-igan :is(th,td):first-child{width:16%;position:static;box-shadow:none}.medicare-access .ma-igan :is(th,td):nth-child(2){width:40%}.medicare-access .ma-igan :is(th,td):nth-child(3){width:24%}.medicare-access .ma-igan :is(th,td):nth-child(4){width:20%}.medicare-access .ma-igan td a{font-size:inherit}.medicare-access .ma-igan .ma-plan-line+.ma-plan-line{margin-top:3px}.medicare-access .ma-igan .ma-plan-line b{font-weight:650}.medicare-access .ma-igan-sources a{white-space:normal}@media(max-width:650px){.medicare-access .ma-igan :is(th,td){padding:7px 5px;font-size:11px}.medicare-access .ma-igan td small{font-size:10px}} .medicare-access .ma-igan th,.medicare-access .ma-igan td,.medicare-access .ma-bench th,.medicare-access .ma-bench td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}.medicare-access .ma-igan a,.medicare-access .ma-bench a,.medicare-access .ma-igan small,.medicare-access .ma-bench small,.medicare-access .ma-igan strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}.medicare-access .ma-igan td:first-child strong{display:block}.medicare-access .ma-igan .ma-plan-line{min-width:0}</style>'+
 '<h2>IgAN medications</h2><p class="ma-foot ma-igan-sources"></p><div class="ma-scroll ma-igan"></div>'+
 '<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>';
 const $=s=>root.querySelector(s);
@@ -158,51 +157,26 @@ const spending={
   Voyxact:[19031918.62,619],Vanrafia:[7622654.54,535]
 };
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
-const stageNotes={
-  0:'No public count of written prescriptions for the six IgAN medicines.',
-  1:'Example plan rule: formulary listing, tier and limits. No IgAN count of formulary checks.',
-  2:'Example plan rule: prior authorization requirement. No IgAN count of PA submissions.',
-  3:'IgAN data gap: PA submissions and review times by medication.',
-  4:'IgAN data gap: PA approvals and denials by medication.',
-  5:'IgAN data gap: patient support participation and out-of-pocket costs by medication.',
-  6:'IgAN data gap: specialty pharmacy orders and processing times.',
-  7:'IgAN data gap: first fills. Public data below show all observed dispensings.',
-  8:'IgAN data gap: refill persistence. Dispensing averages cannot measure it.',
-  9:'IgAN data gap: appeal counts and outcomes by medication.',
-  10:'Public data: national beneficiaries, observed dispensings and gross spending.',
-  11:'See which medicines are listed and when a formulary exception can be requested in the medication table below.',
-  12:'For a formulary exception, the prescriber provides supporting information and the plan makes a coverage decision.'
-};
 const kaiserFormulary='https://healthy.kaiserpermanente.org/content/dam/kporg/final/documents/formularies/medicare/2026/comprehensive-formulary-pdp.pdf';
-const cmsExceptions='https://www.cms.gov/medicare/appeals-grievances/prescription-drug/exceptions';
 function render(){
 const benchColumns=columns.filter(([k])=>k!==10);
-$('.ma-bench thead').innerHTML='<tr><th>Benchmark</th>'+benchColumns.map(([k,l])=>'<th data-stage="'+k+'" class="'+(stage===k?'ma-focus':'')+'">'+esc(l)+'</th>').join('')+'</tr>';
+$('.ma-bench thead').innerHTML='<tr><th>Benchmark</th>'+benchColumns.map(([k,l])=>'<th data-stage="'+k+'">'+esc(l)+'</th>').join('')+'</tr>';
 $('.ma-bench tbody').innerHTML='<tr><td><strong>Medicare benchmarks</strong></td>'+benchColumns.map(([k])=>'<td>'+(all[k]?.map(cell).join('<div class="ma-sep"></div>')||'<span class="ma-missing">—</span>')+'</td>').join('')+'</tr>';
 const coverageSelected=[1,2,11,12].includes(stage);
-const exceptionSelected=[11,12].includes(stage);
 const focus=active=>active?' class="ma-focus"':'';
 const source=(value,url)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(value)+'</a>';
-$('.ma-igan-sources').innerHTML='Coverage examples: '+source('Independent Health Assure Advantage · May 2026',sources.iganPlan)+' and '+source('Kaiser Permanente Group PDP · Dec 2026',kaiserFormulary)+'. Utilization: '+source('national Medicare Part D · Jan–Jun 2026',sources.iganCMS)+', all indications; dispensings include refills.'+(exceptionSelected?' '+source('CMS exception rules',cmsExceptions)+'.':'');
+$('.ma-igan-sources').innerHTML='Coverage examples: '+source('Independent Health Assure Advantage · May 2026',sources.iganPlan)+' and '+source('Kaiser Permanente Group PDP · Dec 2026',kaiserFormulary)+'. Utilization: '+source('national Medicare Part D · Jan–Jun 2026',sources.iganCMS)+', all indications; dispensings include refills.';
 const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
   const listing=d.metrics[1][0],usage=d.metrics[10],cost=spending[d.name];
   const restrictions={Filspari:'Tier 5 · PA · 30 tablets/30 days',Fabhalta:'Tier 5 · PA',Voyxact:'Tier 5 · PA',Vanrafia:'Tier 5 · PA · 30 tablets/30 days'}[d.name];
   const first=listing.v==='Listed'?'Listed · '+restrictions+' · limited access':listing.v;
   const other=d.name==='Fabhalta'?'Listed · Tier 5 · NDS':'Not listed';
-  let route='';
-  if(exceptionSelected){
-    if(d.name==='Fabhalta')route='Independent Health: standard PA. Check Kaiser restrictions.';
-    else if(d.name==='Tarpeyo')route='Exception can be requested in either example.';
-    else if(d.name==='Trutakna')route='Kaiser: an exception can be requested.';
-    else route='Independent Health: standard PA. Kaiser: an exception can be requested.';
-  }
-  const coverage='<div class="ma-plan-line"><b>Independent Health</b> · '+esc(first)+'</div><div class="ma-plan-line"><b>Kaiser</b> · '+esc(other)+'</div>'+(route?'<small>'+esc(route)+'</small>':'');
+  const coverage='<div class="ma-plan-line"><b>Independent Health</b> · '+esc(first)+'</div><div class="ma-plan-line"><b>Kaiser</b> · '+esc(other)+'</div>';
   const utilization=cost?'<strong>'+esc(usage[0].v)+'</strong> beneficiaries<small>'+esc(usage[1].v)+' dispensings · '+esc(usage[2].v)+' per beneficiary</small>':source(usage[0].v,sources[usage[0].s]);
   const spend=cost?'<strong>'+dollars.format(cost[0])+'</strong><small>'+dollars.format(cost[0]/cost[1])+' per dispensing</small>':'—';
   return '<tr><td><strong>'+esc(d.name)+'</strong></td><td>'+coverage+'</td><td>'+utilization+'</td><td>'+spend+'</td></tr>';
 });
-$('.ma-igan').innerHTML='<table><thead><tr><th>Medication</th><th'+focus(coverageSelected)+'>Formulary &amp; PA</th><th'+focus(stage===10)+'>Observed use</th><th>Gross spending</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
-$('.ma-stage-note').textContent=stageNotes[stage]||'Public IgAN statistics: beneficiaries, dispensings and gross spending.';
+$('.ma-igan').innerHTML='<table><thead><tr><th>Medication</th><th'+focus(coverageSelected)+'>Formulary &amp; PA</th><th'+focus([7,8,10].includes(stage))+'>Observed use</th><th>Gross spending</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
 function selectStage(i,node=null){
 stage=i;selectedNode=node;
@@ -211,13 +185,7 @@ root.querySelectorAll('.ma-node[data-stage]').forEach(e=>{
   e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active));
 });
 render();
-const header=$('.ma-bench th[data-stage="'+i+'"]');
-$('.ma-bench').scrollLeft=header?Math.max(0,header.offsetLeft-$('.ma-bench th:first-child').offsetWidth):0;
 }
-$('.ma-toolbar').addEventListener('click',e=>{
-const button=e.target.closest('[data-data-stage],.ma-reset');
-if(button)selectStage(button.hasAttribute('data-data-stage')?Number(button.dataset.dataStage):-1);
-});
 selectStage(-1);
 };
 })();
