@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Access Operations</title>
 <style>
-:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#172f46;--muted:#475e74;--line:#d7e3ef;--azure:#285b97;--highlight:#e8f2fc;--meter:#dceafb;--loss:#315b85;--loss-ribbon:#d3e4f5;--success:#235fa6;--badge-bg:#e7f1fc;--badge-text:#224b77;--stroke:#244d79}
-:root[data-theme=dark]{color-scheme:dark;--bg:#000;--paper:#0b0b0b;--ink:#f4f6fa;--muted:#adbdd0;--line:#293441;--azure:#91c5ff;--highlight:#111e2c;--meter:#1e3046;--loss:#91b8e0;--loss-ribbon:#34475d;--success:#73adf1;--badge-bg:#162639;--badge-text:#d1e6ff;--stroke:#b0d6ff}
+:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#172f46;--muted:#475e74;--line:#d7e3ef;--azure:#285b97;--highlight:#e8f2fc;--meter:#dceafb;--loss:#895024;--loss-ribbon:#e9c69e;--success:#166f64;--commercial:#356daf;--commercial-ribbon:#9cbfe8;--medicare:#168078;--medicare-ribbon:#a2d9ce;--medicaid:#7657a8;--medicaid-ribbon:#ceb9e8;--other:#657287;--other-ribbon:#c5cfdd;--badge-bg:#e7f1fc;--badge-text:#224b77;--stroke:#244d79}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--paper:#0b0b0b;--ink:#f4f6fa;--muted:#adbdd0;--line:#3a4656;--azure:#91c5ff;--highlight:#111e2c;--meter:#1e3046;--loss:#f2b77e;--loss-ribbon:#b97d4d;--success:#68d5be;--commercial:#79b5ff;--commercial-ribbon:#508ac7;--medicare:#62d9bd;--medicare-ribbon:#469d91;--medicaid:#c2a4f3;--medicaid-ribbon:#9472bc;--other:#bdc9d9;--other-ribbon:#75859b;--badge-bg:#162639;--badge-text:#d1e6ff;--stroke:#b0d6ff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.36 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 h1,h2,h3,p,dl,dd,ul{margin:0}
-.shell{background:var(--bg);color:var(--ink)}
-.shell-inner,main{max-width:1340px;margin:auto;padding-inline:25px}
-.shell-inner{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:51px}
+main{max-width:1340px;margin:auto;padding-inline:25px}
 .badge{font-size:11px;font-weight:700;background:var(--badge-bg);color:var(--badge-text);border-radius:5px;padding:3px 7px;white-space:nowrap}
 main{padding-block:17px 22px}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px 15px;flex-wrap:wrap;margin-bottom:12px}
@@ -76,15 +74,15 @@ canvas{width:100%;min-width:620px;height:330px;display:block}
 .barrier-highlight{border-color:var(--azure);box-shadow:inset 0 0 0 1px var(--azure)}
 @media(max-width:690px){.barrier-sections,.barrier-access{grid-template-columns:1fr}}
 .empty{color:var(--muted);font-size:12px}.refill-note{font-size:10.5px;color:var(--muted);margin-top:5px}
-@media(max-width:890px){.shell-inner,main{padding-inline:14px}.summary-row{grid-template-columns:minmax(0,1fr)}canvas{height:276px}.reason-list li{grid-template-columns:minmax(0,1fr) 20px 17px}}
-@media(max-width:610px){.shell-inner,main{padding-inline:10px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.barriers,.barriers.two{grid-template-columns:1fr}.reason-list li{grid-template-columns:minmax(0,1fr) 40px 18px}}
+@media(max-width:890px){main{padding-inline:14px}.summary-row{grid-template-columns:minmax(0,1fr)}canvas{height:276px}.reason-list li{grid-template-columns:minmax(0,1fr) 20px 17px}}
+@media(max-width:610px){main{padding-inline:10px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.barriers,.barriers.two{grid-template-columns:1fr}.reason-list li{grid-template-columns:minmax(0,1fr) 40px 18px}}
 </style>
 </head>
 <body>
-<div class="shell"><div class="shell-inner"><span class="badge" id="demo">Demo data</span></div></div>
 <main>
 <header class="toolbar">
   <div><h1>Access Operations</h1><p class="scope" id="window"></p></div>
+  <span class="badge" id="demo">Demo data</span>
 </header>
 <div id="dashboard" aria-live="polite"></div>
 </main>
@@ -116,11 +114,11 @@ const labels={
   reauthorization:"Reauthorization",prescription:"Prescription renewal"
 };
 const payerTypes=[
-  {id:"commercial",name:"Commercial",color:"#356daf",light:"#aac8e9"},
-  {id:"medicare",name:"Medicare Part D",color:"#297bba",light:"#95c5e5"},
-  {id:"medicaid",name:"Medicaid",color:"#536db4",light:"#b4bee8"}
+  {id:"commercial",name:"Commercial",color:"var(--commercial)",light:"var(--commercial-ribbon)"},
+  {id:"medicare",name:"Medicare Part D",color:"var(--medicare)",light:"var(--medicare-ribbon)"},
+  {id:"medicaid",name:"Medicaid",color:"var(--medicaid)",light:"var(--medicaid-ribbon)"}
 ];
-const rest={id:"other",name:"Other / unknown",color:"#5b738d",light:"#b7c9dd"};
+const rest={id:"other",name:"Other / unknown",color:"var(--other)",light:"var(--other-ribbon)"};
 const coverageMetrics=[
   {id:"access",label:"Access confirmed",n:g=>g.access,d:g=>g.enrolled},
   {id:"fill",label:"First fill",n:g=>g.filled,d:g=>g.enrolled},
@@ -263,15 +261,20 @@ function mountFlow(canvas,sources,onSelection){
     if(!geometry)return;
     const {w,h,x0,x1,x2,node,ribbons,nodes}=geometry,pick=hover||active;
     const colors=getComputedStyle(document.documentElement);
-    const color=value=>value.startsWith("--")?colors.getPropertyValue(value).trim():value;
+    const color=value=>colors.getPropertyValue(value.replace(/^var\((--[\w-]+)\)$/,"$1")).trim()||value;
     ctx.clearRect(0,0,w,h);
     function text(value,x,y,align,font,color){
-      ctx.fillStyle=color;ctx.textAlign=align;ctx.font=font;ctx.fillText(value,x,y);
+      ctx.fillStyle=color;ctx.textAlign=align;ctx.font=font;
+      if(document.documentElement.dataset.theme==="dark"){
+        ctx.strokeStyle=colors.getPropertyValue("--paper").trim();
+        ctx.lineWidth=3;ctx.lineJoin="round";ctx.strokeText(value,x,y);
+      }
+      ctx.fillText(value,x,y);
     }
     for(const emphasised of [false,true]){
       for(const r of ribbons){
         if(related(r.data,pick)!==emphasised)continue;
-        ctx.globalAlpha=emphasised?1:.24;
+        ctx.globalAlpha=emphasised?1:.52;
         ctx.fillStyle=color(r.color);ctx.fill(r.path);
         if(pick&&r.data.key===pick.key){
           ctx.strokeStyle=color("--stroke");ctx.lineWidth=1.15;ctx.stroke(r.path);
@@ -279,8 +282,9 @@ function mountFlow(canvas,sources,onSelection){
       }
     }
     for(const n of nodes){
-      ctx.globalAlpha=related(n.data,pick)?1:.47;
+      ctx.globalAlpha=related(n.data,pick)?1:.65;
       ctx.fillStyle=color(n.color);ctx.fill(n.shape);
+      ctx.globalAlpha=1;
       if(n.tag){
         ctx.fillStyle=color("--paper");
         ctx.beginPath();ctx.roundRect(n.labelX-n.labelWidth/2,n.labelY-12,n.labelWidth,32,5);ctx.fill();
@@ -371,12 +375,12 @@ function render(){
   const split=model.groups!=null;
   root.innerHTML=`
     <div class="summary-row ${split?"":"full"}"><dl class="kpis">
-      ${kpi("Enrolled",number.format(e),"Enrollment cohort","#316bac")}
+      ${kpi("Enrolled",number.format(e),"Enrollment cohort","var(--commercial)")}
       ${kpi("Access confirmed",pct(a,e),`${number.format(a)} of ${number.format(e)} enrolled`,"var(--success)")}
-      ${kpi("First fill",pct(f,e),`${number.format(f)} of ${number.format(e)} enrolled`,"#4769aa")}
+      ${kpi("First fill",pct(f,e),`${number.format(f)} of ${number.format(e)} enrolled`,"var(--success)")}
       ${kpi("Access not confirmed",number.format(e-a),`${pct(e-a,e)} of enrolled`,"var(--loss)")}
       ${kpi("No first fill after access",number.format(a-f),`${pct(a-f,a)} of confirmed access`,"var(--loss)")}
-      ${hasRefill?kpi("On-time refill",pct(refill,due),`${number.format(refill)} of ${number.format(due)} due`,"#536db4"):""}
+      ${hasRefill?kpi("On-time refill",pct(refill,due),`${number.format(refill)} of ${number.format(due)} due`,"var(--medicaid)"):""}
     </dl>${split?compare():""}</div>
       <section class="card"><div class="card-head"><h2>Access flow</h2><p class="scope">Patients</p></div>
         ${e?`<div class="canvas-scroll"><canvas id="flow" tabindex="0" role="img" aria-describedby="flow-help" aria-label="${e} enrolled, ${a} with confirmed access, ${f} first fills. ${e-a} without confirmed access and ${a-f} without a first fill after access."></canvas></div>
@@ -419,14 +423,12 @@ window.setTrutaknaFunnelData(demoData);
 
 if (embedded) {
   const frame = embedded;
-  const header = document.querySelector(".shell");
   const content = document.querySelector("main");
   const resizeFrame = () => {
     const height = Math.ceil(content.getBoundingClientRect().bottom + window.scrollY);
     frame.style.height = height + "px";
   };
   const observer = new ResizeObserver(resizeFrame);
-  observer.observe(header);
   observer.observe(content);
   resizeFrame();
 }
