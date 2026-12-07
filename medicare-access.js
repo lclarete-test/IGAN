@@ -127,7 +127,7 @@ function renderJourney(focusAction){
     ['M615 75H631','Yes',614,64],['M759 75H775'],['M921 75H943','Yes',921,64],['M1071 75H1097'],
     ['M542 38V17H1007V49','No',556,13],['M383 112V121',null,0,0,true],['M848 112V121',null,0,0,true]
   ];
-  const nodes=mainNodes.map(node=>[...node,75]);
+  const nodes=mainNodes.map(([id,key,x,labels,decision=false])=>[id,key,x,labels,decision,75]);
   if(exception){
     nodes.push(['exception',12,383,['Submit formulary','exception'],false,183],
       ['exception-review',4,603,['Plan reviews','exception'],false,183]);
