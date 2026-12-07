@@ -73,33 +73,27 @@ for(const [name,beneficiaries,fills,average,listed,limit] of [
 }
 const columns=[[0,'Prescription written'],[1,'Coverage / formulary'],[2,'PA required?'],[3,'PA submission / review'],[4,'PA / coverage decision'],[9,'Appeal / review'],[5,'Patient support / affordability'],[6,'Specialty pharmacy & cost check'],[7,'First fill / non-initiation'],[8,'Refill / persistence'],[10,'Observed dispensings']];
 
-const steps=[
-  [0,'Prescription written'],
-  [1,'Listed on the formulary?','listing'],
-  [2,'Prior authorization required?','pa'],
-  [6,'Specialty pharmacy'],
-  [7,'First fill & follow-up']
+const mainNodes=[
+  ['rx',0,79,['Prescription','written']],
+  ['benefit',1,227,['Identify Part D','plan']],
+  ['listed',1,383,['Listed on','formulary?'],true],
+  ['pa',2,542,['PA','required?'],true],
+  ['submit',3,695,['Submit PA','for review']],
+  ['decision',4,848,['Request','approved?'],true],
+  ['pharmacy',6,1007,['Specialty pharmacy','and cost check']],
+  ['fill',7,1161,['First fill','and follow-up']]
 ];
-const branches={
-  exception:{title:'Formulary exception',steps:['Submit a formulary exception','Plan reviews the request'],question:'Did the plan approve the exception?',yes:['pharmacy','Yes'],no:['appeal','No']},
-  authorization:{title:'Prior authorization',steps:['Submit prior authorization','Plan reviews the request'],question:'Did the plan approve the request?',yes:['pharmacy','Yes'],no:['appeal','No']},
-  appeal:{title:'Coverage denied',steps:[],question:'File an appeal?',yes:['appealReview','Yes'],no:['closed','No']},
-  appealReview:{title:'Appeal',steps:['Submit an appeal','Plan reviews the appeal'],question:'Was the appeal approved?',yes:['pharmacy','Yes'],no:['closed','No']},
-  closed:{title:'No coverage through this request',steps:[]}
-};
+const svgDefs='<defs><marker id="mc-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--md-path)"/></marker><marker id="mc-alt-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="var(--md-alt)"/></marker></defs>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 window.mountMedicareAccess=function(root){
 if(!root)return;
 root.innerHTML='<h1>Medicare Access</h1>'+
-'<div class="mc-journey" aria-label="Medicare Part D medication access journey"><ol class="mc-path">'+steps.map(([id,label,decision])=>
-  '<li><button type="button" class="mc-step" data-mc-stage="'+id+'" aria-pressed="false">'+esc(label)+'</button>'+
-  (decision?'<div class="mc-choices" role="group" aria-label="'+esc(label)+'">'+['Yes','No'].map(answer=>'<button type="button" data-mc-decision="'+decision+'" data-mc-answer="'+answer+'" aria-pressed="false">'+answer+'</button>').join('')+'</div>':'')+'</li>'
-).join('')+'</ol><section class="mc-branch" id="medicare-access-branch" aria-live="polite" hidden></section></div>'+
-'<style>.medicare-access .mc-journey{--mc-line:#466983;--mc-select:#e7f2fd;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px}[data-theme="dark"] .medicare-access .mc-journey{--mc-line:#a0b8cd;--mc-select:#122a44}.medicare-access .mc-path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;list-style:none;padding:0;margin:0}.medicare-access .mc-path li{position:relative;min-width:0}.medicare-access .mc-path li:not(:last-child)::after{content:"→";color:var(--mc-line);position:absolute;right:-17px;top:12px;font-weight:700}.medicare-access .mc-journey button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--mc-line);border-radius:7px;cursor:pointer}.medicare-access .mc-path .mc-step{width:100%;min-height:48px;padding:5px 8px;line-height:1.25;font-size:13px;font-weight:650}.medicare-access .mc-journey button[aria-pressed="true"]{background:var(--mc-select);outline:2px solid var(--mc-line);outline-offset:-2px}.medicare-access .mc-choices{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}.medicare-access .mc-choices button,.medicare-access .mc-branch button{padding:3px 10px;font-size:12px}.medicare-access .mc-branch{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.medicare-access .mc-branch h3{font:700 15px var(--sans);margin:0 0 5px}.medicare-access .mc-branch p{margin:3px 0;font-size:13px}.medicare-access .mc-branch .mc-close{float:right}@media(max-width:670px){.medicare-access .mc-path{grid-template-columns:1fr;gap:16px}.medicare-access .mc-path li:not(:last-child)::after{content:"↓";right:auto;left:10px;top:auto;bottom:-17px}.medicare-access .mc-path .mc-step{text-align:left;min-height:36px}}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-igan{margin-top:9px}.medicare-access .ma-igan table{min-width:0;table-layout:fixed}.medicare-access .ma-igan :is(th,td){width:auto;padding:10px 12px;overflow-wrap:anywhere}.medicare-access .ma-igan :is(th,td):first-child{width:16%;position:static;box-shadow:none}.medicare-access .ma-igan :is(th,td):nth-child(2){width:40%}.medicare-access .ma-igan :is(th,td):nth-child(3){width:24%}.medicare-access .ma-igan :is(th,td):nth-child(4){width:20%}.medicare-access .ma-igan td a{font-size:inherit}.medicare-access .ma-igan .ma-plan-line+.ma-plan-line{margin-top:3px}.medicare-access .ma-igan .ma-plan-line b{font-weight:650}.medicare-access .ma-igan-sources a{white-space:normal}@media(max-width:650px){.medicare-access .ma-igan :is(th,td){padding:7px 5px;font-size:11px}.medicare-access .ma-igan td small{font-size:10px}} .medicare-access .ma-igan th,.medicare-access .ma-igan td,.medicare-access .ma-bench th,.medicare-access .ma-bench td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}.medicare-access .ma-igan a,.medicare-access .ma-bench a,.medicare-access .ma-igan small,.medicare-access .ma-bench small,.medicare-access .ma-igan strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}.medicare-access .ma-igan td:first-child strong{display:block}.medicare-access .ma-igan .ma-plan-line{min-width:0}</style>'+
+'<div class="medicaid-access mc-surface"><div class="md-diagram mc-diagram"></div></div>'+
+'<style>.medicare-access .mc-surface{width:100%;margin:0;color:var(--ink)}.medicare-access .mc-diagram{margin-bottom:0}.medicare-access .mc-diagram svg{min-width:900px}.medicare-access .mc-diagram .md-edge{marker-end:url(#mc-arrow)}.medicare-access .mc-diagram .md-edge.md-alt{marker-end:url(#mc-alt-arrow)}.medicare-access .mc-branch-control{cursor:pointer;outline:none}.medicare-access .mc-branch-control rect{fill:var(--paper);stroke:var(--md-alt);stroke-width:1}.medicare-access .mc-branch-control:hover rect,.medicare-access .mc-branch-control:focus-visible rect,.medicare-access .mc-branch-control[aria-expanded="true"] rect{fill:var(--md-active);stroke:var(--md-blue);stroke-width:1.7}.medicare-access .mc-branch-control text{fill:var(--ink);text-anchor:middle;font:600 12px var(--sans);pointer-events:none}.medicare-access th.ma-focus{background:var(--paper)!important;box-shadow:inset 0 -3px var(--ink);color:var(--ink)} .medicare-access .ma-igan{margin-top:9px}.medicare-access .ma-igan table{min-width:0;table-layout:fixed}.medicare-access .ma-igan :is(th,td){width:auto;padding:10px 12px;overflow-wrap:anywhere}.medicare-access .ma-igan :is(th,td):first-child{width:16%;position:static;box-shadow:none}.medicare-access .ma-igan :is(th,td):nth-child(2){width:40%}.medicare-access .ma-igan :is(th,td):nth-child(3){width:24%}.medicare-access .ma-igan :is(th,td):nth-child(4){width:20%}.medicare-access .ma-igan td a{font-size:inherit}.medicare-access .ma-igan .ma-plan-line+.ma-plan-line{margin-top:3px}.medicare-access .ma-igan .ma-plan-line b{font-weight:650}.medicare-access .ma-igan-sources a{white-space:normal}@media(max-width:650px){.medicare-access .ma-igan :is(th,td){padding:7px 5px;font-size:11px}.medicare-access .ma-igan td small{font-size:10px}} .medicare-access .ma-igan th,.medicare-access .ma-igan td,.medicare-access .ma-bench th,.medicare-access .ma-bench td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}.medicare-access .ma-igan a,.medicare-access .ma-bench a,.medicare-access .ma-igan small,.medicare-access .ma-bench small,.medicare-access .ma-igan strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}.medicare-access .ma-igan td:first-child strong{display:block}.medicare-access .ma-igan .ma-plan-line{min-width:0}</style>'+
 '<h2>IgAN medications</h2><p class="ma-foot ma-igan-sources"></p><div class="ma-scroll ma-igan"></div>'+
 '<h2>Medicare benchmarks</h2><div class="ma-foot">General Medicare evidence from different cohorts and years.</div><div class="ma-scroll ma-bench"><table><thead></thead><tbody></tbody></table></div>';
 const $=s=>root.querySelector(s);
-let stage=-1, branch=null, selectedDecision=null;
+let stage=-1, activeNode=null, exception=false, appeal=false, denied=false;
 function cell(m){return '<a href="'+esc(sources[m.s])+'" target="_blank" rel="noopener" title="'+esc(m.d)+'"><b>'+esc(m.v)+'</b></a><small>'+esc(m.l)+'</small><small>'+esc(m.d)+'</small>'}
 const spending={
   Filspari:[54484233.91,3817],Tarpeyo:[34597622.84,1896],Fabhalta:[62975757.79,1323],
@@ -127,40 +121,69 @@ const rows=data.filter(d=>d.g==='IgA nephropathy').map(d=>{
 });
 $('.ma-igan').innerHTML='<table><thead><tr><th>Medication</th><th'+focus(coverageSelected)+'>Formulary &amp; PA</th><th'+focus([7,8,10].includes(stage))+'>Observed use</th><th>Gross spending</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
-function renderJourney(){
-  const panel=$('.mc-branch');
-  panel.hidden=!branch;
-  const detail=branches[branch];
-  panel.innerHTML=detail?'<button class="mc-close" type="button" data-mc-branch="close">Close</button>'+
-    '<h3 tabindex="-1">'+esc(detail.title)+'</h3>'+
-    (detail.steps.length?'<p>'+detail.steps.map(esc).join(' → ')+'</p>':'')+
-    (detail.question?'<p>'+esc(detail.question)+'</p><div class="mc-choices" role="group" aria-label="'+esc(detail.question)+'">'+[detail.yes,detail.no].map(([id,label])=>
-      '<button type="button" data-mc-branch="'+id+'">'+label+'</button>').join('')+'</div>':''):'';
-  root.querySelectorAll('[data-mc-stage]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.mcStage)===stage)));
-  root.querySelectorAll('[data-mc-decision]').forEach(button=>button.setAttribute('aria-pressed',String(selectedDecision===button.dataset.mcDecision+button.dataset.mcAnswer)));
+function renderJourney(focusAction){
+  const edges=[
+    ['M143 75H163'],['M291 75H310'],['M456 75H469','Yes',456,64],
+    ['M615 75H631','Yes',614,64],['M759 75H775'],['M921 75H943','Yes',921,64],['M1071 75H1097'],
+    ['M542 38V17H1007V49','No',556,13],['M383 112V121',null,0,0,true],['M848 112V121',null,0,0,true]
+  ];
+  const nodes=mainNodes.map(node=>[...node,75]);
+  if(exception){
+    nodes.push(['exception',12,383,['Submit formulary','exception'],false,183],
+      ['exception-review',4,603,['Plan reviews','exception'],false,183]);
+    edges.push(['M383 145V157',null,0,0,true],['M447 183H539',null,0,0,true],
+      ['M667 183H765V118L815 92',null,0,0,true]);
+  }
+  if(appeal){
+    nodes.push(['appeal',9,848,['Submit an','appeal'],false,183],
+      ['appeal-decision',9,1007,['Appeal','approved?'],true,183]);
+    edges.push(['M848 145V157',null,0,0,true],['M912 183H934',null,0,0,true],
+      ['M1080 183H1110V123H1007V101','Yes',1087,172,true]);
+  }
+  if(denied){
+    nodes.push(['denied',null,1007,['No access through','this request'],false,275]);
+    edges.push(['M1007 249V254',null,0,0,true]);
+  }
+  const control=(id,x,y,label,open)=>'<g class="mc-branch-control" data-mc-action="'+id+'" tabindex="0" role="button" aria-label="'+esc(label)+'" aria-expanded="'+open+'"><rect x="'+(x-22)+'" y="'+(y-12)+'" width="44" height="24" rx="6"/><text x="'+x+'" y="'+(y+4)+'">No '+(open?'−':'+')+'</text></g>';
+  const nodeMarkup=nodes.map(([id,key,x,labels,decision,y])=>{
+    const active=activeNode===id;
+    return '<g class="ma-node'+(active?' active':'')+'" '+(key!==null?'tabindex="0" role="button" aria-pressed="'+active+'" data-mc-node="'+id+'" data-mc-stage="'+key+'" ':'')+'aria-label="'+esc(labels.join(' '))+'">'+
+      (decision?'<polygon points="'+x+','+(y-37)+' '+(x+73)+','+y+' '+x+','+(y+37)+' '+(x-73)+','+y+'"/>':'<rect x="'+(x-64)+'" y="'+(y-26)+'" width="128" height="52" rx="7"/>')+
+      '<text x="'+x+'" y="'+(y-4)+'">'+esc(labels[0])+'<tspan x="'+x+'" dy="16">'+esc(labels[1])+'</tspan></text></g>';
+  }).join('');
+  const height=denied?313:(exception||appeal?256:158);
+  const edgeMarkup=edges.map(([path,label,x,y,alt])=>'<path d="'+path+'" class="md-edge'+(alt?' md-alt':'')+'"/>'+
+    (label?'<text class="md-edge-label" x="'+x+'" y="'+y+'">'+label+'</text>':'')).join('');
+  $('.mc-diagram').innerHTML='<svg viewBox="0 0 1237 '+height+'" aria-label="Medicare Part D prescription access flow">'+svgDefs+edgeMarkup+nodeMarkup+
+    control('exception',383,133,'Not listed: show or hide formulary exception steps',exception)+
+    control('appeal',848,133,'Coverage denied: show or hide appeal steps',appeal)+
+    (appeal?control('denied',1007,237,'Appeal denied: show or hide final outcome',denied):'')+'</svg>';
+  if(focusAction)$('.mc-diagram [data-mc-action="'+focusAction+'"]')?.focus();
 }
-$('.mc-journey').addEventListener('click',e=>{
-  const button=e.target.closest('button');
-  if(!button)return;
-  const d=button.dataset;
-  if(d.mcDecision){
-    selectedDecision=d.mcDecision+d.mcAnswer;
-    stage=d.mcDecision==='listing'?1:2;
-    branch=d.mcDecision==='listing'?(d.mcAnswer==='No'?'exception':null):(d.mcAnswer==='Yes'?'authorization':null);
-  }else if(d.mcBranch){
-    if(d.mcBranch==='close'||d.mcBranch==='pharmacy'){
-      branch=null;
-      if(d.mcBranch==='pharmacy')stage=6;
-    }else branch=d.mcBranch;
-  }else if(d.mcStage!==undefined){
+function activateJourney(e){
+  const item=e.target.closest('[data-mc-action],[data-mc-node]');
+  if(!item)return;
+  const d=item.dataset;
+  if(d.mcAction){
+    if(d.mcAction==='exception'){exception=!exception;stage=1;activeNode='listed';}
+    if(d.mcAction==='appeal'){appeal=!appeal;denied=false;stage=4;activeNode='decision';}
+    if(d.mcAction==='denied'){denied=!denied;stage=9;activeNode='appeal-decision';}
+    renderJourney(d.mcAction);
+  }else{
     stage=Number(d.mcStage);
-    branch=null;selectedDecision=null;
-  }else return;
-  renderJourney();
+    activeNode=d.mcNode;
+    $('.mc-diagram').querySelectorAll('[data-mc-node]').forEach(node=>{
+      const active=node===item;
+      node.classList.toggle('active',active);node.setAttribute('aria-pressed',String(active));
+    });
+  }
   render();
-  if(d.mcBranch){
-    const target=branch?$('.mc-branch h3'):$('.mc-journey button[aria-pressed="true"]');
-    target?.focus();
+}
+$('.mc-diagram').addEventListener('click',activateJourney);
+$('.mc-diagram').addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-mc-action],[data-mc-node]')){
+    e.preventDefault();
+    activateJourney(e);
   }
 });
 renderJourney();
