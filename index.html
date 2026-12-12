@@ -186,7 +186,14 @@ function syncPatientPathwaysTheme(frame) {
   const doc = frame?.contentDocument;
   if (doc) doc.documentElement.dataset.theme = document.documentElement.dataset.theme || '';
 }
-const groups=[['SCIENCE',[['intro','Introduction'],['science/biology','Disease biology'],['epidemiologia-2','Epidemiology'],['science/biomarkers','Biomarkers']]],['TREATMENT ACCESS',[['science/treatments','Drugs'],['healthcare','Costs and care use'],['healthcare/public','Medicare Access'],['healthcare/medicaid','Medicaid Access'],['healthcare/private','Commercial Access'],['healthcare/access','Access Operations']]],['PEOPLE AND CARE',[['epidemiology',C.epidemiology.title],[null,'Patients',[['patients/journey','Patient Journey'],['patients/journey-2','Patient Journey 2'],['patients/pain','Pain Map'],['patients/symptoms','Patient Reported Symptoms']]],['patients/pathways','Patient Pathways'],['caregivers/profile','Caregivers'],['hcp/profile','Healthcare professionals'],['organizations','Organizations'],['discussion','Social']]],['INDUSTRY, MARKET & POLICY',[['industry/market','Market overview'],['healthcare/policy','Public Policy']]]];
+const groups=[['SCIENCE',[['intro','Introduction'],['science/biology','Disease biology'],['epidemiologia-2','Epidemiology'],['science/biomarkers','Biomarkers']]],['TREATMENT ACCESS',[['science/treatments','Drugs'],['healthcare','Costs and care use'],['healthcare/public','Medicare Access'],['healthcare/medicaid','Medicaid Access'],['healthcare/private','Commercial Access'],['healthcare/access','Access Operations']]],['PEOPLE AND CARE',[['epidemiology',C.epidemiology.title],[null,'Patients',[['patients/journey','Patient Journey'],['patients/journey-2','Patient Journey 2'],['patients/pain','Pain Map'],['patients/symptoms','Patient Reported Symptoms']]],['patients/pathways','Patient Pathways'],['caregivers/profile','Caregivers'],['hcp/profile','Healthcare professionals'],['people/algorithm-treatment','Algorithm Treatment'],['organizations','Organizations'],['discussion','Social']]],['INDUSTRY, MARKET & POLICY',[['industry/market','Market overview'],['healthcare/policy','Public Policy']]]];
+C['people/algorithm-treatment']={title:'Algorithm Treatment',body:`<section class="patient-journey2"><iframe id="algorithm-treatment-frame" title="Algorithm Treatment: IgAN medication pathways" src="./algorithm-treatment.html" loading="eager"></iframe></section>`};
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.data?.type!=='algorithm-treatment-resize')return;
+  const frame=document.getElementById('algorithm-treatment-frame');
+  const height=event.data.height;
+  if(frame&&event.source===frame.contentWindow&&Number.isFinite(height)&&height>0)frame.style.height=`${height}px`;
+});
 window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='patient-journey2-resize')return;const frame=document.getElementById('patient-journey2-frame');if(frame&&event.source===frame.contentWindow&&Number.isFinite(event.data.height))frame.style.height=`${event.data.height}px`});
 function nav() {
   const link = ([id, label]) => `<a href="${id === 'epidemiology' && location.search ? './' : ''}#${id}" data-id="${id}">${label}</a>`;
@@ -288,7 +295,7 @@ function render(id = location.hash.slice(1) || 'intro') {
     routeLabel.removeAttribute('role');
     routeLabel.removeAttribute('aria-level');
     routeLabel.textContent = id === 'healthcare/access' ? 'Healthcare System' :
-      ['healthcare/policy','healthcare/public','healthcare/medicaid','healthcare/private','patients/pathways'].includes(id) ? C[id].title :
+      ['healthcare/policy','healthcare/public','healthcare/medicaid','healthcare/private','patients/pathways','people/algorithm-treatment'].includes(id) ? C[id].title :
       id === 'intro' ? 'IgA nephropathy · in perspective' : 'IgA nephropathy · United States';
   }
   document.title = (patientJourney2 ? 'Patient Journey 2' : C[id].title) + ' · Perspective';
